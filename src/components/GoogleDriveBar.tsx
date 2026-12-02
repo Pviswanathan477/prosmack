@@ -1,12 +1,31 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, FolderOpen, HardDrive, Loader2, LogOut } from 'lucide-react';
 import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  FolderOpen,
+  HardDrive,
+  Loader2,
+  LogOut,
+  X,
+} from 'lucide-react';
+import {
+  clearDriveRedirectError,
   connectGoogleDrive,
+  connectGoogleDriveViaRedirect,
   disconnectGoogleDrive,
   DriveAuthSnapshot,
   getDriveAuthState,
+  getFirebaseProjectId,
   subscribeDriveAuth,
 } from '../lib/googleDrive';
+import {
+  classifyDriveAuthError,
+  DriveAuthErrorDiagnosis,
+  isEmbeddedIframe,
+} from '../utils/driveAuthHelpers';
 import { PROSMACK_DRIVE_ROOT_FOLDER_URL } from '../utils/driveHelpers';
 
 interface GoogleDriveBarProps {
@@ -61,28 +80,72 @@ export const GoogleSignInButton: React.FC<{
 export const GoogleDriveBar: React.FC<GoogleDriveBarProps> = ({ onToast, compact = false }) => {
   const [driveAuth, setDriveAuth] = useState<DriveAuthSnapshot>(() => getDriveAuthState());
   const [busy, setBusy] = useState(false);
+  const [authIssue, setAuthIssue] = useState<DriveAuthErrorDiagnosis | null>(null);
+  const [copiedDomain, setCopiedDomain] = useState(false);
+
+  const diagnoseError = (err: unknown): DriveAuthErrorDiagnosis =>
+    classifyDriveAuthError(err, {
+      hostname: typeof window !== 'undefined' ? window.location.hostname : '',
+      userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+      isIframe: isEmbeddedIframe(),
+      firebaseProjectId: getFirebaseProjectId(),
+    });
 
   useEffect(() => {
-    return subscribeDriveAuth(setDriveAuth);
+    return subscribeDriveAuth((state) => {
+      setDriveAuth(state);
+      if (state.connected) {
+        setAuthIssue(null);
+      } else if (state.redirectError) {
+        setAuthIssue(diagnoseError(state.redirectError));
+      }
+    });
   }, []);
 
   const handleConnect = async () => {
     setBusy(true);
+    setAuthIssue(null);
+    clearDriveRedirectError();
     try {
       const state = await connectGoogleDrive();
-      onToast?.(
-        state.email
-          ? `Google Drive connected as ${state.email}. Uploads will save into project folders.`
-          : 'Google Drive connected.'
-      );
+      if (state.connected) {
+        onToast?.(
+          state.email
+            ? `Google Drive connected as ${state.email}.`
+            : 'Google Drive connected.'
+        );
+      }
     } catch (err) {
-      const message =
-        err instanceof Error && err.message
-          ? err.message
-          : 'Google Drive sign-in was cancelled or blocked.';
-      onToast?.(message, 'error');
+      const diagnosis = diagnoseError(err);
+      setAuthIssue(diagnosis);
+      onToast?.(diagnosis.title, 'error');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleRedirectConnect = async () => {
+    setBusy(true);
+    setAuthIssue(null);
+    clearDriveRedirectError();
+    try {
+      await connectGoogleDriveViaRedirect();
+    } catch (err) {
+      const diagnosis = diagnoseError(err);
+      setAuthIssue(diagnosis);
+      onToast?.(diagnosis.title, 'error');
+      setBusy(false);
+    }
+  };
+
+  const handleCopyDomain = async (domain: string) => {
+    try {
+      await navigator.clipboard.writeText(domain);
+      setCopiedDomain(true);
+      onToast?.(`Copied "${domain}". Add it under Firebase Authorized domains.`);
+      setTimeout(() => setCopiedDomain(false), 2500);
+    } catch {
+      onToast?.(`Add "${domain}" under Firebase Authorized domains.`);
     }
   };
 
@@ -90,6 +153,7 @@ export const GoogleDriveBar: React.FC<GoogleDriveBarProps> = ({ onToast, compact
     setBusy(true);
     try {
       await disconnectGoogleDrive();
+      setAuthIssue(null);
       onToast?.('Disconnected from Google Drive.');
     } catch {
       onToast?.('Could not disconnect Google Drive.', 'error');
@@ -101,69 +165,129 @@ export const GoogleDriveBar: React.FC<GoogleDriveBarProps> = ({ onToast, compact
   return (
     <section
       aria-label="Google Drive access"
-      className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white ${
+      className={`rounded-2xl border border-neutral-200 bg-white ${
         compact ? 'px-3.5 py-2.5' : 'px-4 py-3 sm:px-5'
       }`}
     >
-      <div className="flex items-center gap-3 min-w-0">
-        <div
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
-            driveAuth.connected
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-              : 'border-neutral-200 bg-neutral-50 text-neutral-700'
-          }`}
-        >
-          {driveAuth.connected ? (
-            <CheckCircle2 className="h-4 w-4" />
-          ) : (
-            <HardDrive className="h-4 w-4" />
-          )}
-        </div>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-display text-xs sm:text-sm font-bold text-neutral-950">
-              Google Drive Project Files
-            </h2>
-            {driveAuth.connected && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                Connected
-              </span>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+              driveAuth.connected
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                : 'border-neutral-200 bg-neutral-50 text-neutral-700'
+            }`}
+          >
+            {driveAuth.connected ? (
+              <CheckCircle2 className="h-4 w-4" />
+            ) : (
+              <HardDrive className="h-4 w-4" />
             )}
           </div>
-          <p className="mt-0.5 truncate text-xs text-neutral-500">
-            {driveAuth.connected
-              ? `Signed in as ${driveAuth.email || 'Google Account'} · Files save into Employee Name / Date / Project Name folders in Prosmack Drive.`
-              : 'Sign in with Google to organize uploads into Employee Name / Date / Project Name folders in Prosmack Drive and view Drive files in-app.'}
-          </p>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-display text-xs sm:text-sm font-bold text-neutral-950">
+                Google Drive Project Files
+              </h2>
+              {driveAuth.connected && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                  Connected
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-xs leading-relaxed text-neutral-500 sm:truncate">
+              {driveAuth.connected
+                ? `Signed in as ${driveAuth.email || 'Google Account'} · Files save into Employee Name / Date / Project Name folders in Prosmack Drive.`
+                : 'Sign in with Google to organize uploads into Employee Name / Date / Project Name folders in Prosmack Drive and view Drive files in-app.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {driveAuth.connected ? (
+            <>
+              <a
+                href={PROSMACK_DRIVE_ROOT_FOLDER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:border-neutral-900 hover:text-neutral-950 transition-colors"
+              >
+                <FolderOpen className="h-3.5 w-3.5 text-[#E10613]" />
+                <span>Open Drive Folder</span>
+              </a>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleDisconnect}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-600 hover:border-[#E10613] hover:text-[#E10613] disabled:opacity-60 transition-colors cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Disconnect</span>
+              </button>
+            </>
+          ) : (
+            <GoogleSignInButton onClick={handleConnect} disabled={busy} />
+          )}
         </div>
       </div>
 
-      <div className="flex shrink-0 flex-wrap items-center gap-2">
-        {driveAuth.connected ? (
-          <>
-            <a
-              href={PROSMACK_DRIVE_ROOT_FOLDER_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:border-neutral-900 hover:text-neutral-950 transition-colors"
-            >
-              <FolderOpen className="h-3.5 w-3.5 text-[#E10613]" />
-              <span>Open Drive Folder</span>
-            </a>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={handleDisconnect}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-600 hover:border-[#E10613] hover:text-[#E10613] disabled:opacity-60 transition-colors cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>Disconnect</span>
-            </button>
-          </>
-        ) : (
-          <GoogleSignInButton onClick={handleConnect} disabled={busy} />
-        )}
-      </div>
+      {authIssue && !driveAuth.connected && (
+        <div
+          role="alert"
+          className="mt-3 flex flex-col gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-950 sm:flex-row sm:items-start sm:justify-between"
+        >
+          <div className="flex items-start gap-2.5 min-w-0">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <div className="min-w-0 space-y-1">
+              <p className="font-semibold text-amber-950">{authIssue.title}</p>
+              <p className="leading-relaxed text-amber-900/90 break-words">{authIssue.message}</p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {authIssue.unauthorizedDomain && (
+                  <button
+                    type="button"
+                    onClick={() => handleCopyDomain(authIssue.unauthorizedDomain!)}
+                    className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-950 hover:border-amber-600 transition-colors cursor-pointer"
+                  >
+                    {copiedDomain ? (
+                      <>
+                        <Check className="h-3 w-3 text-emerald-700" />
+                        <span>Copied {authIssue.unauthorizedDomain}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" />
+                        <span>Copy Domain: {authIssue.unauthorizedDomain}</span>
+                      </>
+                    )}
+                  </button>
+                )}
+                {authIssue.showRedirectOption && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={handleRedirectConnect}
+                    className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg bg-neutral-950 px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#E10613] disabled:opacity-60 transition-colors cursor-pointer"
+                  >
+                    <ExternalLink className="h-3 w-3" />
+                    <span>Sign in via Full-Page Redirect</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-label="Dismiss sign-in notice"
+            onClick={() => {
+              setAuthIssue(null);
+              clearDriveRedirectError();
+            }}
+            className="self-end sm:self-start rounded-md p-1 text-amber-800 hover:bg-amber-100 cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
     </section>
   );
 };

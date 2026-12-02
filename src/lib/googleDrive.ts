@@ -1,12 +1,19 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   User,
 } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
+import {
+  extractFirebaseAuthCode,
+  isEmbeddedIframe,
+  shouldAutoFallbackToRedirect,
+} from '../utils/driveAuthHelpers';
 import {
   buildDriveFolderLookupQuery,
   formatDriveDateFolder,
@@ -24,16 +31,19 @@ const provider = new GoogleAuthProvider();
 for (const scope of DRIVE_SCOPES) {
   provider.addScope(scope);
 }
+provider.setCustomParameters({ prompt: 'select_account' });
 
 // Keep the OAuth access token strictly in memory (never localStorage or sessionStorage).
 let cachedAccessToken: string | null = null;
 let cachedUser: User | null = null;
 let isSigningIn = false;
+let lastRedirectError: unknown = null;
 
 export interface DriveAuthSnapshot {
   connected: boolean;
   email: string | null;
   displayName: string | null;
+  redirectError: unknown;
 }
 
 type DriveAuthListener = (state: DriveAuthSnapshot) => void;
@@ -44,6 +54,7 @@ function buildSnapshot(): DriveAuthSnapshot {
     connected: Boolean(cachedAccessToken && cachedUser),
     email: cachedAccessToken && cachedUser ? cachedUser.email : null,
     displayName: cachedAccessToken && cachedUser ? cachedUser.displayName : null,
+    redirectError: lastRedirectError,
   };
 }
 
@@ -55,6 +66,17 @@ function emitAuthState(): void {
     } catch {
       // Ignore individual subscriber errors
     }
+  }
+}
+
+export function getFirebaseProjectId(): string {
+  return firebaseConfig.projectId || '';
+}
+
+export function clearDriveRedirectError(): void {
+  if (lastRedirectError) {
+    lastRedirectError = null;
+    emitAuthState();
   }
 }
 
@@ -70,6 +92,30 @@ onAuthStateChanged(auth, (user) => {
   }
   emitAuthState();
 });
+
+// Capture Google Drive OAuth token when returning from a mobile full-page redirect sign-in.
+if (typeof window !== 'undefined') {
+  isSigningIn = true;
+  getRedirectResult(auth)
+    .then((result) => {
+      if (result) {
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        if (credential?.accessToken) {
+          cachedUser = result.user;
+          cachedAccessToken = credential.accessToken;
+          lastRedirectError = null;
+          emitAuthState();
+        }
+      }
+    })
+    .catch((err) => {
+      lastRedirectError = err;
+      emitAuthState();
+    })
+    .finally(() => {
+      isSigningIn = false;
+    });
+}
 
 export function getDriveAuthState(): DriveAuthSnapshot {
   return buildSnapshot();
@@ -87,7 +133,19 @@ export function getDriveAccessToken(): string | null {
   return cachedAccessToken;
 }
 
+export async function connectGoogleDriveViaRedirect(): Promise<void> {
+  lastRedirectError = null;
+  isSigningIn = true;
+  try {
+    await signInWithRedirect(auth, provider);
+  } catch (err) {
+    isSigningIn = false;
+    throw err;
+  }
+}
+
 export async function connectGoogleDrive(): Promise<DriveAuthSnapshot> {
+  lastRedirectError = null;
   isSigningIn = true;
   try {
     const result = await signInWithPopup(auth, provider);
@@ -99,6 +157,14 @@ export async function connectGoogleDrive(): Promise<DriveAuthSnapshot> {
     cachedAccessToken = credential.accessToken;
     emitAuthState();
     return buildSnapshot();
+  } catch (err) {
+    const code = extractFirebaseAuthCode(err);
+    // On top-level mobile / Vercel pages, automatically switch to redirect if the browser blocked the popup
+    if (shouldAutoFallbackToRedirect(code, isEmbeddedIframe())) {
+      await signInWithRedirect(auth, provider);
+      return buildSnapshot();
+    }
+    throw err;
   } finally {
     isSigningIn = false;
   }
