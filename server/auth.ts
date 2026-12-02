@@ -54,7 +54,7 @@ export function resolveSessionSecret(
 
 // Lazily cached after dotenv/config has loaded so ESM import order never causes a mismatch
 let cachedSessionSecret: string | null = null;
-function getActiveSessionSecret(): string {
+export function getActiveSessionSecret(): string {
   if (!cachedSessionSecret) {
     cachedSessionSecret = resolveSessionSecret(process.env);
   }

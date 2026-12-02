@@ -109,6 +109,7 @@ function buildFreshDatabase(): ProsmackDatabase {
 }
 
 let cachedDb: ProsmackDatabase | null = null;
+let cachedSavedAt = 0;
 
 function ensureDirs(): void {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -120,6 +121,12 @@ function hydrateParsedDb(parsed: ProsmackDatabase): ProsmackDatabase {
     admin: { ...DEFAULT_ROLE_CONTROLS.admin, ...(parsed.roleControls?.admin || {}) },
     employee: { ...DEFAULT_ROLE_CONTROLS.employee, ...(parsed.roleControls?.employee || {}) },
   };
+  parsed.users = Array.isArray(parsed.users) ? parsed.users : [];
+  parsed.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
+  parsed.attendanceLogs = Array.isArray(parsed.attendanceLogs) ? parsed.attendanceLogs : [];
+  parsed.dailyReports = Array.isArray(parsed.dailyReports) ? parsed.dailyReports : [];
+  parsed.notifications = Array.isArray(parsed.notifications) ? parsed.notifications : [];
+  parsed.auditLogs = Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [];
   parsed.workSchedules = Array.isArray(parsed.workSchedules) ? parsed.workSchedules : [];
   parsed.newsArticles = Array.isArray(parsed.newsArticles) ? parsed.newsArticles : [];
   parsed.keywordAlerts = Array.isArray(parsed.keywordAlerts) ? parsed.keywordAlerts : [];
@@ -127,6 +134,11 @@ function hydrateParsedDb(parsed: ProsmackDatabase): ProsmackDatabase {
   parsed.savedArticles = Array.isArray(parsed.savedArticles) ? parsed.savedArticles : [];
   parsed.dailyBriefings = Array.isArray(parsed.dailyBriefings) ? parsed.dailyBriefings : [];
   return parsed;
+}
+
+export function getDbSavedAt(): number {
+  if (!cachedDb) loadDb();
+  return cachedSavedAt;
 }
 
 export function loadDb(): ProsmackDatabase {
@@ -137,10 +149,17 @@ export function loadDb(): ProsmackDatabase {
     if (!fs.existsSync(filePath)) continue;
     try {
       const raw = fs.readFileSync(filePath, 'utf8');
-      const parsed = hydrateParsedDb(JSON.parse(raw) as ProsmackDatabase);
+      const rawObj = JSON.parse(raw) as ProsmackDatabase & { _savedAt?: number };
+      const parsed = hydrateParsedDb(rawObj);
       cachedDb = parsed;
+      cachedSavedAt =
+        typeof rawObj._savedAt === 'number' && Number.isFinite(rawObj._savedAt)
+          ? rawObj._savedAt
+          : filePath === BUNDLED_DB_FILE
+            ? 0
+            : 1;
       if (IS_VERCEL && filePath !== DB_FILE) {
-        saveDb(cachedDb);
+        persistDbToDisk(cachedDb, cachedSavedAt);
       }
       return cachedDb;
     } catch {
@@ -148,20 +167,67 @@ export function loadDb(): ProsmackDatabase {
     }
   }
   cachedDb = buildFreshDatabase();
-  saveDb(cachedDb);
+  cachedSavedAt = 0;
+  persistDbToDisk(cachedDb, cachedSavedAt);
   return cachedDb;
 }
 
-export function saveDb(db: ProsmackDatabase): void {
-  cachedDb = db;
+function persistDbToDisk(db: ProsmackDatabase, savedAt: number): void {
   try {
     ensureDirs();
     const tmpFile = `${DB_FILE}.tmp`;
-    fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), 'utf8');
+    fs.writeFileSync(tmpFile, JSON.stringify({ ...db, _savedAt: savedAt }, null, 2), 'utf8');
     fs.renameSync(tmpFile, DB_FILE);
   } catch {
     // Keep in-memory state if serverless disk write fails
   }
+}
+
+export function saveDb(db: ProsmackDatabase): number {
+  cachedDb = db;
+  cachedSavedAt = Math.max(Date.now(), cachedSavedAt + 1);
+  persistDbToDisk(db, cachedSavedAt);
+  return cachedSavedAt;
+}
+
+/**
+ * Restores CRM collections from a server-verified checkpoint or cloud snapshot
+ * only when the incoming state is strictly newer than the current container state.
+ */
+export function applyRestoredCrmState(
+  incoming: Partial<ProsmackDatabase>,
+  incomingSavedAt: number,
+  force = false
+): boolean {
+  const db = loadDb();
+  if (!force && incomingSavedAt <= cachedSavedAt) {
+    return false;
+  }
+  if (Array.isArray(incoming.users) && incoming.users.length > 0) {
+    db.users = incoming.users;
+  }
+  if (incoming.roleControls) {
+    db.roleControls = {
+      admin: { ...DEFAULT_ROLE_CONTROLS.admin, ...(incoming.roleControls.admin || {}) },
+      employee: { ...DEFAULT_ROLE_CONTROLS.employee, ...(incoming.roleControls.employee || {}) },
+    };
+  }
+  if (Array.isArray(incoming.tasks)) db.tasks = incoming.tasks;
+  if (Array.isArray(incoming.attendanceLogs)) db.attendanceLogs = incoming.attendanceLogs;
+  if (Array.isArray(incoming.dailyReports)) db.dailyReports = incoming.dailyReports;
+  if (Array.isArray(incoming.notifications)) db.notifications = incoming.notifications;
+  if (Array.isArray(incoming.auditLogs)) db.auditLogs = incoming.auditLogs;
+  if (Array.isArray(incoming.workSchedules)) db.workSchedules = incoming.workSchedules;
+  if (Array.isArray(incoming.keywordAlerts)) db.keywordAlerts = incoming.keywordAlerts;
+  if (Array.isArray(incoming.researchFolders)) db.researchFolders = incoming.researchFolders;
+  if (Array.isArray(incoming.savedArticles)) db.savedArticles = incoming.savedArticles;
+  if (typeof incoming.workspaceInitialized === 'boolean') {
+    db.workspaceInitialized = incoming.workspaceInitialized;
+  }
+  cachedDb = db;
+  cachedSavedAt = Math.max(incomingSavedAt, cachedSavedAt + 1);
+  persistDbToDisk(db, cachedSavedAt);
+  return true;
 }
 
 export function toPublicUser(user: StoredUser): UserAccount {

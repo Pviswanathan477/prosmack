@@ -28,6 +28,7 @@ export async function apiRequest<T>(
   }
 
   const res = await fetch(path, {
+    credentials: 'same-origin',
     ...options,
     headers,
   });
@@ -40,7 +41,10 @@ export async function apiRequest<T>(
     } catch {
       // Ignore parse failure
     }
-    const isAuthEndpoint = path.startsWith('/api/auth/login') || path.startsWith('/api/auth/setup');
+    const isAuthEndpoint =
+      path.startsWith('/api/auth/login') ||
+      path.startsWith('/api/auth/setup') ||
+      path.startsWith('/api/auth/me');
     if (res.status === 401 && !isAuthEndpoint && activeToken) {
       activeToken = null;
       unauthorizedHandler?.('Your session expired. Please sign in again to continue.');
@@ -61,7 +65,10 @@ export async function downloadAuthenticatedReport(format: 'csv' | 'json'): Promi
     headers.set('Authorization', `Bearer ${activeToken}`);
     headers.set('X-Prosmack-Token', activeToken);
   }
-  const res = await fetch(`/api/reports/export?format=${format}`, { headers });
+  const res = await fetch(`/api/reports/export?format=${format}`, {
+    credentials: 'same-origin',
+    headers,
+  });
   if (!res.ok) {
     throw new Error('Failed to export report.');
   }
@@ -83,7 +90,10 @@ export async function downloadAttendanceCalendarCsv(monthKey: string, userId = '
     headers.set('X-Prosmack-Token', activeToken);
   }
   const params = new URLSearchParams({ month: monthKey, userId });
-  const res = await fetch(`/api/attendance/calendar/export?${params.toString()}`, { headers });
+  const res = await fetch(`/api/attendance/calendar/export?${params.toString()}`, {
+    credentials: 'same-origin',
+    headers,
+  });
   if (!res.ok) {
     let message = 'Failed to export attendance calendar report.';
     try {

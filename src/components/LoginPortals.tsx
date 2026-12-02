@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight, Eye, EyeOff, Lock } from 'lucide-react';
 import studioHeroImg from '../assets/images/login_studio_hero_1796190964258.jpg';
 import { apiRequest } from '../lib/api';
+import { loadSealedCheckpoint, saveSealedCheckpoint } from '../lib/workspaceCache';
 import { UserAccount } from '../types';
 import { ProsmackLogo } from './ProsmackLogo';
 
@@ -27,13 +28,23 @@ export const LoginPortals: React.FC<LoginPortalsProps> = ({ onAuthenticated, ses
     }
     setSubmitting(true);
     try {
-      const res = await apiRequest<{ token: string; user: UserAccount }>('/api/auth/login', {
+      const cached = await loadSealedCheckpoint();
+      const res = await apiRequest<{
+        token: string;
+        user: UserAccount;
+        savedAt?: number;
+        sealedCheckpoint?: string;
+      }>('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify({
           loginId: loginId.trim(),
           password,
+          ...(cached?.checkpoint ? { sealedCheckpoint: cached.checkpoint } : {}),
         }),
       });
+      if (res.sealedCheckpoint && typeof res.savedAt === 'number') {
+        void saveSealedCheckpoint(res.sealedCheckpoint, res.savedAt);
+      }
       onAuthenticated(res.token, res.user);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed.');

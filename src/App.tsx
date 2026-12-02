@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bell,
   Briefcase,
@@ -22,6 +22,14 @@ import {
   setUnauthorizedHandler,
 } from './lib/api';
 import {
+  CloudWorkspaceSnapshot,
+  isFirestoreAuthReady,
+  loadSnapshotFromFirestore,
+  subscribeFirebaseUser,
+  syncSnapshotToFirestore,
+} from './lib/firebaseDb';
+import { loadSealedCheckpoint, saveSealedCheckpoint } from './lib/workspaceCache';
+import {
   AttendanceLog,
   AuditLogEntry,
   DailyProgressReport,
@@ -40,8 +48,12 @@ type ActivePanel = 'crm' | 'newsroom';
 export default function App() {
   const [token, setToken] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
+  const [restoringSession, setRestoringSession] = useState(true);
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const [activePanel, setActivePanel] = useState<ActivePanel>('crm');
+  const lastCloudSyncedSavedAtRef = useRef<number>(-1);
+  const hasReconciledCloudRef = useRef<boolean>(false);
+  const cloudSyncInFlightRef = useRef<boolean>(false);
 
   // Office CRM state
   const [users, setUsers] = useState<UserAccount[]>([]);
@@ -76,6 +88,98 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  // Restore HttpOnly session + hydrate cold serverless instances from encrypted checkpoint on page refresh
+  useEffect(() => {
+    let cancelled = false;
+    const restoreSession = async () => {
+      try {
+        const cached = await loadSealedCheckpoint();
+        if (cached?.checkpoint) {
+          await fetch('/api/workspace/hydrate-checkpoint', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sealedCheckpoint: cached.checkpoint }),
+          }).catch(() => {
+            // Non-fatal: continue session check
+          });
+        }
+
+        const meRes = await apiRequest<{
+          authenticated?: boolean;
+          user: UserAccount | null;
+          token?: string;
+        }>('/api/auth/session');
+        if (!cancelled && meRes?.authenticated && meRes.user) {
+          const activeTok = meRes.token || 'cookie-session';
+          setAuthToken(activeTok);
+          setToken(activeTok);
+          setCurrentUser(meRes.user);
+        }
+      } catch {
+        // Not signed in yet — show login screen cleanly
+      } finally {
+        if (!cancelled) {
+          setRestoringSession(false);
+        }
+      }
+    };
+    void restoreSession();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const syncWithFirestoreIfReady = useCallback(
+    async (serverSavedAt: number, onServerRestored?: () => Promise<void>) => {
+      if (
+        !currentUser ||
+        (currentUser.role !== UserRole.DEVELOPER && currentUser.role !== UserRole.ADMIN) ||
+        !isFirestoreAuthReady() ||
+        cloudSyncInFlightRef.current
+      ) {
+        return;
+      }
+
+      cloudSyncInFlightRef.current = true;
+      try {
+        if (!hasReconciledCloudRef.current) {
+          hasReconciledCloudRef.current = true;
+          const cloudData = await loadSnapshotFromFirestore();
+          if (cloudData && cloudData.users.length > 0 && cloudData.savedAt > serverSavedAt) {
+            const restoreRes = await apiRequest<{
+              restored: boolean;
+              savedAt: number;
+              sealedCheckpoint?: string;
+            }>('/api/workspace/restore-from-cloud', {
+              method: 'POST',
+              body: JSON.stringify(cloudData),
+            });
+            if (restoreRes.sealedCheckpoint) {
+              await saveSealedCheckpoint(restoreRes.sealedCheckpoint, restoreRes.savedAt);
+            }
+            lastCloudSyncedSavedAtRef.current = restoreRes.savedAt;
+            if (restoreRes.restored && onServerRestored) {
+              await onServerRestored();
+            }
+            return;
+          }
+        }
+
+        if (serverSavedAt !== lastCloudSyncedSavedAtRef.current) {
+          const snapshot = await apiRequest<CloudWorkspaceSnapshot>('/api/workspace/cloud-snapshot');
+          await syncSnapshotToFirestore(snapshot);
+          lastCloudSyncedSavedAtRef.current = snapshot.savedAt;
+        }
+      } catch {
+        // Keep app responsive if Firestore is temporarily offline or not yet authorized
+      } finally {
+        cloudSyncInFlightRef.current = false;
+      }
+    },
+    [currentUser]
+  );
+
   const loadWorkspaceData = useCallback(async () => {
     if (!currentUser) return;
     try {
@@ -90,6 +194,8 @@ export default function App() {
         analytics?: MonthlyAnalyticsSummary;
         auditLogs?: AuditLogEntry[];
         stats?: Record<string, number>;
+        savedAt?: number;
+        sealedCheckpoint?: string;
       }>('/api/workspace/bootstrap');
 
       setUsers(data.users || []);
@@ -110,10 +216,56 @@ export default function App() {
       if (data.stats) {
         setDevStats(data.stats);
       }
+
+      if (data.sealedCheckpoint && typeof data.savedAt === 'number') {
+        await saveSealedCheckpoint(data.sealedCheckpoint, data.savedAt);
+      }
+
+      if (typeof data.savedAt === 'number') {
+        void syncWithFirestoreIfReady(data.savedAt, async () => {
+          const refreshed = await apiRequest<{
+            users: UserAccount[];
+            tasks: TaskItem[];
+            attendanceLogs: AttendanceLog[];
+            reports: DailyProgressReport[];
+            notifications: NotificationItem[];
+            roleControls: RoleControls;
+            schedules: WorkScheduleBlock[];
+            analytics?: MonthlyAnalyticsSummary;
+            auditLogs?: AuditLogEntry[];
+            stats?: Record<string, number>;
+            savedAt?: number;
+            sealedCheckpoint?: string;
+          }>('/api/workspace/bootstrap');
+          setUsers(refreshed.users || []);
+          setTasks(refreshed.tasks || []);
+          setAttendanceLogs(refreshed.attendanceLogs || []);
+          setDailyReports(refreshed.reports || []);
+          setNotifications(refreshed.notifications || []);
+          if (refreshed.roleControls) setRoleControls(refreshed.roleControls);
+          setWorkSchedules(refreshed.schedules || []);
+          if (refreshed.analytics) setAnalytics(refreshed.analytics);
+          if (refreshed.auditLogs) setAuditLogs(refreshed.auditLogs);
+          if (refreshed.stats) setDevStats(refreshed.stats);
+          if (refreshed.sealedCheckpoint && typeof refreshed.savedAt === 'number') {
+            await saveSealedCheckpoint(refreshed.sealedCheckpoint, refreshed.savedAt);
+          }
+        });
+      }
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Unable to sync workspace data.', 'error');
     }
-  }, [currentUser, showToast]);
+  }, [currentUser, showToast, syncWithFirestoreIfReady]);
+
+  // Whenever Google / Firebase Auth connects while signed in, reconcile with Firestore immediately
+  useEffect(() => {
+    return subscribeFirebaseUser((fbUser) => {
+      if (fbUser && fbUser.emailVerified && currentUser) {
+        hasReconciledCloudRef.current = false;
+        void loadWorkspaceData();
+      }
+    });
+  }, [currentUser, loadWorkspaceData]);
 
   useEffect(() => {
     if (!currentUser || !token) return;
@@ -180,6 +332,14 @@ export default function App() {
   };
 
   const handleLogout = useCallback(() => {
+    void fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+    }).catch(() => {
+      // Ignore network errors on logout
+    });
+    hasReconciledCloudRef.current = false;
+    lastCloudSyncedSavedAtRef.current = -1;
     setAuthToken(null);
     setToken(null);
     setCurrentUser(null);
@@ -215,6 +375,15 @@ export default function App() {
       // Ignore silent failure
     }
   };
+
+  if (restoringSession) {
+    return (
+      <div className="min-h-screen bg-[#F5F5F7] flex flex-col items-center justify-center gap-4 px-6">
+        <ProsmackLogo size="md" />
+        <p className="text-xs font-medium text-neutral-500">Restoring your Prosmack workspace...</p>
+      </div>
+    );
+  }
 
   if (!currentUser || !token) {
     return <LoginPortals onAuthenticated={handleAuthenticated} sessionNotice={sessionNotice} />;

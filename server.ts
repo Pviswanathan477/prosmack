@@ -33,7 +33,23 @@ import {
   isRelevantNewsArticle,
   reclassifyAndFilterArticles,
 } from './server/newspaperCollector.js';
-import { loadDb, saveDb, StoredUser, toPublicUser, UPLOADS_DIR } from './server/store.js';
+import {
+  buildClearSessionCookie,
+  buildSessionCookie,
+  parseCookieHeader,
+  sealWorkspaceCheckpoint,
+  SESSION_COOKIE_NAME,
+  unsealWorkspaceCheckpoint,
+} from './server/persistence.js';
+import {
+  applyRestoredCrmState,
+  getDbSavedAt,
+  loadDb,
+  saveDb,
+  StoredUser,
+  toPublicUser,
+  UPLOADS_DIR,
+} from './server/store.js';
 import {
   AuditLogEntry,
   NewsCategory,
@@ -114,6 +130,11 @@ const unlimitedUpload = multer({
   storage: diskStorage,
 });
 
+function isRequestHttps(req: Request): boolean {
+  const proto = String(req.headers['x-forwarded-proto'] || '').toLowerCase();
+  return Boolean(req.secure || proto === 'https');
+}
+
 function extractBearer(req: Request): string | undefined {
   const header = req.headers.authorization;
   if (header && header.startsWith('Bearer ')) {
@@ -123,6 +144,11 @@ function extractBearer(req: Request): string | undefined {
   const fallbackHeader = req.headers['x-prosmack-token'];
   if (typeof fallbackHeader === 'string' && fallbackHeader.trim()) {
     return fallbackHeader.trim();
+  }
+  const cookies = parseCookieHeader(req.headers.cookie);
+  const cookieToken = cookies[SESSION_COOKIE_NAME];
+  if (cookieToken && cookieToken.trim()) {
+    return cookieToken.trim();
   }
   return undefined;
 }
@@ -264,12 +290,21 @@ export function createApp(): express.Express {
   });
 
   app.post('/api/auth/login', (req, res) => {
-    const db = loadDb();
-    const { loginId, email, password } = req.body as {
+    const { loginId, email, password, sealedCheckpoint } = req.body as {
       loginId?: string;
       email?: string;
       password?: string;
+      sealedCheckpoint?: string;
     };
+
+    if (typeof sealedCheckpoint === 'string' && sealedCheckpoint.length > 0) {
+      const unsealed = unsealWorkspaceCheckpoint(sealedCheckpoint);
+      if (unsealed) {
+        applyRestoredCrmState(unsealed.state, unsealed.savedAt);
+      }
+    }
+
+    const db = loadDb();
 
     const rawId = typeof loginId === 'string' && loginId.trim() ? loginId : email;
     const cleanLoginId = typeof rawId === 'string' ? rawId.trim().toLowerCase() : '';
@@ -310,20 +345,66 @@ export function createApp(): express.Express {
       role: user.role,
     });
 
+    res.setHeader('Set-Cookie', buildSessionCookie(token, isRequestHttps(req)));
+
+    const savedAt = getDbSavedAt();
     res.json({
       token,
       user: toPublicUser(user),
+      savedAt,
+      sealedCheckpoint: sealWorkspaceCheckpoint(db, savedAt),
+    });
+  });
+
+  app.post('/api/auth/logout', (req, res) => {
+    res.setHeader('Set-Cookie', buildClearSessionCookie(isRequestHttps(req)));
+    res.json({ ok: true });
+  });
+
+  app.post('/api/workspace/hydrate-checkpoint', (req, res) => {
+    const { sealedCheckpoint } = req.body as { sealedCheckpoint?: unknown };
+    const unsealed = unsealWorkspaceCheckpoint(sealedCheckpoint);
+    if (!unsealed) {
+      res.status(400).json({ error: 'Invalid or expired workspace checkpoint.' });
+      return;
+    }
+    const restored = applyRestoredCrmState(unsealed.state, unsealed.savedAt);
+    res.json({ restored, savedAt: getDbSavedAt() });
+  });
+
+  app.get('/api/auth/session', (req, res) => {
+    const token = extractBearer(req);
+    const session = verifySessionToken(token);
+    if (!session) {
+      res.json({ authenticated: false, user: null });
+      return;
+    }
+    const db = loadDb();
+    const user = db.users.find((u) => u.id === session.userId && u.active);
+    if (!user) {
+      res.json({ authenticated: false, user: null });
+      return;
+    }
+    res.json({
+      authenticated: true,
+      user: toPublicUser(user),
+      token,
+      savedAt: getDbSavedAt(),
     });
   });
 
   app.get('/api/auth/me', requireAuth, (req: AuthedRequest, res) => {
     const db = loadDb();
-    const user = db.users.find((u) => u.id === req.session!.userId);
+    const user = db.users.find((u) => u.id === req.session!.userId && u.active);
     if (!user) {
       res.status(404).json({ error: 'User not found.' });
       return;
     }
-    res.json({ user: toPublicUser(user) });
+    res.json({
+      user: toPublicUser(user),
+      token: extractBearer(req),
+      savedAt: getDbSavedAt(),
+    });
   });
 
   // =========================================================================
@@ -362,6 +443,7 @@ export function createApp(): express.Express {
       return n.targetRoles.includes(session.role);
     });
 
+    const savedAt = getDbSavedAt();
     const payload: Record<string, unknown> = {
       users,
       tasks,
@@ -370,6 +452,8 @@ export function createApp(): express.Express {
       notifications,
       roleControls: db.roleControls,
       schedules,
+      savedAt,
+      sealedCheckpoint: sealWorkspaceCheckpoint(db, savedAt),
     };
 
     if (session.role === UserRole.DEVELOPER || session.role === UserRole.ADMIN) {
@@ -391,6 +475,80 @@ export function createApp(): express.Express {
 
     res.json(payload);
   });
+
+  app.get(
+    '/api/workspace/cloud-snapshot',
+    requireAuth,
+    requireRoles(UserRole.DEVELOPER, UserRole.ADMIN),
+    (_req: AuthedRequest, res) => {
+      const db = loadDb();
+      const savedAt = getDbSavedAt();
+      res.json({
+        savedAt,
+        roleControls: db.roleControls,
+        users: db.users,
+        tasks: db.tasks,
+        attendanceLogs: db.attendanceLogs,
+        dailyReports: db.dailyReports,
+        notifications: db.notifications.slice(0, 150),
+        auditLogs: db.auditLogs.slice(0, 200),
+        workSchedules: db.workSchedules,
+      });
+    }
+  );
+
+  app.post(
+    '/api/workspace/restore-from-cloud',
+    requireAuth,
+    requireRoles(UserRole.DEVELOPER, UserRole.ADMIN),
+    (req: AuthedRequest, res) => {
+      const body = req.body as {
+        savedAt?: number;
+        users?: StoredUser[];
+        tasks?: TaskItem[];
+        attendanceLogs?: typeof loadDb extends () => infer D ? D extends { attendanceLogs: infer A } ? A : never : never;
+        dailyReports?: ReturnType<typeof loadDb>['dailyReports'];
+        notifications?: NotificationItem[];
+        auditLogs?: AuditLogEntry[];
+        workSchedules?: ReturnType<typeof loadDb>['workSchedules'];
+        roleControls?: ReturnType<typeof loadDb>['roleControls'];
+        force?: boolean;
+      };
+
+      if (!Array.isArray(body.users) || body.users.length === 0) {
+        res.status(400).json({ error: 'Valid cloud workspace users are required.' });
+        return;
+      }
+
+      const incomingSavedAt =
+        typeof body.savedAt === 'number' && Number.isFinite(body.savedAt) && body.savedAt > 0
+          ? body.savedAt
+          : Date.now();
+
+      const restored = applyRestoredCrmState(
+        {
+          users: body.users,
+          tasks: Array.isArray(body.tasks) ? body.tasks : undefined,
+          attendanceLogs: Array.isArray(body.attendanceLogs) ? body.attendanceLogs : undefined,
+          dailyReports: Array.isArray(body.dailyReports) ? body.dailyReports : undefined,
+          notifications: Array.isArray(body.notifications) ? body.notifications : undefined,
+          auditLogs: Array.isArray(body.auditLogs) ? body.auditLogs : undefined,
+          workSchedules: Array.isArray(body.workSchedules) ? body.workSchedules : undefined,
+          roleControls: body.roleControls,
+        },
+        incomingSavedAt,
+        Boolean(body.force)
+      );
+
+      const db = loadDb();
+      const savedAt = getDbSavedAt();
+      res.json({
+        restored,
+        savedAt,
+        sealedCheckpoint: sealWorkspaceCheckpoint(db, savedAt),
+      });
+    }
+  );
 
   // =========================================================================
   // DEVELOPER MASTER CONTROLLER — ADMIN & EMPLOYEE PERMISSION CONTROLS

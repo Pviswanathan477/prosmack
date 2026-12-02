@@ -1,0 +1,628 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized Firebase Auth workspace administrator record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "grantedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "grantedByUid", "createdAt", "updatedByUid", "updatedAt"]
+    },
+    "RoleControlsConfig": {
+      "title": "RoleControlsConfig",
+      "description": "Master Controller role permission toggles for Admin and Employee desks.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "admin": {
+          "type": "object"
+        },
+        "employee": {
+          "type": "object"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "admin", "employee", "updatedByUid", "updatedAt"]
+    },
+    "CrmUser": {
+      "title": "CrmUser",
+      "description": "Prosmack workspace user account profile (Developer, Admin, or Employee).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["developer", "admin", "employee"]
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "designation": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "driveFolderId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "driveFolderName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "driveFolderUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "email", "role", "department", "designation", "active", "createdAt", "updatedByUid", "updatedAt"]
+    },
+    "CrmUserCredentials": {
+      "title": "CrmUserCredentials",
+      "description": "Isolated salted password hash document for a CRM user account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "passwordHash": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 512
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "passwordHash", "updatedByUid", "updatedAt"]
+    },
+    "CrmTask": {
+      "title": "CrmTask",
+      "description": "Assigned CRM project task with progress, review state, attachments, and history.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "clientOrProject": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low"]
+        },
+        "assignedToId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assignedToName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "assignedById": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assignedByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "assignedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "startedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "submittedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "completedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "progressPercent": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["assigned", "in_progress", "submitted", "correction_requested", "resubmitted", "approved", "trashed"]
+        },
+        "reviewDecision": {
+          "type": "string",
+          "enum": ["approved", "correction", "trash"]
+        },
+        "reviewFeedback": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "latestEmployeeNote": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "attachments": {
+          "type": "array"
+        },
+        "history": {
+          "type": "array"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "title", "description", "clientOrProject", "priority", "assignedToId", "assignedToName", "assignedById", "assignedByName", "assignedAt", "dueDate", "progressPercent", "status", "attachments", "history", "updatedByUid", "updatedAt"]
+    },
+    "CrmAttendanceLog": {
+      "title": "CrmAttendanceLog",
+      "description": "Employee daily shift login and logoff attendance record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "loginTime": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "logoffTime": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "durationMinutes": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "completed"]
+        },
+        "workMode": {
+          "type": "string",
+          "enum": ["office", "remote", "field"]
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "userName", "date", "loginTime", "durationMinutes", "status", "workMode", "updatedByUid", "updatedAt"]
+    },
+    "CrmDailyReport": {
+      "title": "CrmDailyReport",
+      "description": "Employee post-12 PM daily progress report.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "submittedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedStatus": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "overallProgressPercent": {
+          "type": "number"
+        },
+        "briefDescription": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "additionalNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "relatedTaskIds": {
+          "type": "array"
+        },
+        "afterNoonSlot": {
+          "type": "boolean"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "userName", "date", "submittedAt", "updatedStatus", "overallProgressPercent", "briefDescription", "additionalNotes", "relatedTaskIds", "afterNoonSlot", "updatedByUid", "updatedAt"]
+    },
+    "CrmWorkSchedule": {
+      "title": "CrmWorkSchedule",
+      "description": "Weekly work schedule milestone block for an employee.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "userDesignation": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "userDepartment": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "taskId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "taskTitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "clientOrProject": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "weekStart": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "weekEnd": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "dayOfWeek": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "startTime": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "endTime": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "durationMinutes": {
+          "type": "number"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "in_progress", "completed", "blocked"]
+        },
+        "progressPercent": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "aiGenerated": {
+          "type": "boolean"
+        },
+        "aiRationale": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAtIso": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "completedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "userName", "userDesignation", "userDepartment", "taskTitle", "clientOrProject", "date", "startTime", "endTime", "durationMinutes", "priority", "status", "progressPercent", "notes", "aiGenerated", "createdAt", "updatedAtIso", "updatedByUid", "updatedAt"]
+    },
+    "CrmNotification": {
+      "title": "CrmNotification",
+      "description": "Workspace notification entry.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "targetRoles": {
+          "type": "array"
+        },
+        "targetUserId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "targetUserIds": {
+          "type": "array"
+        },
+        "relatedId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "readBy": {
+          "type": "array"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "type", "title", "message", "targetRoles", "createdAt", "readBy", "updatedByUid", "updatedAt"]
+    },
+    "CrmAuditLog": {
+      "title": "CrmAuditLog",
+      "description": "Developer Master Controller audit log record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "timestamp": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "actorId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "actorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": ["developer", "admin", "employee"]
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "resource": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "timestamp", "actorId", "actorName", "actorRole", "action", "resource", "details", "updatedByUid", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized Firebase workspace admin UIDs."
+    },
+    "/crmConfig/{configId}": {
+      "schema": { "$ref": "#/entities/RoleControlsConfig" },
+      "description": "Global workspace role control toggles."
+    },
+    "/crmUsers/{userId}": {
+      "schema": { "$ref": "#/entities/CrmUser" },
+      "description": "CRM team member, admin, and developer accounts."
+    },
+    "/crmUsers/{userId}/credentials/{credId}": {
+      "schema": { "$ref": "#/entities/CrmUserCredentials" },
+      "description": "Isolated salted password hashes for CRM accounts."
+    },
+    "/crmTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/CrmTask" },
+      "description": "Assigned CRM tasks and deliverables."
+    },
+    "/crmAttendance/{logId}": {
+      "schema": { "$ref": "#/entities/CrmAttendanceLog" },
+      "description": "Daily shift attendance logs."
+    },
+    "/crmDailyReports/{reportId}": {
+      "schema": { "$ref": "#/entities/CrmDailyReport" },
+      "description": "Post-12 PM employee daily progress reports."
+    },
+    "/crmWorkSchedules/{blockId}": {
+      "schema": { "$ref": "#/entities/CrmWorkSchedule" },
+      "description": "Weekly work schedule blocks."
+    },
+    "/crmNotifications/{notifId}": {
+      "schema": { "$ref": "#/entities/CrmNotification" },
+      "description": "Workspace alerts and notifications."
+    },
+    "/crmAuditLogs/{auditId}": {
+      "schema": { "$ref": "#/entities/CrmAuditLog" },
+      "description": "Developer Master Controller audit logs."
+    }
+  }
+}
