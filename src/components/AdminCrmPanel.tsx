@@ -43,7 +43,11 @@ import { DocumentViewerModal } from './DocumentViewerModal';
 import { GoogleDriveBar } from './GoogleDriveBar';
 import { WorkSchedulePanel } from './WorkSchedulePanel';
 import { apiRequest, downloadAuthenticatedReport } from '../lib/api';
-import { deleteDriveFile, getActiveDriveToken } from '../lib/googleDrive';
+import {
+  deleteDriveFile,
+  ensureEmployeeDriveFolder,
+  getDriveAccessToken,
+} from '../lib/googleDrive';
 import {
   AdminControlSettings,
   AttendanceLog,
@@ -558,6 +562,24 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
     setUserBusy(true);
     try {
       const targetRole = isDeveloper ? uRole : UserRole.EMPLOYEE;
+      let driveFolderPayload: {
+        driveFolderId?: string;
+        driveFolderName?: string;
+        driveFolderUrl?: string;
+      } = {};
+
+      if (targetRole === UserRole.EMPLOYEE && getDriveAccessToken()) {
+        try {
+          const createdFolder = await ensureEmployeeDriveFolder(uName.trim());
+          driveFolderPayload = {
+            driveFolderId: createdFolder.id,
+            driveFolderName: createdFolder.name,
+            driveFolderUrl: createdFolder.url,
+          };
+        } catch {
+          // Non-blocking: employee folder will also be created automatically on first file upload
+        }
+      }
 
       await apiRequest('/api/users', {
         method: 'POST',
@@ -568,12 +590,17 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
           department: uDept.trim(),
           designation: uDesig.trim(),
           role: targetRole,
+          ...driveFolderPayload,
         }),
       });
       setUName('');
       setULoginId('');
       setUPassword('');
-      onToast(`${targetRole.toUpperCase()} account created.`);
+      onToast(
+        driveFolderPayload.driveFolderName
+          ? `${targetRole.toUpperCase()} account & Google Drive folder "${driveFolderPayload.driveFolderName}" created.`
+          : `${targetRole.toUpperCase()} account created.`
+      );
       await onRefresh();
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Could not create user.', 'error');
@@ -587,15 +614,15 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
     setDeleteAttBusy(true);
     try {
       const { taskId, attachment } = pendingDeleteAtt;
-      if (attachment.storageProvider === 'google_drive' && attachment.driveFileId && getActiveDriveToken()) {
-        try {
-          await deleteDriveFile(attachment.driveFileId);
-        } catch {
-          // Proceed to remove CRM record even if already removed in Drive
-        }
+      if (attachment.storageProvider === 'google_drive' && attachment.driveFileId && getDriveAccessToken()) {
+        await deleteDriveFile(attachment.driveFileId);
       }
       await apiRequest(`/api/tasks/${taskId}/attachments/${attachment.id}`, { method: 'DELETE' });
-      onToast(`Removed "${attachment.fileName}".`);
+      onToast(
+        attachment.storageProvider === 'google_drive'
+          ? `Removed "${attachment.fileName}" from Google Drive and this task.`
+          : `Removed "${attachment.fileName}".`
+      );
       setPendingDeleteAtt(null);
       await onRefresh();
     } catch (err) {
@@ -797,6 +824,8 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
         </div>
       </section>
 
+      <GoogleDriveBar onToast={onToast} />
+
       {/* Sleek Segmented Sub-Navigation Rail */}
       <div className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-neutral-200/80 bg-white p-1.5 shadow-[0_1px_2px_rgba(10,10,14,0.03)]">
         {navTabs.map(([tabId, label]) => (
@@ -814,9 +843,6 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
           </button>
         ))}
       </div>
-
-      {/* Google Drive Shared Storage Bar */}
-      <GoogleDriveBar roleContext="admin" onToast={onToast} />
 
       {/* Elevated 5-Tile Summary KPI Grid */}
       {analytics && (
@@ -1516,12 +1542,12 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
                                         </span>
                                         <span>·</span>
                                         <span>{formatFileSize(att.sizeBytes)}</span>
-                                        {(att.driveProjectFolder || att.driveParentPath || att.driveDateFolder) && (
+                                        {(att.driveParentPath || att.driveProjectFolder || att.driveDateFolder) && (
                                           <>
                                             <span>·</span>
                                             <span className="inline-flex items-center gap-0.5 font-mono">
                                               <FolderOpen className="h-2.5 w-2.5" />
-                                              {att.driveProjectFolder || att.driveParentPath || att.driveDateFolder}
+                                              {att.driveParentPath || att.driveProjectFolder || att.driveDateFolder}
                                             </span>
                                           </>
                                         )}
@@ -1530,7 +1556,7 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
                                             <span>·</span>
                                             <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-700">
                                               <HardDrive className="h-2.5 w-2.5" />
-                                              Drive
+                                              Google Drive
                                             </span>
                                           </>
                                         )}
@@ -2461,10 +2487,10 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
             <h3 className="font-display text-base font-bold text-neutral-950">Delete Uploaded Document?</h3>
             <p className="text-xs leading-relaxed text-neutral-600">
               Are you sure you want to permanently remove{' '}
-              <span className="font-semibold text-neutral-950">"{pendingDeleteAtt.attachment.fileName}"</span>
+              <span className="font-semibold text-neutral-950">"{pendingDeleteAtt.attachment.fileName}"</span>{' '}
               {pendingDeleteAtt.attachment.storageProvider === 'google_drive'
-                ? ' from this task and from Google Drive (if connected)?'
-                : ' from this task?'}
+                ? 'from Google Drive and this task?'
+                : 'from this task?'}
             </p>
             <div className="flex items-center justify-end gap-2">
               <button

@@ -1,12 +1,12 @@
 import crypto from 'crypto';
-import { NewsArticle, NewsCategory, NewsLanguage } from '../src/types';
+import { NewsArticle, NewsCategory, NewsLanguage } from '../src/types.js';
 import {
   filterDuplicateHeadlines,
   getNewsDayLabel,
   isTodayOrYesterday,
   isWithinTwoDayStorageWindow,
   sanitizeExternalUrl,
-} from '../src/utils/crmLogic';
+} from '../src/utils/crmLogic.js';
 
 export interface DirectNewspaperFeed {
   id: string;

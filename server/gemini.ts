@@ -1,7 +1,7 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import crypto from 'crypto';
-import { DailyBriefing, NewsArticle, NewsCategory, NewsLanguage } from '../src/types';
-import { sanitizeExternalUrl } from '../src/utils/crmLogic';
+import { DailyBriefing, NewsArticle, NewsCategory, NewsLanguage } from '../src/types.js';
+import { sanitizeExternalUrl } from '../src/utils/crmLogic.js';
 
 const FAST_AI_MODEL = 'gemini-3.1-flash-lite';
 const FALLBACK_AI_MODEL = 'gemini-4-hydrogen';

@@ -57,6 +57,35 @@ export function resolveProjectDriveFolderName(
   return 'General Project';
 }
 
+export interface DriveUploadHierarchy {
+  employeeFolder: string;
+  dateFolder: string;
+  projectFolder: string;
+  fullPath: string;
+}
+
+/**
+ * Resolves the 3-level Drive folder hierarchy:
+ * `<Root>/<Employee Name>/<DD-MM-YYYY>/<Project Name>`
+ */
+export function resolveEmployeeDateProjectPath(
+  employeeName: string | undefined,
+  clientOrProject: string | undefined,
+  taskTitle: string | undefined,
+  date: Date = new Date()
+): DriveUploadHierarchy {
+  const rawEmp = String(employeeName || '').trim();
+  const employeeFolder = rawEmp ? sanitizeDriveFolderName(rawEmp) : 'Employee';
+  const dateFolder = formatDriveDateFolder(date);
+  const projectFolder = resolveProjectDriveFolderName(clientOrProject, taskTitle);
+  return {
+    employeeFolder,
+    dateFolder,
+    projectFolder,
+    fullPath: `${employeeFolder} / ${dateFolder} / ${projectFolder}`,
+  };
+}
+
 /**
  * Escapes backslashes and single quotes for Google Drive v3 search queries.
  */

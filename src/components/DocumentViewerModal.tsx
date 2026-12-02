@@ -18,12 +18,14 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { GoogleSignInButton } from './GoogleDriveBar';
 import { PdfCanvasViewer } from './PdfCanvasViewer';
 import { getAuthToken } from '../lib/api';
 import {
+  connectGoogleDrive,
   fetchDriveFileBlob,
-  getActiveDriveToken,
-  signInWithGoogleDrive,
+  getDriveAccessToken,
+  subscribeDriveAuth,
 } from '../lib/googleDrive';
 import { TaskAttachment } from '../types';
 import {
@@ -93,8 +95,6 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
   );
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [needsDriveSignIn, setNeedsDriveSignIn] = useState(false);
-  const [useDriveIframeFallback, setUseDriveIframeFallback] = useState(false);
 
   // Rendered viewer payload states
   const [blobData, setBlobData] = useState<Blob | null>(null);
@@ -109,17 +109,27 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
   const [zipPreview, setZipPreview] = useState<ZipInlinePreview | null>(null);
   const [zipPreviewBusy, setZipPreviewBusy] = useState(false);
   const [zoomPercent, setZoomPercent] = useState(100);
+  const [driveConnected, setDriveConnected] = useState(() => Boolean(getDriveAccessToken()));
+  const [driveConnecting, setDriveConnecting] = useState(false);
+  const [useDriveIframeFallback, setUseDriveIframeFallback] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
 
   const attachment = attachments[activeIndex];
+  const isDriveFile = Boolean(attachment?.storageProvider === 'google_drive' && attachment?.driveFileId);
+  const drivePreviewUrl = useMemo(
+    () => (isDriveFile && attachment?.driveFileId ? buildGoogleDrivePreviewUrl(attachment.driveFileId) : null),
+    [attachment, isDriveFile]
+  );
   const viewerKind = useMemo(
     () => (attachment ? classifyDocumentViewerKind(attachment.fileName, attachment.mimeType) : 'binary'),
     [attachment]
   );
-  const drivePreviewUrl = useMemo(
-    () => (attachment?.driveFileId ? buildGoogleDrivePreviewUrl(attachment.driveFileId) : null),
-    [attachment]
-  );
+
+  useEffect(() => {
+    return subscribeDriveAuth((state) => {
+      setDriveConnected(state.connected);
+    });
+  }, []);
 
   // Clean up object URLs on unmount or switch
   useEffect(() => {
@@ -153,8 +163,6 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     if (!attachment) return;
     setLoading(true);
     setErrorMsg(null);
-    setNeedsDriveSignIn(false);
-    setUseDriveIframeFallback(false);
     setBlobData(null);
     setPdfBuffer(null);
     setTextContent(null);
@@ -165,38 +173,30 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     setZipArchiveRef(null);
     setZipPreview(null);
     setZoomPercent(100);
+    setUseDriveIframeFallback(false);
     setObjectUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
       return null;
     });
 
-    const isDriveFile = attachment.storageProvider === 'google_drive' && Boolean(attachment.driveFileId);
-
-    // For legacy .doc / .ppt / .pptx stored in Google Drive, embed Google Drive's inline preview directly inside the modal
-    if (isDriveFile && (viewerKind === 'office_embed' || viewerKind === 'binary') && drivePreviewUrl) {
-      setUseDriveIframeFallback(true);
-      setLoading(false);
-      return;
-    }
-
     try {
       let blob: Blob;
       if (isDriveFile && attachment.driveFileId) {
-        const token = getActiveDriveToken();
-        if (!token) {
-          // If Drive is not signed in, still show Google Drive's inline /preview iframe inside the app
-          if (drivePreviewUrl) {
-            setUseDriveIframeFallback(true);
-            setNeedsDriveSignIn(true);
-            setLoading(false);
-            return;
-          }
-          setNeedsDriveSignIn(true);
+        if (viewerKind === 'office_embed' && drivePreviewUrl) {
+          setUseDriveIframeFallback(true);
           setLoading(false);
           return;
         }
-        const fetched = await fetchDriveFileBlob(attachment.driveFileId);
-        blob = fetched.blob;
+        if (!getDriveAccessToken()) {
+          if (drivePreviewUrl) {
+            setUseDriveIframeFallback(true);
+          } else {
+            setErrorMsg('Sign in with Google to view this Google Drive file inside Prosmack.');
+          }
+          setLoading(false);
+          return;
+        }
+        blob = await fetchDriveFileBlob(attachment.driveFileId);
       } else {
         const authToken = getAuthToken();
         const headers = new Headers();
@@ -253,8 +253,6 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
         });
         entries.sort((a, b) => (a.dir === b.dir ? a.name.localeCompare(b.name) : a.dir ? -1 : 1));
         setZipEntries(entries);
-      } else if (isDriveFile && drivePreviewUrl) {
-        setUseDriveIframeFallback(true);
       }
     } catch (err) {
       if (isDriveFile && drivePreviewUrl) {
@@ -265,7 +263,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [attachment, viewerKind, drivePreviewUrl, reloadTick]);
+  }, [attachment, drivePreviewUrl, isDriveFile, reloadTick, viewerKind]);
 
   useEffect(() => {
     loadAttachment();
@@ -326,17 +324,26 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     }
   };
 
+  const handleConnectDriveInViewer = async () => {
+    setDriveConnecting(true);
+    try {
+      await connectGoogleDrive();
+      setReloadTick((t) => t + 1);
+      onToast?.('Google Drive connected.');
+    } catch (err) {
+      onToast?.(err instanceof Error ? err.message : 'Could not sign in to Google Drive.', 'error');
+    } finally {
+      setDriveConnecting(false);
+    }
+  };
+
   const handleDownload = async () => {
     if (!attachment) return;
     try {
       let targetBlob = blobData;
       if (!targetBlob) {
-        if (attachment.storageProvider === 'google_drive' && attachment.driveFileId) {
-          if (!getActiveDriveToken()) {
-            await signInWithGoogleDrive();
-          }
-          const fetched = await fetchDriveFileBlob(attachment.driveFileId);
-          targetBlob = fetched.blob;
+        if (isDriveFile && attachment.driveFileId) {
+          targetBlob = await fetchDriveFileBlob(attachment.driveFileId);
         } else {
           const authToken = getAuthToken();
           const headers = new Headers();
@@ -356,16 +363,6 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
       URL.revokeObjectURL(url);
     } catch (err) {
       onToast?.(err instanceof Error ? err.message : 'Could not download file.', 'error');
-    }
-  };
-
-  const handleConnectDriveAndReload = async () => {
-    try {
-      await signInWithGoogleDrive();
-      onToast?.('Connected to Google Drive. Loading full document preview...');
-      setReloadTick((t) => t + 1);
-    } catch (err) {
-      onToast?.(err instanceof Error ? err.message : 'Google Drive sign-in cancelled.', 'error');
     }
   };
 
@@ -411,8 +408,9 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                 </span>
               </div>
               <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-neutral-500">
-                <span>
-                  {attachment.storageProvider === 'google_drive' ? 'Google Drive' : 'Workspace Vault'}
+                <span className="inline-flex items-center gap-1">
+                  {isDriveFile && <HardDrive className="h-3 w-3 text-emerald-700" />}
+                  {isDriveFile ? 'Google Drive' : 'Workspace Vault'}
                 </span>
                 {attachment.driveParentPath && (
                   <>
@@ -527,23 +525,6 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
           </div>
         )}
 
-        {/* Drive Sign-In Helper Banner if viewing Drive file while disconnected */}
-        {needsDriveSignIn && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-[#FEF2F2]/60 px-4 py-2 text-xs">
-            <span className="text-neutral-800">
-              Sign in with Google Drive for direct high-speed file inspection (ZIP extraction, Excel tabs &amp; private shared files).
-            </span>
-            <button
-              type="button"
-              onClick={handleConnectDriveAndReload}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#E10613] px-3 py-1 text-xs font-semibold text-white hover:bg-[#B5000E] cursor-pointer"
-            >
-              <HardDrive className="h-3.5 w-3.5" />
-              <span>Sign in with Google</span>
-            </button>
-          </div>
-        )}
-
         {/* Main In-App Document Viewport */}
         <div className="relative flex-1 overflow-auto bg-neutral-100/80">
           {loading ? (
@@ -551,25 +532,46 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
               <Loader2 className="h-7 w-7 animate-spin text-[#E10613]" />
               <p className="text-xs font-semibold">Loading "{attachment.fileName}" inside viewer...</p>
             </div>
+          ) : useDriveIframeFallback && drivePreviewUrl ? (
+            <div className="flex h-full flex-col">
+              {!driveConnected && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-white px-4 py-2.5 text-xs">
+                  <span className="text-neutral-600">
+                    Sign in with Google for direct full-resolution viewing and download of this Google Drive file.
+                  </span>
+                  <GoogleSignInButton
+                    onClick={handleConnectDriveInViewer}
+                    disabled={driveConnecting}
+                  />
+                </div>
+              )}
+              <iframe
+                src={drivePreviewUrl}
+                title={attachment.fileName}
+                className="h-full w-full flex-1 border-0 bg-white"
+                allow="autoplay"
+              />
+            </div>
           ) : errorMsg ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
               <p className="text-sm font-semibold text-neutral-950">{errorMsg}</p>
-              <button
-                type="button"
-                onClick={handleDownload}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#E10613] px-4 py-2 text-xs font-semibold text-white hover:bg-[#B5000E] cursor-pointer"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Download File Instead</span>
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {isDriveFile && !driveConnected && (
+                  <GoogleSignInButton
+                    onClick={handleConnectDriveInViewer}
+                    disabled={driveConnecting}
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#E10613] px-4 py-2 text-xs font-semibold text-white hover:bg-[#B5000E] cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Download File Instead</span>
+                </button>
+              </div>
             </div>
-          ) : useDriveIframeFallback && drivePreviewUrl ? (
-            <iframe
-              src={drivePreviewUrl}
-              title={`Preview of ${attachment.fileName}`}
-              className="h-full w-full border-0 bg-white"
-              allow="autoplay"
-            />
           ) : viewerKind === 'image' && objectUrl ? (
             <div className="flex min-h-full items-center justify-center p-6">
               <img

@@ -1,4 +1,4 @@
-import { AttendanceLog, UserAccount, UserRole } from '../types';
+import { AttendanceLog, UserAccount, UserRole } from '../types.js';
 
 export type DayAttendanceStatus =
   | 'present'

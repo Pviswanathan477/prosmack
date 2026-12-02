@@ -10,6 +10,7 @@ import {
   getFileTypeBadge,
   isValidDriveId,
   PROSMACK_DRIVE_ROOT_FOLDER_ID,
+  resolveEmployeeDateProjectPath,
   resolveProjectDriveFolderName,
   sanitizeDriveFolderName,
 } from './driveHelpers';
@@ -32,6 +33,25 @@ test('resolveProjectDriveFolderName uses project name only and falls back to tas
   assert.equal(resolveProjectDriveFolderName('Prosmack Client', 'Brand Guidelines Deck'), 'Brand Guidelines Deck');
   assert.equal(resolveProjectDriveFolderName('', 'Q4 Video Campaign'), 'Q4 Video Campaign');
   assert.equal(resolveProjectDriveFolderName('', ''), 'General Project');
+});
+
+test('resolveEmployeeDateProjectPath builds Employee Name / DD-MM-YYYY / Project Name hierarchy', () => {
+  const d = new Date(2026, 11, 2, 10, 15, 0); // Dec 2, 2026
+  const pathInfo = resolveEmployeeDateProjectPath('Kavya / Design', 'Alpha Launch', 'Hero Banner', d);
+  assert.deepEqual(pathInfo, {
+    employeeFolder: 'Kavya Design',
+    dateFolder: '02-12-2026',
+    projectFolder: 'Alpha Launch',
+    fullPath: 'Kavya Design / 02-12-2026 / Alpha Launch',
+  });
+
+  const fallback = resolveEmployeeDateProjectPath('', 'Prosmack Client', 'Client Pitch Deck', d);
+  assert.deepEqual(fallback, {
+    employeeFolder: 'Employee',
+    dateFolder: '02-12-2026',
+    projectFolder: 'Client Pitch Deck',
+    fullPath: 'Employee / 02-12-2026 / Client Pitch Deck',
+  });
 });
 
 test('escapeDriveQueryString and buildDriveFolderLookupQuery escape quotes safely', () => {

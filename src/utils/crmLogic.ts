@@ -9,7 +9,7 @@ import {
   TaskStatus,
   UserAccount,
   UserRole,
-} from '../types';
+} from '../types.js';
 
 export interface DurationResult {
   hours: number;

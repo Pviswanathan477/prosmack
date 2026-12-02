@@ -1,4 +1,4 @@
-import { DailyProgressReport, TaskItem, TaskStatus, UserAccount, UserRole } from '../types';
+import { DailyProgressReport, TaskItem, TaskStatus, UserAccount, UserRole } from '../types.js';
 
 /**
  * Maximum number of distinct active projects an individual employee may hold simultaneously.

@@ -27,9 +27,8 @@ import { WorkSchedulePanel } from './WorkSchedulePanel';
 import { apiRequest, getAuthToken } from '../lib/api';
 import {
   deleteDriveFile,
-  ensureProjectDriveFolder,
-  getActiveDriveToken,
-  uploadFileToDriveResumable,
+  getDriveAccessToken,
+  uploadFileToProjectDriveFolder,
 } from '../lib/googleDrive';
 import {
   AttendanceLog,
@@ -46,7 +45,7 @@ import {
   classifyDocumentViewerKind,
   formatFileSize,
   getFileTypeBadge,
-  resolveProjectDriveFolderName,
+  resolveEmployeeDateProjectPath,
 } from '../utils/driveHelpers';
 import { evaluateEmployeeNoonAlert } from '../utils/workloadRules';
 
@@ -216,39 +215,20 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
     if (files.length === 0) return;
 
     const targetTask = tasks.find((t) => t.id === taskId);
-    const projectFolderName = resolveProjectDriveFolderName(
+    const uploadDate = new Date();
+    const hierarchy = resolveEmployeeDateProjectPath(
+      currentUser.name,
       targetTask?.clientOrProject,
-      targetTask?.title
+      targetTask?.title,
+      uploadDate
     );
 
     setUploadingTaskId(taskId);
-    const driveToken = getActiveDriveToken();
 
     try {
-      if (driveToken) {
-        // Upload directly to Google Drive: <Root>/<Project Name> only (no employee/date subfolders, no count/size limits)
-        setUploadProgress({
-          taskId,
-          currentFileIndex: 1,
-          totalFiles: files.length,
-          currentFileName: `Preparing "${projectFolderName}" folder in Google Drive...`,
-          percent: 5,
-          targetLabel: `Google Drive · ${projectFolderName}`,
-        });
-
-        const { projectFolder, parentPath } = await ensureProjectDriveFolder(projectFolderName);
-
-        const uploadedRecords: Array<{
-          fileName: string;
-          mimeType: string;
-          sizeBytes: number;
-          driveFileId: string;
-          driveFolderId: string;
-          driveProjectFolder: string;
-          driveWebViewLink: string;
-          driveParentPath: string;
-        }> = [];
-
+      // Upload directly to Google Drive (<Employee Name>/<DD-MM-YYYY>/<Project Name>) when signed in
+      if (getDriveAccessToken()) {
+        const uploadedRecords = [];
         for (let i = 0; i < files.length; i += 1) {
           const file = files[i];
           setUploadProgress({
@@ -257,14 +237,13 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
             totalFiles: files.length,
             currentFileName: file.name,
             percent: 0,
-            targetLabel: `Google Drive · ${parentPath}`,
+            targetLabel: `Google Drive / ${hierarchy.fullPath}`,
           });
 
-          const uploaded = await uploadFileToDriveResumable(
+          const driveRes = await uploadFileToProjectDriveFolder(
             file,
-            projectFolder.id,
-            projectFolder.name,
-            parentPath,
+            hierarchy.employeeFolder,
+            hierarchy.projectFolder,
             (pct) => {
               setUploadProgress({
                 taskId,
@@ -272,39 +251,28 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
                 totalFiles: files.length,
                 currentFileName: file.name,
                 percent: pct,
-                targetLabel: `Google Drive · ${parentPath}`,
+                targetLabel: `Google Drive / ${hierarchy.fullPath}`,
               });
-            }
+            },
+            uploadDate
           );
 
-          uploadedRecords.push({
-            fileName: uploaded.name,
-            mimeType: uploaded.mimeType,
-            sizeBytes: uploaded.sizeBytes,
-            driveFileId: uploaded.id,
-            driveFolderId: uploaded.folderId,
-            driveProjectFolder: projectFolder.name,
-            driveWebViewLink: uploaded.webViewLink,
-            driveParentPath: parentPath,
-          });
+          uploadedRecords.push(driveRes);
         }
 
         await apiRequest(`/api/tasks/${taskId}/attachments/drive`, {
           method: 'POST',
-          body: JSON.stringify({
-            attachments: uploadedRecords,
-          }),
+          body: JSON.stringify({ files: uploadedRecords }),
         });
 
         onToast(
           files.length === 1
-            ? `Uploaded "${files[0].name}" to Google Drive project folder "${parentPath}".`
-            : `Uploaded ${files.length} files to Google Drive project folder "${parentPath}".`
+            ? `Uploaded "${files[0].name}" to Google Drive: ${hierarchy.fullPath}.`
+            : `Uploaded ${files.length} files to Google Drive: ${hierarchy.fullPath}.`
         );
       } else {
-        // Streaming unlimited multipart upload to Workspace Vault organized by Project Name folder only
         const formData = new FormData();
-        formData.append('projectFolder', projectFolderName);
+        formData.append('projectFolder', hierarchy.projectFolder);
         for (const file of files) {
           formData.append('files', file, file.name);
         }
@@ -315,7 +283,7 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
           totalFiles: files.length,
           currentFileName: files.length === 1 ? files[0].name : `${files.length} files`,
           percent: 0,
-          targetLabel: projectFolderName,
+          targetLabel: hierarchy.fullPath,
         });
 
         await new Promise<void>((resolve, reject) => {
@@ -333,7 +301,7 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
                 totalFiles: files.length,
                 currentFileName: files.length === 1 ? files[0].name : `${files.length} files`,
                 percent: pct,
-                targetLabel: projectFolderName,
+                targetLabel: hierarchy.fullPath,
               });
             }
           };
@@ -359,8 +327,8 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
 
         onToast(
           files.length === 1
-            ? `Uploaded "${files[0].name}" into project folder "${projectFolderName}". Connect Google Drive above to sync future uploads straight to Drive.`
-            : `Uploaded ${files.length} files into project folder "${projectFolderName}". Connect Google Drive above to sync future uploads straight to Drive.`
+            ? `Uploaded "${files[0].name}" locally (${hierarchy.fullPath}). Sign in with Google above to upload to Google Drive.`
+            : `Uploaded ${files.length} files locally (${hierarchy.fullPath}). Sign in with Google above to upload to Google Drive.`
         );
       }
 
@@ -378,15 +346,15 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
     setDeleteAttBusy(true);
     try {
       const { taskId, attachment } = pendingDeleteAtt;
-      if (attachment.storageProvider === 'google_drive' && attachment.driveFileId && getActiveDriveToken()) {
-        try {
-          await deleteDriveFile(attachment.driveFileId);
-        } catch {
-          // Continue removing attachment record even if Drive file was already moved/deleted
-        }
+      if (attachment.storageProvider === 'google_drive' && attachment.driveFileId && getDriveAccessToken()) {
+        await deleteDriveFile(attachment.driveFileId);
       }
       await apiRequest(`/api/tasks/${taskId}/attachments/${attachment.id}`, { method: 'DELETE' });
-      onToast(`Removed "${attachment.fileName}".`);
+      onToast(
+        attachment.storageProvider === 'google_drive'
+          ? `Removed "${attachment.fileName}" from Google Drive and this task.`
+          : `Removed "${attachment.fileName}".`
+      );
       setPendingDeleteAtt(null);
       await onRefresh();
     } catch (err) {
@@ -464,7 +432,7 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
             Welcome, {String(currentUser.name || 'Team Member').split(' ')[0]}
           </h1>
           <p className="mt-1 text-sm text-neutral-500">
-            Track daily shift hours, upload deliverables to Drive, and file your 12 PM progress report.
+            Track daily shift hours, upload deliverables to Google Drive, and file your 12 PM progress report.
           </p>
         </div>
 
@@ -546,6 +514,8 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
         </div>
       </div>
 
+      <GoogleDriveBar onToast={onToast} />
+
       {employeeTab === 'schedule' ? (
         <WorkSchedulePanel
           mode="employee"
@@ -596,12 +566,6 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
               </button>
             </section>
           )}
-
-          <GoogleDriveBar
-            roleContext="employee"
-            employeeName={currentUser.name}
-            onToast={onToast}
-          />
 
           {/* Top Row: Obsidian Work Login/Logoff Shift Card + Elevated 3-Stat Overview */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
@@ -900,9 +864,9 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
                                     Upload Multiple Files (No Count or Size Limit)
                                   </p>
                                   <p className="text-[11px] text-neutral-500">
-                                    Images, ZIP, PDF, DOC/DOCX, Excel, Video &amp; all formats · Project Folder:{' '}
+                                    Images, ZIP, PDF, DOC/DOCX, Excel, Video &amp; all formats · Drive Path:{' '}
                                     <span className="font-mono text-neutral-700">
-                                      {resolveProjectDriveFolderName(task.clientOrProject, task.title)}
+                                      {resolveEmployeeDateProjectPath(currentUser.name, task.clientOrProject, task.title).fullPath}
                                     </span>
                                   </p>
                                 </div>
@@ -1027,12 +991,12 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
                                       </span>
                                       <span>·</span>
                                       <span>{formatFileSize(att.sizeBytes)}</span>
-                                      {(att.driveProjectFolder || att.driveParentPath || att.driveDateFolder) && (
+                                      {(att.driveParentPath || att.driveProjectFolder || att.driveDateFolder) && (
                                         <>
                                           <span>·</span>
                                           <span className="inline-flex items-center gap-0.5 font-mono">
                                             <FolderOpen className="h-2.5 w-2.5" />
-                                            {att.driveProjectFolder || att.driveParentPath || att.driveDateFolder}
+                                            {att.driveParentPath || att.driveProjectFolder || att.driveDateFolder}
                                           </span>
                                         </>
                                       )}
@@ -1041,7 +1005,7 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
                                           <span>·</span>
                                           <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-700">
                                             <HardDrive className="h-2.5 w-2.5" />
-                                            Drive
+                                            Google Drive
                                           </span>
                                         </>
                                       )}
@@ -1260,10 +1224,10 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
             <h3 className="font-display text-base font-bold text-neutral-950">Remove Uploaded File?</h3>
             <p className="text-xs leading-relaxed text-neutral-600">
               This will permanently remove{' '}
-              <span className="font-semibold text-neutral-950">"{pendingDeleteAtt.attachment.fileName}"</span>
+              <span className="font-semibold text-neutral-950">"{pendingDeleteAtt.attachment.fileName}"</span>{' '}
               {pendingDeleteAtt.attachment.storageProvider === 'google_drive'
-                ? ' from this task and from Google Drive (if connected).'
-                : ' from this task.'}
+                ? 'from Google Drive and this task.'
+                : 'from this task.'}
             </p>
             <div className="flex items-center justify-end gap-2">
               <button

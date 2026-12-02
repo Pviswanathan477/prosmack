@@ -83,13 +83,13 @@ export const LoginPortals: React.FC<LoginPortalsProps> = ({ onAuthenticated }) =
         <div className="relative z-10 max-w-xl space-y-8">
           <div className="space-y-4">
             <p className="text-xs font-semibold text-[#FF6B74] tracking-wide">
-              Office CRM · Direct Drive Vault · Strategic Newsroom
+              Office CRM · Google Drive · Strategic Newsroom
             </p>
             <h1 className="font-display text-4xl xl:text-5xl font-extrabold leading-[1.08] tracking-tight text-white">
               One disciplined workspace for creative operations and daily intelligence.
             </h1>
             <p className="text-sm leading-relaxed text-white/75 max-w-lg">
-              Coordinate deliverables, daily shift attendance, and unlimited Google Drive client files alongside live Tamil &amp; English strategic news briefings.
+              Coordinate deliverables, daily shift attendance, and organized Google Drive project files alongside live Tamil &amp; English strategic news briefings.
             </p>
           </div>
 
@@ -101,7 +101,7 @@ export const LoginPortals: React.FC<LoginPortalsProps> = ({ onAuthenticated }) =
               </p>
             </div>
             <div>
-              <p className="font-display text-sm font-bold text-white">Drive Storage</p>
+              <p className="font-display text-sm font-bold text-white">Google Drive</p>
               <p className="mt-1 text-xs leading-relaxed text-white/65">
                 Project-named folders &amp; in-app document viewer
               </p>

@@ -105,14 +105,23 @@ export function connectRealtimeSocket(
   let closedByUser = false;
   let ws: WebSocket | null = null;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  let hasOpenedOnce = false;
+  let failedAttempts = 0;
+  const MAX_INITIAL_RETRIES = 2;
 
   const openSocket = () => {
     if (closedByUser) return;
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}/ws`;
-    ws = new WebSocket(wsUrl);
+    try {
+      ws = new WebSocket(wsUrl);
+    } catch {
+      return;
+    }
 
     ws.onopen = () => {
+      hasOpenedOnce = true;
+      failedAttempts = 0;
       ws?.send(JSON.stringify({ type: 'auth', token }));
     };
 
@@ -126,9 +135,12 @@ export function connectRealtimeSocket(
     };
 
     ws.onclose = () => {
-      if (!closedByUser) {
-        retryTimer = setTimeout(openSocket, 3500);
+      if (closedByUser) return;
+      if (!hasOpenedOnce) {
+        failedAttempts += 1;
+        if (failedAttempts > MAX_INITIAL_RETRIES) return;
       }
+      retryTimer = setTimeout(openSocket, 3500);
     };
   };
 

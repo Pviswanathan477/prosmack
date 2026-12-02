@@ -5,7 +5,6 @@ import fs from 'fs';
 import http from 'http';
 import multer from 'multer';
 import path from 'path';
-import { createServer as createViteServer } from 'vite';
 import { WebSocket, WebSocketServer } from 'ws';
 import {
   getEnvPasscodeForRole,
@@ -15,7 +14,7 @@ import {
   verifyConstantTimeSecret,
   verifyPassword,
   verifySessionToken,
-} from './server/auth';
+} from './server/auth.js';
 import {
   analyzeAndSplitProjectByRole,
   assistCrmWriting,
@@ -24,7 +23,7 @@ import {
   generateDailyBriefing,
   runProsmackAiChat,
   streamProsmackAiChat,
-} from './server/gemini';
+} from './server/gemini.js';
 import {
   ALL_NEWSPAPER_NAMES,
   capTwoDayArticles,
@@ -33,8 +32,8 @@ import {
   isDirectNewspaperUrl,
   isRelevantNewsArticle,
   reclassifyAndFilterArticles,
-} from './server/newspaperCollector';
-import { loadDb, saveDb, StoredUser, toPublicUser, UPLOADS_DIR } from './server/store';
+} from './server/newspaperCollector.js';
+import { loadDb, saveDb, StoredUser, toPublicUser, UPLOADS_DIR } from './server/store.js';
 import {
   AuditLogEntry,
   NewsCategory,
@@ -45,12 +44,13 @@ import {
   TaskItem,
   TaskStatus,
   UserRole,
-} from './src/types';
+  WorkScheduleStatus,
+} from './src/types.js';
 import {
   buildMonthlyAttendanceCalendar,
   generateAttendanceCalendarCsv,
   parseMonthKey,
-} from './src/utils/attendanceCalendar';
+} from './src/utils/attendanceCalendar.js';
 import {
   computeMonthlyAnalytics,
   evaluateNoonReportWindow,
@@ -59,19 +59,20 @@ import {
   generateCrmCsvReport,
   isWithinTwoDayStorageWindow,
   matchKeywordAlerts,
-} from './src/utils/crmLogic';
+} from './src/utils/crmLogic.js';
 import {
   formatDriveDateFolder,
   isValidDriveId,
+  resolveEmployeeDateProjectPath,
   resolveProjectDriveFolderName,
   sanitizeDriveFolderName,
-} from './src/utils/driveHelpers';
+} from './src/utils/driveHelpers.js';
 import {
   ASSIGN_EVERYONE_VALUE,
   buildEveryoneTaskPayloads,
   getActiveEmployees,
   normalizeAiSplitPlan,
-} from './src/utils/projectSplit';
+} from './src/utils/projectSplit.js';
 import {
   formatWeekRangeLabel,
   getDayNameForIsoDate,
@@ -81,7 +82,7 @@ import {
   isDateInWorkWeek,
   normalizeWeeklyScheduleBlocks,
   resolveScheduleProgressPatch,
-} from './src/utils/workSchedule';
+} from './src/utils/workSchedule.js';
 import {
   canAssignProjectToEmployee,
   evaluateEmployeeNoonAlert,
@@ -89,8 +90,7 @@ import {
   getLeadershipAlertRecipients,
   MAX_ACTIVE_PROJECTS_PER_EMPLOYEE,
   normalizeProjectKey,
-} from './src/utils/workloadRules';
-import { WorkScheduleStatus } from './src/types';
+} from './src/utils/workloadRules.js';
 
 interface AuthedRequest extends Request {
   session?: SessionPayload;
@@ -238,9 +238,9 @@ function notifyLeadershipIfEmployeeIdle(
   return true;
 }
 
-async function startServer(): Promise<void> {
+export function createApp(): express.Express {
   const app = express();
-  app.use(express.json({ limit: '10mb' }));
+  app.use(express.json({ limit: '15mb' }));
 
   // =========================================================================
   // ALL-IN-ONE AUTHENTICATION (ROLE-BASED AUTO-ROUTING)
@@ -1226,13 +1226,16 @@ async function startServer(): Promise<void> {
       }
 
       const nowIso = new Date().toISOString();
-      const projectFolder = resolveProjectDriveFolderName(
+      const hierarchy = resolveEmployeeDateProjectPath(
+        req.session!.name,
         typeof req.body?.projectFolder === 'string' && req.body.projectFolder.trim()
           ? req.body.projectFolder.trim()
           : task.clientOrProject,
         task.title
       );
-      const parentPath = projectFolder;
+      const projectFolder = hierarchy.projectFolder;
+      const dateFolder = hierarchy.dateFolder;
+      const parentPath = hierarchy.fullPath;
 
       const createdAttachments: TaskAttachment[] = [];
       for (const file of uploadedFiles) {
@@ -1249,6 +1252,7 @@ async function startServer(): Promise<void> {
           isImage: mimeType.startsWith('image/'),
           storageProvider: 'local',
           driveProjectFolder: projectFolder,
+          driveDateFolder: dateFolder,
           driveParentPath: parentPath,
         };
         createdAttachments.push(attachment);
@@ -1287,7 +1291,7 @@ async function startServer(): Promise<void> {
     }
   );
 
-  // Batch registration for files uploaded directly to Google Drive (<Root>/<Employee>/<DD-MM-YYYY>)
+  // Register metadata for file(s) uploaded directly to Google Drive by the browser
   app.post('/api/tasks/:id/attachments/drive', requireAuth, (req: AuthedRequest, res) => {
     const db = loadDb();
     const task = db.tasks.find((t) => t.id === req.params.id);
@@ -1306,81 +1310,83 @@ async function startServer(): Promise<void> {
       }
     }
 
-    const { attachments, employeeDriveFolderId, employeeDriveFolderName, employeeDriveFolderUrl } = req.body as {
-      attachments?: Array<{
+    const body = req.body as {
+      files?: Array<{
         fileName?: string;
         mimeType?: string;
         sizeBytes?: number;
         driveFileId?: string;
         driveFolderId?: string;
+        driveProjectFolder?: string;
         driveDateFolder?: string;
-        driveWebViewLink?: string;
         driveParentPath?: string;
+        driveWebViewLink?: string;
       }>;
-      employeeDriveFolderId?: string;
-      employeeDriveFolderName?: string;
-      employeeDriveFolderUrl?: string;
     };
 
-    if (!Array.isArray(attachments) || attachments.length === 0) {
-      res.status(400).json({ error: 'At least one uploaded Google Drive file record is required.' });
+    const incoming = Array.isArray(body?.files) ? body.files : [];
+    if (incoming.length === 0) {
+      res.status(400).json({ error: 'At least one Google Drive file entry is required.' });
       return;
     }
 
     const nowIso = new Date().toISOString();
-    const defaultProjectFolder = resolveProjectDriveFolderName(task.clientOrProject, task.title);
+    const defaultHierarchy = resolveEmployeeDateProjectPath(
+      req.session!.name,
+      task.clientOrProject,
+      task.title
+    );
     const createdAttachments: TaskAttachment[] = [];
 
-    for (const item of attachments) {
-      if (!item?.fileName || !isValidDriveId(item.driveFileId)) continue;
+    for (const item of incoming) {
+      if (!item || !isValidDriveId(item.driveFileId)) {
+        res.status(400).json({ error: 'Invalid Google Drive file ID supplied.' });
+        return;
+      }
+      const cleanName = path.basename(String(item.fileName || 'deliverable')).slice(0, 180);
       const mimeType = String(item.mimeType || 'application/octet-stream').slice(0, 160);
-      const resolvedFolderName =
+      const sizeBytes = Number.isFinite(Number(item.sizeBytes)) ? Math.max(0, Number(item.sizeBytes)) : 0;
+      const projectFolder = sanitizeDriveFolderName(item.driveProjectFolder || defaultHierarchy.projectFolder);
+      const dateFolder = sanitizeDriveFolderName(item.driveDateFolder || defaultHierarchy.dateFolder);
+      const rawParentSegments =
         typeof item.driveParentPath === 'string' && item.driveParentPath.trim()
-          ? sanitizeDriveFolderName(item.driveParentPath.trim())
-          : defaultProjectFolder;
+          ? item.driveParentPath
+              .split('/')
+              .map((seg) => sanitizeDriveFolderName(seg))
+              .filter(Boolean)
+          : [];
+      const parentPath =
+        rawParentSegments.length > 0
+          ? rawParentSegments.join(' / ')
+          : `${defaultHierarchy.employeeFolder} / ${dateFolder} / ${projectFolder}`;
+      const validFolderId = isValidDriveId(item.driveFolderId) ? item.driveFolderId.trim() : undefined;
+      const safeLink =
+        typeof item.driveWebViewLink === 'string' && item.driveWebViewLink.startsWith('https://drive.google.com/')
+          ? item.driveWebViewLink.slice(0, 300)
+          : `https://drive.google.com/file/d/${encodeURIComponent(item.driveFileId.trim())}/view`;
+
       const attachment: TaskAttachment = {
         id: `att-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
-        fileName: path.basename(String(item.fileName)).slice(0, 180),
+        fileName: cleanName,
         storedName: `drive-${item.driveFileId.trim()}`,
         mimeType,
-        sizeBytes: Math.max(0, Number(item.sizeBytes) || 0),
+        sizeBytes,
         uploadedBy: req.session!.userId,
         uploadedByName: req.session!.name,
         uploadedAt: nowIso,
         isImage: mimeType.startsWith('image/'),
         storageProvider: 'google_drive',
         driveFileId: item.driveFileId.trim(),
-        driveFolderId: isValidDriveId(item.driveFolderId) ? item.driveFolderId.trim() : undefined,
-        driveProjectFolder: resolvedFolderName,
-        driveWebViewLink:
-          typeof item.driveWebViewLink === 'string' && item.driveWebViewLink.startsWith('https://drive.google.com/')
-            ? item.driveWebViewLink.slice(0, 300)
-            : `https://drive.google.com/file/d/${item.driveFileId.trim()}/view`,
-        driveParentPath: resolvedFolderName,
+        driveFolderId: validFolderId,
+        driveProjectFolder: projectFolder,
+        driveDateFolder: dateFolder,
+        driveParentPath: parentPath,
+        driveWebViewLink: safeLink,
       };
       createdAttachments.push(attachment);
       task.attachments.unshift(attachment);
     }
 
-    if (createdAttachments.length === 0) {
-      res.status(400).json({ error: 'No valid Google Drive file entries provided.' });
-      return;
-    }
-
-    // Persist employee's Google Drive folder link on their user profile if discovered during upload
-    if (isValidDriveId(employeeDriveFolderId)) {
-      const ownerUser = db.users.find((u) => u.id === task.assignedToId);
-      if (ownerUser) {
-        ownerUser.driveFolderId = employeeDriveFolderId.trim();
-        ownerUser.driveFolderName = sanitizeDriveFolderName(employeeDriveFolderName || ownerUser.name);
-        ownerUser.driveFolderUrl =
-          typeof employeeDriveFolderUrl === 'string' && employeeDriveFolderUrl.startsWith('https://drive.google.com/')
-            ? employeeDriveFolderUrl.slice(0, 300)
-            : `https://drive.google.com/drive/folders/${ownerUser.driveFolderId}`;
-      }
-    }
-
-    const folderNote = createdAttachments[0].driveParentPath || 'Google Drive';
     task.history.unshift({
       id: `h-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`,
       timestamp: nowIso,
@@ -1390,7 +1396,7 @@ async function startServer(): Promise<void> {
         createdAttachments.length === 1
           ? `Uploaded to Google Drive: ${createdAttachments[0].fileName}`
           : `Uploaded ${createdAttachments.length} Files to Google Drive`,
-      note: folderNote,
+      note: createdAttachments[0]?.driveParentPath || defaultHierarchy.fullPath,
     });
 
     saveDb(db);
@@ -1398,13 +1404,13 @@ async function startServer(): Promise<void> {
       req.session!,
       'DRIVE_FILES_UPLOADED',
       `task:${task.id}`,
-      `Uploaded ${createdAttachments.length} file(s) to Google Drive (${folderNote}) for "${task.title}"`
+      `Uploaded ${createdAttachments.length} file(s) to Google Drive for "${task.title}"`
     );
     broadcastEvent('task:updated', task);
     pushNotification({
       type: 'task_progress',
-      title: 'Google Drive Files Uploaded',
-      message: `${req.session!.name} uploaded ${createdAttachments.length} file(s) to Drive (${folderNote}) for "${task.title}".`,
+      title: 'New Google Drive Deliverables',
+      message: `${req.session!.name} uploaded ${createdAttachments.length} file(s) to Google Drive for "${task.title}".`,
       targetRoles: [UserRole.ADMIN, UserRole.DEVELOPER],
       relatedId: task.id,
     });
@@ -1412,7 +1418,7 @@ async function startServer(): Promise<void> {
     res.status(201).json({ attachments: createdAttachments, task });
   });
 
-  // Delete an attachment record (and remove local disk file if stored locally)
+  // Delete an attachment record (and remove local disk file)
   app.delete('/api/tasks/:id/attachments/:attachmentId', requireAuth, (req: AuthedRequest, res) => {
     const db = loadDb();
     const task = db.tasks.find((t) => t.id === req.params.id);
@@ -2899,6 +2905,12 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
     res.json({ ok: true });
   });
 
+  return app;
+}
+
+async function startServer(): Promise<void> {
+  const app = createApp();
+
   // =========================================================================
   // VITE / STATIC FRONTEND + WEBSOCKET SERVER ON PORT 3000
   // =========================================================================
@@ -2951,6 +2963,7 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
@@ -3056,7 +3069,9 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start Prosmack server:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    console.error('Failed to start Prosmack server:', err);
+    process.exit(1);
+  });
+}

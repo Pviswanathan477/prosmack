@@ -1,4 +1,4 @@
-import { TaskItem, UserAccount, WorkScheduleBlock, WorkScheduleStatus } from '../types';
+import { TaskItem, UserAccount, WorkScheduleBlock, WorkScheduleStatus } from '../types.js';
 
 export interface RawAiScheduleBlock {
   userId?: unknown;

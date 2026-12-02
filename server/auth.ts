@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { UserRole } from '../src/types';
+import { UserRole } from '../src/types.js';
 
 // Ephemeral in-memory fallback when SESSION_SECRET env var is unset
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');

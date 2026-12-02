@@ -1,5 +1,5 @@
-import { TaskItem, UserAccount, UserRole } from '../types';
-import { canAssignProjectToEmployee, MAX_ACTIVE_PROJECTS_PER_EMPLOYEE } from './workloadRules';
+import { TaskItem, UserAccount, UserRole } from '../types.js';
+import { canAssignProjectToEmployee, MAX_ACTIVE_PROJECTS_PER_EMPLOYEE } from './workloadRules.js';
 
 export const ASSIGN_EVERYONE_VALUE = '__ALL_EMPLOYEES__';
 export const ASSIGN_AI_AUTO_SPLIT_VALUE = '__AI_AUTO_SPLIT__';

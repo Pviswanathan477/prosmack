@@ -16,7 +16,7 @@ import {
   UserAccount,
   UserRole,
   WorkScheduleBlock,
-} from '../src/types';
+} from '../src/types.js';
 
 export interface StoredUser extends UserAccount {
   passwordHash: string;
@@ -39,7 +39,11 @@ export interface ProsmackDatabase {
   workSchedules: WorkScheduleBlock[];
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const BUNDLED_DB_FILE = path.resolve(process.cwd(), 'data', 'prosmack-db.json');
+const DATA_DIR = IS_VERCEL
+  ? path.join('/tmp', 'prosmack-data')
+  : path.resolve(process.cwd(), 'data');
 export const UPLOADS_DIR = path.resolve(DATA_DIR, 'uploads');
 const DB_FILE = path.resolve(DATA_DIR, 'prosmack-db.json');
 
@@ -111,22 +115,36 @@ function ensureDirs(): void {
   if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
+function hydrateParsedDb(parsed: ProsmackDatabase): ProsmackDatabase {
+  parsed.roleControls = {
+    admin: { ...DEFAULT_ROLE_CONTROLS.admin, ...(parsed.roleControls?.admin || {}) },
+    employee: { ...DEFAULT_ROLE_CONTROLS.employee, ...(parsed.roleControls?.employee || {}) },
+  };
+  parsed.workSchedules = Array.isArray(parsed.workSchedules) ? parsed.workSchedules : [];
+  parsed.newsArticles = Array.isArray(parsed.newsArticles) ? parsed.newsArticles : [];
+  parsed.keywordAlerts = Array.isArray(parsed.keywordAlerts) ? parsed.keywordAlerts : [];
+  parsed.researchFolders = Array.isArray(parsed.researchFolders) ? parsed.researchFolders : [];
+  parsed.savedArticles = Array.isArray(parsed.savedArticles) ? parsed.savedArticles : [];
+  parsed.dailyBriefings = Array.isArray(parsed.dailyBriefings) ? parsed.dailyBriefings : [];
+  return parsed;
+}
+
 export function loadDb(): ProsmackDatabase {
   if (cachedDb) return cachedDb;
   ensureDirs();
-  if (fs.existsSync(DB_FILE)) {
+  const candidates = IS_VERCEL ? [DB_FILE, BUNDLED_DB_FILE] : [DB_FILE];
+  for (const filePath of candidates) {
+    if (!fs.existsSync(filePath)) continue;
     try {
-      const raw = fs.readFileSync(DB_FILE, 'utf8');
-      const parsed = JSON.parse(raw) as ProsmackDatabase;
-      parsed.roleControls = {
-        admin: { ...DEFAULT_ROLE_CONTROLS.admin, ...(parsed.roleControls?.admin || {}) },
-        employee: { ...DEFAULT_ROLE_CONTROLS.employee, ...(parsed.roleControls?.employee || {}) },
-      };
-      parsed.workSchedules = Array.isArray(parsed.workSchedules) ? parsed.workSchedules : [];
+      const raw = fs.readFileSync(filePath, 'utf8');
+      const parsed = hydrateParsedDb(JSON.parse(raw) as ProsmackDatabase);
       cachedDb = parsed;
+      if (IS_VERCEL && filePath !== DB_FILE) {
+        saveDb(cachedDb);
+      }
       return cachedDb;
     } catch {
-      // Fallback to fresh empty database if corrupted
+      // Fallback to next candidate or fresh database if corrupted
     }
   }
   cachedDb = buildFreshDatabase();
@@ -135,11 +153,15 @@ export function loadDb(): ProsmackDatabase {
 }
 
 export function saveDb(db: ProsmackDatabase): void {
-  ensureDirs();
   cachedDb = db;
-  const tmpFile = `${DB_FILE}.tmp`;
-  fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), 'utf8');
-  fs.renameSync(tmpFile, DB_FILE);
+  try {
+    ensureDirs();
+    const tmpFile = `${DB_FILE}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), 'utf8');
+    fs.renameSync(tmpFile, DB_FILE);
+  } catch {
+    // Keep in-memory state if serverless disk write fails
+  }
 }
 
 export function toPublicUser(user: StoredUser): UserAccount {
