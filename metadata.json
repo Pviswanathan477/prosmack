@@ -1,0 +1,8 @@
+{
+  "name": "Prosmack Office CRM & Intelligence Newsroom",
+  "description": "Prosmack dual-panel platform combining role-based Office CRM task management, attendance, performance analytics, and AI-powered Tamil & English Newsroom Intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
