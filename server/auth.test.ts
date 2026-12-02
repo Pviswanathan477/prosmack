@@ -20,7 +20,21 @@ test('resolveSessionSecret prefers explicit SESSION_SECRET and stays stable acro
   assert.equal(derivedA, derivedB);
   assert.equal(derivedA.length, 64);
 
-  // When no server secrets exist, ephemeral random 256-bit fallback is unique per boot
+  // On Vercel without custom env vars, concurrent Lambda instances still share the same deployment key
+  const vercelA = resolveSessionSecret({
+    VERCEL: '1',
+    VERCEL_PROJECT_ID: 'prj_abc123',
+    VERCEL_DEPLOYMENT_ID: 'dpl_xyz789',
+  });
+  const vercelB = resolveSessionSecret({
+    VERCEL: '1',
+    VERCEL_PROJECT_ID: 'prj_abc123',
+    VERCEL_DEPLOYMENT_ID: 'dpl_xyz789',
+  });
+  assert.equal(vercelA, vercelB);
+  assert.equal(vercelA.length, 64);
+
+  // When no server secrets or Vercel runtime IDs exist, ephemeral random 256-bit fallback is unique per boot
   const randomA = resolveSessionSecret({});
   const randomB = resolveSessionSecret({});
   assert.equal(randomA.length, 64);

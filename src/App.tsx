@@ -79,35 +79,36 @@ export default function App() {
   const loadWorkspaceData = useCallback(async () => {
     if (!currentUser) return;
     try {
-      const [usersRes, tasksRes, attRes, repRes, notifRes, controlsRes, schedRes] = await Promise.all([
-        apiRequest<{ users: UserAccount[] }>('/api/users'),
-        apiRequest<{ tasks: TaskItem[] }>('/api/tasks'),
-        apiRequest<{ attendanceLogs: AttendanceLog[] }>('/api/attendance'),
-        apiRequest<{ reports: DailyProgressReport[] }>('/api/daily-reports'),
-        apiRequest<{ notifications: NotificationItem[] }>('/api/notifications'),
-        apiRequest<{ roleControls: RoleControls }>('/api/controls'),
-        apiRequest<{ schedules: WorkScheduleBlock[] }>('/api/schedules'),
-      ]);
+      const data = await apiRequest<{
+        users: UserAccount[];
+        tasks: TaskItem[];
+        attendanceLogs: AttendanceLog[];
+        reports: DailyProgressReport[];
+        notifications: NotificationItem[];
+        roleControls: RoleControls;
+        schedules: WorkScheduleBlock[];
+        analytics?: MonthlyAnalyticsSummary;
+        auditLogs?: AuditLogEntry[];
+        stats?: Record<string, number>;
+      }>('/api/workspace/bootstrap');
 
-      setUsers(usersRes.users);
-      setTasks(tasksRes.tasks);
-      setAttendanceLogs(attRes.attendanceLogs);
-      setDailyReports(repRes.reports);
-      setNotifications(notifRes.notifications);
-      setRoleControls(controlsRes.roleControls);
-      setWorkSchedules(schedRes.schedules || []);
+      setUsers(data.users || []);
+      setTasks(data.tasks || []);
+      setAttendanceLogs(data.attendanceLogs || []);
+      setDailyReports(data.reports || []);
+      setNotifications(data.notifications || []);
+      if (data.roleControls) setRoleControls(data.roleControls);
+      setWorkSchedules(data.schedules || []);
 
-      if (currentUser.role === UserRole.ADMIN || currentUser.role === UserRole.DEVELOPER) {
-        const analyticsRes = await apiRequest<{ analytics: MonthlyAnalyticsSummary }>('/api/analytics/monthly');
-        setAnalytics(analyticsRes.analytics);
+      if (data.analytics) {
+        setAnalytics(data.analytics);
       }
 
-      if (currentUser.role === UserRole.DEVELOPER) {
-        const auditRes = await apiRequest<{ auditLogs: AuditLogEntry[]; stats: Record<string, number> }>(
-          '/api/audit-logs'
-        );
-        setAuditLogs(auditRes.auditLogs);
-        setDevStats(auditRes.stats);
+      if (data.auditLogs) {
+        setAuditLogs(data.auditLogs);
+      }
+      if (data.stats) {
+        setDevStats(data.stats);
       }
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Unable to sync workspace data.', 'error');

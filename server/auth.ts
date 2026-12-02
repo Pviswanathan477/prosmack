@@ -4,11 +4,12 @@ import { UserRole } from '../src/types.js';
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
 
 /**
- * Resolves the HMAC session signing key from server-side environment secrets.
+ * Resolves the HMAC session signing key from server-side environment variables.
  * 1. Explicit SESSION_SECRET env var (highest priority).
- * 2. Deterministic HMAC derivation from existing private server-side env secrets
- *    (keeps sessions consistent across Vercel serverless instances & restarts).
- * 3. Ephemeral in-memory random 256-bit key fallback when no server secrets exist.
+ * 2. Deterministic HMAC derivation from existing private server-side env secrets.
+ * 3. On Vercel serverless (when no custom env secrets are configured yet), binds
+ *    to Vercel's server-side runtime IDs so concurrent containers share one key.
+ * 4. Ephemeral in-memory random 256-bit key fallback locally.
  */
 export function resolveSessionSecret(
   env: Record<string, string | undefined> = process.env
@@ -34,10 +35,31 @@ export function resolveSessionSecret(
       .digest('hex');
   }
 
+  const vercelRuntimeIds = [
+    env.VERCEL_ORG_ID?.trim(),
+    env.VERCEL_PROJECT_ID?.trim(),
+    env.VERCEL_DEPLOYMENT_ID?.trim(),
+    env.VERCEL_GIT_COMMIT_SHA?.trim(),
+  ].filter((v): v is string => Boolean(v && v.length > 0));
+
+  if (env.VERCEL && vercelRuntimeIds.length > 0) {
+    return crypto
+      .createHmac('sha256', 'prosmack-vercel-runtime-session-v1')
+      .update(vercelRuntimeIds.join('|'))
+      .digest('hex');
+  }
+
   return crypto.randomBytes(32).toString('hex');
 }
 
-const SESSION_SECRET = resolveSessionSecret(process.env);
+// Lazily cached after dotenv/config has loaded so ESM import order never causes a mismatch
+let cachedSessionSecret: string | null = null;
+function getActiveSessionSecret(): string {
+  if (!cachedSessionSecret) {
+    cachedSessionSecret = resolveSessionSecret(process.env);
+  }
+  return cachedSessionSecret;
+}
 
 export interface SessionPayload {
   userId: string;
@@ -83,26 +105,28 @@ export function verifyConstantTimeSecret(candidate: string, expected: string): b
 
 export function signSessionToken(
   payload: Omit<SessionPayload, 'exp'>,
-  secret: string = SESSION_SECRET
+  secret?: string
 ): string {
+  const signingKey = secret || getActiveSessionSecret();
   const fullPayload: SessionPayload = {
     ...payload,
     exp: Date.now() + TOKEN_TTL_MS,
   };
   const encoded = Buffer.from(JSON.stringify(fullPayload)).toString('base64url');
-  const sig = crypto.createHmac('sha256', secret).update(encoded).digest('base64url');
+  const sig = crypto.createHmac('sha256', signingKey).update(encoded).digest('base64url');
   return `${encoded}.${sig}`;
 }
 
 export function verifySessionToken(
   token: string | undefined,
-  secret: string = SESSION_SECRET
+  secret?: string
 ): SessionPayload | null {
   if (!token) return null;
+  const signingKey = secret || getActiveSessionSecret();
   const parts = token.split('.');
   if (parts.length !== 2) return null;
   const [encoded, sig] = parts;
-  const expectedSig = crypto.createHmac('sha256', secret).update(encoded).digest('base64url');
+  const expectedSig = crypto.createHmac('sha256', signingKey).update(encoded).digest('base64url');
   const sigBuf = Buffer.from(sig);
   const expBuf = Buffer.from(expectedSig);
   if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {

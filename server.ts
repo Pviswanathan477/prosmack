@@ -117,7 +117,12 @@ const unlimitedUpload = multer({
 function extractBearer(req: Request): string | undefined {
   const header = req.headers.authorization;
   if (header && header.startsWith('Bearer ')) {
-    return header.slice(7).trim();
+    const token = header.slice(7).trim();
+    if (token) return token;
+  }
+  const fallbackHeader = req.headers['x-prosmack-token'];
+  if (typeof fallbackHeader === 'string' && fallbackHeader.trim()) {
+    return fallbackHeader.trim();
   }
   return undefined;
 }
@@ -319,6 +324,72 @@ export function createApp(): express.Express {
       return;
     }
     res.json({ user: toPublicUser(user) });
+  });
+
+  // =========================================================================
+  // WORKSPACE BOOTSTRAP — SINGLE-REQUEST ROLE-SCOPED HYDRATION
+  // =========================================================================
+  app.get('/api/workspace/bootstrap', requireAuth, (req: AuthedRequest, res) => {
+    const db = loadDb();
+    const session = req.session!;
+    const isEmployee = session.role === UserRole.EMPLOYEE;
+
+    const publicUsers = db.users.map(toPublicUser);
+    const users = isEmployee
+      ? publicUsers.filter((u) => u.id === session.userId)
+      : publicUsers;
+
+    const tasks = isEmployee
+      ? db.tasks.filter((t) => t.assignedToId === session.userId)
+      : db.tasks;
+
+    const attendanceLogs = isEmployee
+      ? db.attendanceLogs.filter((l) => l.userId === session.userId)
+      : db.attendanceLogs;
+
+    const reports = isEmployee
+      ? db.dailyReports.filter((r) => r.userId === session.userId)
+      : db.dailyReports;
+
+    const schedules = isEmployee
+      ? db.workSchedules.filter((b) => b.userId === session.userId)
+      : db.workSchedules;
+
+    const notifications = db.notifications.filter((n) => {
+      if (session.role === UserRole.DEVELOPER) return true;
+      if (Array.isArray(n.targetUserIds) && n.targetUserIds.includes(session.userId)) return true;
+      if (n.targetUserId) return n.targetUserId === session.userId;
+      return n.targetRoles.includes(session.role);
+    });
+
+    const payload: Record<string, unknown> = {
+      users,
+      tasks,
+      attendanceLogs,
+      reports,
+      notifications,
+      roleControls: db.roleControls,
+      schedules,
+    };
+
+    if (session.role === UserRole.DEVELOPER || session.role === UserRole.ADMIN) {
+      const monthLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      payload.analytics = computeMonthlyAnalytics(publicUsers, db.tasks, db.attendanceLogs, monthLabel);
+    }
+
+    if (session.role === UserRole.DEVELOPER) {
+      payload.auditLogs = db.auditLogs;
+      payload.stats = {
+        usersCount: db.users.length,
+        tasksCount: db.tasks.length,
+        attendanceCount: db.attendanceLogs.length,
+        reportsCount: db.dailyReports.length,
+        newsCount: db.newsArticles.length,
+        connectedClients: sockets.size,
+      };
+    }
+
+    res.json(payload);
   });
 
   // =========================================================================

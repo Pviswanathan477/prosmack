@@ -24,6 +24,7 @@ export async function apiRequest<T>(
   }
   if (activeToken) {
     headers.set('Authorization', `Bearer ${activeToken}`);
+    headers.set('X-Prosmack-Token', activeToken);
   }
 
   const res = await fetch(path, {
@@ -58,6 +59,7 @@ export async function downloadAuthenticatedReport(format: 'csv' | 'json'): Promi
   const headers = new Headers();
   if (activeToken) {
     headers.set('Authorization', `Bearer ${activeToken}`);
+    headers.set('X-Prosmack-Token', activeToken);
   }
   const res = await fetch(`/api/reports/export?format=${format}`, { headers });
   if (!res.ok) {
@@ -78,6 +80,7 @@ export async function downloadAttendanceCalendarCsv(monthKey: string, userId = '
   const headers = new Headers();
   if (activeToken) {
     headers.set('Authorization', `Bearer ${activeToken}`);
+    headers.set('X-Prosmack-Token', activeToken);
   }
   const params = new URLSearchParams({ month: monthKey, userId });
   const res = await fetch(`/api/attendance/calendar/export?${params.toString()}`, { headers });
