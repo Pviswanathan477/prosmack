@@ -15,7 +15,12 @@ import { GeminiAiDrawer } from './components/GeminiAiDrawer';
 import { LoginPortals } from './components/LoginPortals';
 import { NewsroomPanel } from './components/NewsroomPanel';
 import { ProsmackLogo } from './components/ProsmackLogo';
-import { apiRequest, connectRealtimeSocket, setAuthToken } from './lib/api';
+import {
+  apiRequest,
+  connectRealtimeSocket,
+  setAuthToken,
+  setUnauthorizedHandler,
+} from './lib/api';
 import {
   AttendanceLog,
   AuditLogEntry,
@@ -35,6 +40,7 @@ type ActivePanel = 'crm' | 'newsroom';
 export default function App() {
   const [token, setToken] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
+  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const [activePanel, setActivePanel] = useState<ActivePanel>('crm');
 
   // Office CRM state
@@ -168,10 +174,11 @@ export default function App() {
     setAuthToken(newToken);
     setToken(newToken);
     setCurrentUser(user);
+    setSessionNotice(null);
     setActivePanel('crm');
   };
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     setAuthToken(null);
     setToken(null);
     setCurrentUser(null);
@@ -181,7 +188,15 @@ export default function App() {
     setTasks([]);
     setWorkSchedules([]);
     setNotifications([]);
-  };
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler((reason) => {
+      setSessionNotice(reason);
+      handleLogout();
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [handleLogout]);
 
   const unreadCount = useMemo(() => {
     if (!currentUser) return 0;
@@ -201,7 +216,7 @@ export default function App() {
   };
 
   if (!currentUser || !token) {
-    return <LoginPortals onAuthenticated={handleAuthenticated} />;
+    return <LoginPortals onAuthenticated={handleAuthenticated} sessionNotice={sessionNotice} />;
   }
 
   const canAccessNewsroom =

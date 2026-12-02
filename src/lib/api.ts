@@ -1,5 +1,6 @@
 // In-memory session token (never persisted to localStorage or sessionStorage)
 let activeToken: string | null = null;
+let unauthorizedHandler: ((reason: string) => void) | null = null;
 
 export function setAuthToken(token: string | null): void {
   activeToken = token;
@@ -7,6 +8,10 @@ export function setAuthToken(token: string | null): void {
 
 export function getAuthToken(): string | null {
   return activeToken;
+}
+
+export function setUnauthorizedHandler(handler: ((reason: string) => void) | null): void {
+  unauthorizedHandler = handler;
 }
 
 export async function apiRequest<T>(
@@ -33,6 +38,11 @@ export async function apiRequest<T>(
       if (errData?.error) message = errData.error;
     } catch {
       // Ignore parse failure
+    }
+    const isAuthEndpoint = path.startsWith('/api/auth/login') || path.startsWith('/api/auth/setup');
+    if (res.status === 401 && !isAuthEndpoint && activeToken) {
+      activeToken = null;
+      unauthorizedHandler?.('Your session expired. Please sign in again to continue.');
     }
     throw new Error(message);
   }

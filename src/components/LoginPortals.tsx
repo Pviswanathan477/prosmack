@@ -7,9 +7,10 @@ import { ProsmackLogo } from './ProsmackLogo';
 
 interface LoginPortalsProps {
   onAuthenticated: (token: string, user: UserAccount) => void;
+  sessionNotice?: string | null;
 }
 
-export const LoginPortals: React.FC<LoginPortalsProps> = ({ onAuthenticated }) => {
+export const LoginPortals: React.FC<LoginPortalsProps> = ({ onAuthenticated, sessionNotice }) => {
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -139,6 +140,14 @@ export const LoginPortals: React.FC<LoginPortalsProps> = ({ onAuthenticated }) =
           </div>
 
           <form onSubmit={handleLogin} className="mt-8 space-y-5">
+            {!error && sessionNotice && (
+              <div
+                role="status"
+                className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900"
+              >
+                {sessionNotice}
+              </div>
+            )}
             {error && (
               <div
                 role="alert"
