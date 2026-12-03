@@ -1,23 +1,10 @@
-import {createRoot} from 'react-dom/client';
-import App from './App.tsx';
-import {AppErrorBoundary} from './components/AppErrorBoundary.tsx';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App';
 import './index.css';
 
-if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  void navigator.serviceWorker
-    .getRegistrations()
-    .then((regs) => {
-      for (const reg of regs) {
-        void reg.unregister();
-      }
-    })
-    .catch(() => {
-      // Ignore service worker cleanup errors
-    });
-}
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
 
-createRoot(document.getElementById('root')!).render(
-  <AppErrorBoundary>
-    <App />
-  </AppErrorBoundary>
-);
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+}

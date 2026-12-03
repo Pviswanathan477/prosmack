@@ -1,10 +1,7 @@
-node_modules/
-build/
-dist/
-coverage/
-.DS_Store
+node_modules
+dist
+.env
+.env.local
+.vercel
 *.log
-.env*
-!.env.example
-data/.prosmack-session.key
-data/*.tmp
+.pgdata

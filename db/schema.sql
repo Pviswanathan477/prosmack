@@ -1,0 +1,191 @@
+-- Prosmack schema (also applied automatically on first API request).
+create extension if not exists pgcrypto;
+
+create table if not exists users (
+  id uuid primary key default gen_random_uuid(),
+  login_id text not null unique,
+  name text not null,
+  email text,
+  role text not null check (role in ('developer','admin','employee')),
+  department text not null default '',
+  designation text not null default '',
+  team_role text not null default 'member' check (team_role in ('member','team_lead','team_manager')),
+  timezone text not null default 'Asia/Kolkata',
+  status text not null default 'active' check (status in ('active','suspended')),
+  password_hash text not null,
+  session_version integer not null default 1,
+  must_change_password boolean not null default false,
+  drive_folder_id text,
+  created_by uuid,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  last_login_at timestamptz
+);
+
+create table if not exists settings (
+  key text primary key,
+  value jsonb not null,
+  updated_by uuid,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists tasks (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text not null default '',
+  project text not null default '',
+  priority text not null default 'medium' check (priority in ('low','medium','high','urgent')),
+  assignee_id uuid not null references users(id) on delete cascade,
+  created_by uuid references users(id) on delete set null,
+  status text not null default 'assigned' check (status in ('assigned','in_progress','submitted','approved','correction','trashed')),
+  progress integer not null default 0 check (progress between 0 and 100),
+  employee_notes text not null default '',
+  feedback text not null default '',
+  due_date date,
+  files jsonb not null default '[]'::jsonb,
+  source text not null default 'manual',
+  batch_id uuid,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  started_at timestamptz,
+  submitted_at timestamptz,
+  reviewed_at timestamptz,
+  reviewed_by uuid references users(id) on delete set null
+);
+create index if not exists tasks_assignee_status_idx on tasks (assignee_id, status);
+create index if not exists tasks_created_idx on tasks (created_at desc);
+
+create table if not exists task_events (
+  id bigserial primary key,
+  task_id uuid not null references tasks(id) on delete cascade,
+  actor_id uuid references users(id) on delete set null,
+  action text not null,
+  note text not null default '',
+  created_at timestamptz not null default now()
+);
+create index if not exists task_events_task_idx on task_events (task_id, created_at);
+
+create table if not exists schedules (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  week_start date not null,
+  day smallint not null check (day between 0 and 5),
+  title text not null,
+  notes text not null default '',
+  progress integer not null default 0 check (progress between 0 and 100),
+  source text not null default 'manual',
+  created_by uuid references users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists schedules_user_week_idx on schedules (user_id, week_start);
+
+create table if not exists attendance (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  work_date date not null,
+  mode text not null check (mode in ('office','remote','field')),
+  login_at timestamptz not null default now(),
+  logoff_at timestamptz,
+  duration_minutes integer
+);
+create index if not exists attendance_user_date_idx on attendance (user_id, work_date);
+create unique index if not exists attendance_one_open_shift on attendance (user_id) where logoff_at is null;
+
+create table if not exists reports (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  report_date date not null,
+  updated_status text not null default '',
+  progress integer not null default 0 check (progress between 0 and 100),
+  description text not null default '',
+  notes text not null default '',
+  task_ids jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, report_date)
+);
+
+create table if not exists notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  title text not null,
+  body text not null default '',
+  kind text not null default 'info',
+  link text,
+  dedupe_key text unique,
+  read_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists notifications_user_idx on notifications (user_id, created_at desc);
+
+create table if not exists audit_logs (
+  id bigserial primary key,
+  actor_id uuid,
+  actor_login text,
+  action text not null,
+  target text,
+  meta jsonb not null default '{}'::jsonb,
+  ip text,
+  created_at timestamptz not null default now()
+);
+create index if not exists audit_logs_created_idx on audit_logs (created_at desc);
+create index if not exists audit_logs_action_idx on audit_logs (action, created_at desc);
+
+create table if not exists news_articles (
+  id text primary key,
+  desk text not null,
+  lang text not null,
+  title text not null,
+  link text not null,
+  source text not null default '',
+  published_at timestamptz not null,
+  summary jsonb not null default '[]'::jsonb,
+  why_it_matters text not null default '',
+  business_opportunity text not null default '',
+  implications text not null default '',
+  breaking boolean not null default false,
+  enriched boolean not null default false,
+  fetched_at timestamptz not null default now()
+);
+create index if not exists news_articles_desk_idx on news_articles (lang, desk, published_at desc);
+
+create table if not exists news_meta (
+  key text primary key,
+  fetched_at timestamptz not null default now()
+);
+
+create table if not exists briefings (
+  id text primary key,
+  slot text not null check (slot in ('morning','evening')),
+  lang text not null,
+  brief_date date not null,
+  content text not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists keyword_alerts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  keyword text not null,
+  created_at timestamptz not null default now()
+);
+create unique index if not exists keyword_alerts_unique on keyword_alerts (user_id, lower(keyword));
+
+create table if not exists research_folders (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  name text not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists saved_articles (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  folder_id uuid references research_folders(id) on delete set null,
+  article_id text not null,
+  article jsonb not null,
+  note text not null default '',
+  created_at timestamptz not null default now(),
+  unique (user_id, article_id)
+);

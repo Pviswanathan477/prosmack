@@ -1,0 +1,31 @@
+import { timingSafeEqual } from 'node:crypto';
+import { HttpError, oneOf, type Ctx, type Router } from '../lib/http.js';
+import { getBriefing, refreshNews } from '../lib/news.js';
+import { runNoonReminders } from './reports.js';
+
+function assertCron(ctx: Ctx) {
+  const secret = process.env.CRON_SECRET;
+  const given = String(ctx.req.headers.authorization || '');
+  const expected = `Bearer ${secret}`;
+  if (!secret || given.length !== expected.length || !timingSafeEqual(Buffer.from(given), Buffer.from(expected))) {
+    throw new HttpError(401, 'Unauthorized cron call');
+  }
+}
+
+export function cronRoutes(r: Router) {
+  r.get('/cron/briefing', async (ctx) => {
+    assertCron(ctx);
+    const slot = oneOf(ctx.query.get('slot'), 'slot', ['morning', 'evening'] as const);
+    const out: Record<string, boolean> = {};
+    for (const lang of ['en', 'ta'] as const) {
+      await refreshNews(lang, true).catch(() => {});
+      out[lang] = !!(await getBriefing(slot, lang, { generate: true }).catch(() => null));
+    }
+    return { slot, generated: out };
+  });
+
+  r.get('/cron/noon-reminders', async (ctx) => {
+    assertCron(ctx);
+    return { sent: await runNoonReminders() };
+  });
+}
