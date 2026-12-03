@@ -4,6 +4,7 @@ import {
   calculateTaskDuration,
   computeMonthlyAnalytics,
   evaluateNoonReportWindow,
+  filterAdminTasksByTab,
   filterDuplicateHeadlines,
   filterTodayAndYesterdayNews,
   formatTwoDayWindowLabel,
@@ -240,3 +241,41 @@ test('generateCrmCsvReport neutralizes CSV formula injection', () => {
   );
   assert.ok(csv.includes("'=CMD"));
 });
+
+test('filterAdminTasksByTab excludes approved and trashed projects from Active Projects', () => {
+  const baseTask = {
+    description: 'Deliverable',
+    clientOrProject: 'Client X',
+    priority: 'medium' as const,
+    assignedToId: 'e1',
+    assignedToName: 'Employee',
+    assignedById: 'a1',
+    assignedByName: 'Admin',
+    assignedAt: '2026-12-01T09:00:00Z',
+    dueDate: '2026-12-05',
+    progressPercent: 50,
+    attachments: [],
+    history: [],
+  };
+  const tasks = [
+    { ...baseTask, id: 't-assigned', title: 'Assigned Task', status: TaskStatus.ASSIGNED },
+    { ...baseTask, id: 't-prog', title: 'Progress Task', status: TaskStatus.IN_PROGRESS },
+    { ...baseTask, id: 't-sub', title: 'Submitted Task', status: TaskStatus.SUBMITTED },
+    { ...baseTask, id: 't-corr', title: 'Correction Task', status: TaskStatus.CORRECTION_REQUESTED },
+    { ...baseTask, id: 't-app', title: 'Approved Task', status: TaskStatus.APPROVED, progressPercent: 100 },
+    { ...baseTask, id: 't-trash', title: 'Trashed Task', status: TaskStatus.TRASHED },
+  ];
+
+  const active = filterAdminTasksByTab(tasks, 'all');
+  assert.deepEqual(
+    active.map((t) => t.id),
+    ['t-assigned', 't-prog', 't-sub', 't-corr']
+  );
+
+  const approved = filterAdminTasksByTab(tasks, TaskStatus.APPROVED);
+  assert.deepEqual(approved.map((t) => t.id), ['t-app']);
+
+  const pending = filterAdminTasksByTab(tasks, 'pending');
+  assert.deepEqual(pending.map((t) => t.id), ['t-sub']);
+});
+

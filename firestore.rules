@@ -31,7 +31,10 @@ service cloud.firestore {
     }
 
     function isBootstrappedAdmin() {
-      return isVerifiedUser() && request.auth.token.email == 'prosmacksubscriptions@gmail.com';
+      return isVerifiedUser() && (
+        request.auth.token.email == 'viswaviswa477@gmail.com' ||
+        request.auth.token.email == 'prosmacksubscriptions@gmail.com'
+      );
     }
 
     function isAdmin() {
@@ -72,8 +75,9 @@ service cloud.firestore {
 
     function isValidRoleControls(data) {
       return data.keys().hasAll(['id', 'admin', 'employee', 'updatedByUid', 'updatedAt']) &&
-        data.keys().hasOnly(['id', 'admin', 'employee', 'updatedByUid', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'admin', 'employee', 'crmSavedAtMs', 'updatedByUid', 'updatedAt']) &&
         data.id == 'roleControls' &&
+        (!('crmSavedAtMs' in data) || (data.crmSavedAtMs is number && data.crmSavedAtMs >= 0)) &&
         data.admin is map &&
         data.admin.keys().hasAll(['canAssignTasks', 'canReviewProjects', 'canDeleteProjects', 'canManageEmployees', 'canExportReports', 'canAccessNewsroom']) &&
         data.admin.keys().hasOnly(['canAssignTasks', 'canReviewProjects', 'canDeleteProjects', 'canManageEmployees', 'canExportReports', 'canAccessNewsroom']) &&
@@ -266,7 +270,7 @@ service cloud.firestore {
       allow create: if isVerifiedUser() && configId == 'roleControls' && isValidRoleControls(incoming()) && (isAdmin() || incoming().updatedByUid == request.auth.uid);
       allow update: if isVerifiedUser() && configId == 'roleControls' && isValidRoleControls(incoming()) &&
         incoming().id == existing().id &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['admin', 'employee', 'updatedByUid', 'updatedAt']) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['admin', 'employee', 'crmSavedAtMs', 'updatedByUid', 'updatedAt']) &&
         (isAdmin() || isDocOwner());
       allow delete: if isVerifiedUser() && isValidId(configId) && isAdmin();
     }

@@ -117,6 +117,7 @@ export function setDbSaveListener(listener: (() => void) | null): void {
 }
 let cachedSavedAt = 0;
 let cachedCrmSavedAt = 0;
+let runtimeCrmMutated = false;
 
 function ensureDirs(): void {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -257,6 +258,11 @@ export function getDbSavedAt(): number {
   return cachedCrmSavedAt;
 }
 
+export function hasServerCrmWrites(): boolean {
+  if (!cachedDb) loadDb();
+  return runtimeCrmMutated;
+}
+
 export function loadDb(): ProsmackDatabase {
   if (cachedDb) return cachedDb;
   ensureDirs();
@@ -325,6 +331,7 @@ export function saveDb(
   cachedSavedAt = Math.max(Date.now(), cachedSavedAt + 1);
   if (crmChanged) {
     cachedCrmSavedAt = Math.max(Date.now(), cachedCrmSavedAt + 1);
+    runtimeCrmMutated = true;
   }
   persistDbToDisk(db, cachedSavedAt, cachedCrmSavedAt);
   saveListener?.();
@@ -372,6 +379,7 @@ export function applyRestoredCrmState(
   cachedDb = db;
   cachedCrmSavedAt = Math.max(incomingSavedAt, cachedCrmSavedAt + 1);
   cachedSavedAt = Math.max(Date.now(), cachedSavedAt + 1);
+  runtimeCrmMutated = true;
   persistDbToDisk(db, cachedSavedAt, cachedCrmSavedAt);
   if (!options.silent) saveListener?.();
   return true;

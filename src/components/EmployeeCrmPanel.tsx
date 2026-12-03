@@ -25,6 +25,7 @@ import { DocumentViewerModal } from './DocumentViewerModal';
 import { GoogleDriveBar } from './GoogleDriveBar';
 import { WorkSchedulePanel } from './WorkSchedulePanel';
 import { apiRequest, getAuthToken } from '../lib/api';
+import { saveSealedCheckpoint } from '../lib/workspaceCache';
 import {
   deleteDriveFile,
   getDriveAccessToken,
@@ -317,6 +318,18 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
 
           xhr.onload = () => {
             if (xhr.status >= 200 && xhr.status < 300) {
+              try {
+                const parsed = JSON.parse(xhr.responseText) as {
+                  sealedCheckpoint?: string;
+                  savedAt?: number;
+                };
+                if (typeof parsed?.sealedCheckpoint === 'string' && typeof parsed?.savedAt === 'number') {
+                  void saveSealedCheckpoint(parsed.sealedCheckpoint, parsed.savedAt).finally(resolve);
+                  return;
+                }
+              } catch {
+                // Ignore optional checkpoint parse
+              }
               resolve();
             } else {
               let errText = `Upload failed (${xhr.status})`;

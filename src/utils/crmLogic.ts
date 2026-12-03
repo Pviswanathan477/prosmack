@@ -683,3 +683,21 @@ export function generateCrmCsvReport(tasks: TaskItem[], performance: EmployeePer
 
   return lines.join('\n');
 }
+
+/**
+ * Filters Admin/Developer CRM tasks by filter tab.
+ * "Active Projects" ('all') excludes trashed and approved projects so approved work
+ * moves cleanly into the Approved tab/bar.
+ */
+export function filterAdminTasksByTab(tasks: TaskItem[], statusFilter: string): TaskItem[] {
+  return tasks.filter((t) => {
+    if (statusFilter === 'all') {
+      return t.status !== TaskStatus.TRASHED && t.status !== TaskStatus.APPROVED;
+    }
+    if (statusFilter === 'pending') {
+      return t.status === TaskStatus.SUBMITTED || t.status === TaskStatus.RESUBMITTED;
+    }
+    return t.status === statusFilter;
+  });
+}
+

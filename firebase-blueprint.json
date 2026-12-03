@@ -47,6 +47,10 @@
         "employee": {
           "type": "object"
         },
+        "crmSavedAtMs": {
+          "type": "number",
+          "description": "Exact server CRM savedAt timestamp (ms) for clock-skew-free cloud reconciliation."
+        },
         "updatedByUid": {
           "type": "string",
           "maxLength": 128,

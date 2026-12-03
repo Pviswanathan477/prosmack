@@ -63,7 +63,7 @@ export default function App() {
   const [activePanel, setActivePanel] = useState<ActivePanel>('crm');
   const lastCloudSyncedSavedAtRef = useRef<number>(-1);
   const hasReconciledCloudRef = useRef<boolean>(false);
-  const cloudSyncInFlightRef = useRef<boolean>(false);
+  const cloudSyncChainRef = useRef<Promise<void>>(Promise.resolve());
   const [driveConnected, setDriveConnected] = useState<boolean>(() => getDriveAuthState().connected);
 
   // Office CRM state
@@ -99,28 +99,24 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  // Restore HttpOnly session + hydrate cold serverless instances from encrypted checkpoint on page refresh
+  // Restore HttpOnly session + hydrate cold serverless instances atomically in one request
   useEffect(() => {
     let cancelled = false;
     const restoreSession = async () => {
       try {
         const cached = await loadSealedCheckpoint();
-        if (cached?.checkpoint) {
-          await fetch('/api/workspace/hydrate-checkpoint', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sealedCheckpoint: cached.checkpoint }),
-          }).catch(() => {
-            // Non-fatal: continue session check
-          });
-        }
-
         const meRes = await apiRequest<{
           authenticated?: boolean;
           user: UserAccount | null;
           token?: string;
-        }>('/api/auth/session');
+          savedAt?: number;
+          sealedCheckpoint?: string;
+        }>('/api/auth/session', {
+          method: 'POST',
+          body: JSON.stringify({
+            sealedCheckpoint: cached?.checkpoint,
+          }),
+        });
         if (!cancelled && meRes?.authenticated && meRes.user) {
           const activeTok = meRes.token || getAuthToken() || 'cookie-session';
           setAuthToken(activeTok);
@@ -144,56 +140,76 @@ export default function App() {
   }, []);
 
   const syncWithFirestoreIfReady = useCallback(
-    async (serverSavedAt: number, onServerRestored?: () => Promise<void>) => {
+    async (
+      serverSavedAt: number,
+      serverHasRuntimeWrites: boolean,
+      currentTasksCount: number,
+      onServerRestored?: () => Promise<void>
+    ) => {
       if (
         !currentUser ||
         (currentUser.role !== UserRole.DEVELOPER && currentUser.role !== UserRole.ADMIN) ||
-        !isFirestoreAuthReady() ||
-        cloudSyncInFlightRef.current
+        !isFirestoreAuthReady()
       ) {
         return;
       }
 
-      cloudSyncInFlightRef.current = true;
-      try {
-        if (!hasReconciledCloudRef.current) {
-          hasReconciledCloudRef.current = true;
-          const cloudData = await loadSnapshotFromFirestore();
-          // Only pull from Firestore when the server holds an unmodified seed (<= 1)
-          // or Firestore is genuinely at least 60s newer (immune to serverTimestamp clock skew).
-          const shouldRestoreFromCloud =
-            Boolean(cloudData && cloudData.users.length > 0) &&
-            (serverSavedAt <= 1 || cloudData!.savedAt > serverSavedAt + 60_000);
-          if (shouldRestoreFromCloud && cloudData) {
-            const restoreRes = await apiRequest<{
-              restored: boolean;
-              savedAt: number;
-              sealedCheckpoint?: string;
-            }>('/api/workspace/restore-from-cloud', {
-              method: 'POST',
-              body: JSON.stringify(cloudData),
-            });
-            if (restoreRes.sealedCheckpoint) {
-              await saveSealedCheckpoint(restoreRes.sealedCheckpoint, restoreRes.savedAt);
+      const runSync = async () => {
+        try {
+          let cloudData: CloudWorkspaceSnapshot | null = null;
+          if (!hasReconciledCloudRef.current) {
+            cloudData = await loadSnapshotFromFirestore();
+            hasReconciledCloudRef.current = true;
+            const shouldRestoreFromCloud =
+              Boolean(cloudData && cloudData.users.length > 0) &&
+              (serverSavedAt <= 1 ||
+                cloudData!.savedAt > serverSavedAt ||
+                (!serverHasRuntimeWrites && cloudData!.tasks.length > currentTasksCount));
+            if (shouldRestoreFromCloud && cloudData) {
+              const forceRestore =
+                !serverHasRuntimeWrites && cloudData.tasks.length > currentTasksCount;
+              const restoreRes = await apiRequest<{
+                restored: boolean;
+                savedAt: number;
+                sealedCheckpoint?: string;
+              }>('/api/workspace/restore-from-cloud', {
+                method: 'POST',
+                body: JSON.stringify({
+                  ...cloudData,
+                  force: forceRestore,
+                }),
+              });
+              if (restoreRes.sealedCheckpoint) {
+                await saveSealedCheckpoint(restoreRes.sealedCheckpoint, restoreRes.savedAt);
+              }
+              lastCloudSyncedSavedAtRef.current = restoreRes.savedAt;
+              if (restoreRes.restored && onServerRestored) {
+                await onServerRestored();
+              }
+              return;
             }
-            lastCloudSyncedSavedAtRef.current = restoreRes.savedAt;
-            if (restoreRes.restored && onServerRestored) {
-              await onServerRestored();
+            if (cloudData && serverSavedAt === cloudData.savedAt) {
+              lastCloudSyncedSavedAtRef.current = serverSavedAt;
             }
-            return;
           }
-        }
 
-        if (serverSavedAt !== lastCloudSyncedSavedAtRef.current) {
-          const snapshot = await apiRequest<CloudWorkspaceSnapshot>('/api/workspace/cloud-snapshot');
-          await syncSnapshotToFirestore(snapshot);
-          lastCloudSyncedSavedAtRef.current = snapshot.savedAt;
+          if (
+            hasReconciledCloudRef.current &&
+            serverSavedAt !== lastCloudSyncedSavedAtRef.current &&
+            (!cloudData || serverSavedAt > cloudData.savedAt)
+          ) {
+            const snapshot = await apiRequest<CloudWorkspaceSnapshot>('/api/workspace/cloud-snapshot');
+            await syncSnapshotToFirestore(snapshot);
+            lastCloudSyncedSavedAtRef.current = snapshot.savedAt;
+          }
+        } catch (err) {
+          console.warn('Firestore background sync deferred:', err instanceof Error ? err.message : err);
         }
-      } catch (err) {
-        console.warn('Firestore background sync deferred:', err instanceof Error ? err.message : err);
-      } finally {
-        cloudSyncInFlightRef.current = false;
-      }
+      };
+
+      const next = cloudSyncChainRef.current.then(runSync, runSync);
+      cloudSyncChainRef.current = next;
+      await next;
     },
     [currentUser]
   );
@@ -201,6 +217,7 @@ export default function App() {
   const loadWorkspaceData = useCallback(async () => {
     if (!currentUser) return;
     try {
+      const cached = await loadSealedCheckpoint();
       const data = await apiRequest<{
         users: UserAccount[];
         tasks: TaskItem[];
@@ -213,8 +230,14 @@ export default function App() {
         auditLogs?: AuditLogEntry[];
         stats?: Record<string, number>;
         savedAt?: number;
+        hasServerCrmWrites?: boolean;
         sealedCheckpoint?: string;
-      }>('/api/workspace/bootstrap');
+      }>('/api/workspace/bootstrap', {
+        method: 'POST',
+        body: JSON.stringify({
+          sealedCheckpoint: cached?.checkpoint,
+        }),
+      });
 
       setUsers(data.users || []);
       setTasks(data.tasks || []);
@@ -252,35 +275,46 @@ export default function App() {
       }
 
       if (typeof data.savedAt === 'number') {
-        void syncWithFirestoreIfReady(data.savedAt, async () => {
-          const refreshed = await apiRequest<{
-            users: UserAccount[];
-            tasks: TaskItem[];
-            attendanceLogs: AttendanceLog[];
-            reports: DailyProgressReport[];
-            notifications: NotificationItem[];
-            roleControls: RoleControls;
-            schedules: WorkScheduleBlock[];
-            analytics?: MonthlyAnalyticsSummary;
-            auditLogs?: AuditLogEntry[];
-            stats?: Record<string, number>;
-            savedAt?: number;
-            sealedCheckpoint?: string;
-          }>('/api/workspace/bootstrap');
-          setUsers(refreshed.users || []);
-          setTasks(refreshed.tasks || []);
-          setAttendanceLogs(refreshed.attendanceLogs || []);
-          setDailyReports(refreshed.reports || []);
-          setNotifications(refreshed.notifications || []);
-          if (refreshed.roleControls) setRoleControls(refreshed.roleControls);
-          setWorkSchedules(refreshed.schedules || []);
-          if (refreshed.analytics) setAnalytics(refreshed.analytics);
-          if (refreshed.auditLogs) setAuditLogs(refreshed.auditLogs);
-          if (refreshed.stats) setDevStats(refreshed.stats);
-          if (refreshed.sealedCheckpoint && typeof refreshed.savedAt === 'number') {
-            await saveSealedCheckpoint(refreshed.sealedCheckpoint, refreshed.savedAt);
+        await syncWithFirestoreIfReady(
+          data.savedAt,
+          Boolean(data.hasServerCrmWrites),
+          (data.tasks || []).length,
+          async () => {
+            const latestCached = await loadSealedCheckpoint();
+            const refreshed = await apiRequest<{
+              users: UserAccount[];
+              tasks: TaskItem[];
+              attendanceLogs: AttendanceLog[];
+              reports: DailyProgressReport[];
+              notifications: NotificationItem[];
+              roleControls: RoleControls;
+              schedules: WorkScheduleBlock[];
+              analytics?: MonthlyAnalyticsSummary;
+              auditLogs?: AuditLogEntry[];
+              stats?: Record<string, number>;
+              savedAt?: number;
+              sealedCheckpoint?: string;
+            }>('/api/workspace/bootstrap', {
+              method: 'POST',
+              body: JSON.stringify({
+                sealedCheckpoint: latestCached?.checkpoint,
+              }),
+            });
+            setUsers(refreshed.users || []);
+            setTasks(refreshed.tasks || []);
+            setAttendanceLogs(refreshed.attendanceLogs || []);
+            setDailyReports(refreshed.reports || []);
+            setNotifications(refreshed.notifications || []);
+            if (refreshed.roleControls) setRoleControls(refreshed.roleControls);
+            setWorkSchedules(refreshed.schedules || []);
+            if (refreshed.analytics) setAnalytics(refreshed.analytics);
+            if (refreshed.auditLogs) setAuditLogs(refreshed.auditLogs);
+            if (refreshed.stats) setDevStats(refreshed.stats);
+            if (refreshed.sealedCheckpoint && typeof refreshed.savedAt === 'number') {
+              await saveSealedCheckpoint(refreshed.sealedCheckpoint, refreshed.savedAt);
+            }
           }
-        });
+        );
       }
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Unable to sync workspace data.', 'error');

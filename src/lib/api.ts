@@ -1,3 +1,5 @@
+import { saveSealedCheckpoint } from './workspaceCache';
+
 let activeToken: string | null = null;
 let unauthorizedHandler: ((reason: string) => void) | null = null;
 
@@ -63,7 +65,15 @@ export async function apiRequest<T>(
 
   const contentType = res.headers.get('content-type') || '';
   if (contentType.includes('application/json')) {
-    return (await res.json()) as T;
+    const jsonData = (await res.json()) as T;
+    if (jsonData && typeof jsonData === 'object') {
+      const maybeCheckpoint = (jsonData as { sealedCheckpoint?: unknown }).sealedCheckpoint;
+      const maybeSavedAt = (jsonData as { savedAt?: unknown }).savedAt;
+      if (typeof maybeCheckpoint === 'string' && typeof maybeSavedAt === 'number') {
+        await saveSealedCheckpoint(maybeCheckpoint, maybeSavedAt);
+      }
+    }
+    return jsonData;
   }
   return (await res.text()) as unknown as T;
 }

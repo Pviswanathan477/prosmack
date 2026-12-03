@@ -67,7 +67,10 @@ export interface CloudWorkspaceSnapshot {
   workSchedules: WorkScheduleBlock[];
 }
 
-const BOOTSTRAPPED_ADMIN_EMAIL = 'prosmacksubscriptions@gmail.com';
+const BOOTSTRAPPED_ADMIN_EMAILS = new Set([
+  'prosmacksubscriptions@gmail.com',
+  'viswaviswa477@gmail.com',
+]);
 const SAFE_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
 
 const firebaseApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
@@ -133,7 +136,7 @@ function isSafeDocId(id: unknown): id is string {
 
 function buildCollectionQuery(collectionName: string, user: User) {
   const colRef = collection(db, collectionName);
-  if (user.email === BOOTSTRAPPED_ADMIN_EMAIL && user.emailVerified) {
+  if (BOOTSTRAPPED_ADMIN_EMAILS.has(String(user.email || '').toLowerCase()) && user.emailVerified) {
     return colRef;
   }
   return query(colRef, where('updatedByUid', '==', user.uid));
@@ -233,14 +236,19 @@ export async function loadSnapshotFromFirestore(): Promise<CloudWorkspaceSnapsho
     admin: { ...DEFAULT_ROLE_CONTROLS.admin },
     employee: { ...DEFAULT_ROLE_CONTROLS.employee },
   };
+  let exactSavedAtMs = 0;
   try {
     const cfgSnap = await getDoc(doc(db, 'crmConfig', 'roleControls'));
     if (cfgSnap.exists()) {
       const cfg = cfgSnap.data() as {
         admin?: Partial<RoleControls['admin']>;
         employee?: Partial<RoleControls['employee']>;
+        crmSavedAtMs?: number;
         updatedAt?: { toMillis?: () => number };
       };
+      if (typeof cfg.crmSavedAtMs === 'number' && Number.isFinite(cfg.crmSavedAtMs) && cfg.crmSavedAtMs > 0) {
+        exactSavedAtMs = cfg.crmSavedAtMs;
+      }
       if (cfg.updatedAt?.toMillis) {
         maxSavedMs = Math.max(maxSavedMs, cfg.updatedAt.toMillis());
       }
@@ -254,7 +262,7 @@ export async function loadSnapshotFromFirestore(): Promise<CloudWorkspaceSnapsho
   }
 
   return {
-    savedAt: maxSavedMs || Date.now(),
+    savedAt: exactSavedAtMs > 0 ? exactSavedAtMs : maxSavedMs || Date.now(),
     roleControls,
     users,
     tasks,
@@ -296,6 +304,10 @@ export async function syncSnapshotToFirestore(snapshot: CloudWorkspaceSnapshot):
         canSubmitDailyReports: Boolean(snapshot.roleControls.employee.canSubmitDailyReports),
         canAccessNewsroom: Boolean(snapshot.roleControls.employee.canAccessNewsroom),
       },
+      crmSavedAtMs:
+        typeof snapshot.savedAt === 'number' && Number.isFinite(snapshot.savedAt) && snapshot.savedAt >= 0
+          ? snapshot.savedAt
+          : Date.now(),
       updatedByUid: uid,
       updatedAt: serverTimestamp(),
     });

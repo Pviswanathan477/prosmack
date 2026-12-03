@@ -49,6 +49,7 @@ import {
 import {
   applyRestoredCrmState,
   getDbSavedAt,
+  hasServerCrmWrites,
   loadDb,
   saveDb,
   StoredUser,
@@ -352,6 +353,46 @@ export function createApp(): express.Express {
 
   app.use(express.json({ limit: '15mb' }));
 
+  const hydrateFromSealedCheckpoint = (sealedCheckpoint: unknown): boolean => {
+    if (typeof sealedCheckpoint !== 'string' || sealedCheckpoint.length === 0) return false;
+    const unsealed = unsealWorkspaceCheckpoint(sealedCheckpoint);
+    if (!unsealed) return false;
+    return applyRestoredCrmState(unsealed.state, unsealed.savedAt);
+  };
+
+  // Automatically attach a fresh AES-256-GCM sealedCheckpoint whenever any mutating CRM route commits changes
+  app.use('/api', (req, res, next) => {
+    if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
+      next();
+      return;
+    }
+    const beforeCrmSavedAt = getDbSavedAt();
+    const origJson = res.json.bind(res);
+    res.json = ((body: unknown) => {
+      try {
+        const afterCrmSavedAt = getDbSavedAt();
+        if (
+          afterCrmSavedAt > beforeCrmSavedAt &&
+          body &&
+          typeof body === 'object' &&
+          !Array.isArray(body) &&
+          !('sealedCheckpoint' in body) &&
+          res.statusCode < 400
+        ) {
+          return origJson({
+            ...(body as Record<string, unknown>),
+            savedAt: afterCrmSavedAt,
+            sealedCheckpoint: sealWorkspaceCheckpoint(loadDb(), afterCrmSavedAt),
+          });
+        }
+      } catch {
+        // Fall back to original payload if checkpoint sealing is skipped
+      }
+      return origJson(body);
+    }) as Response['json'];
+    next();
+  });
+
   // =========================================================================
   // ALL-IN-ONE AUTHENTICATION (ROLE-BASED AUTO-ROUTING)
   // =========================================================================
@@ -377,12 +418,7 @@ export function createApp(): express.Express {
       sealedCheckpoint?: string;
     }>(req);
 
-    if (typeof sealedCheckpoint === 'string' && sealedCheckpoint.length > 0) {
-      const unsealed = unsealWorkspaceCheckpoint(sealedCheckpoint);
-      if (unsealed) {
-        applyRestoredCrmState(unsealed.state, unsealed.savedAt);
-      }
-    }
+    hydrateFromSealedCheckpoint(sealedCheckpoint);
 
     const db = loadDb();
 
@@ -515,7 +551,10 @@ export function createApp(): express.Express {
     res.json({ restored, savedAt: getDbSavedAt() });
   });
 
-  app.get('/api/auth/session', (req, res) => {
+  const handleSessionRestore = (req: Request, res: Response): void => {
+    const body = safeBody<{ sealedCheckpoint?: unknown }>(req);
+    hydrateFromSealedCheckpoint(body.sealedCheckpoint);
+
     const token = extractBearer(req);
     const session = verifySessionToken(token);
     if (!session) {
@@ -528,13 +567,19 @@ export function createApp(): express.Express {
       res.json({ authenticated: false, user: null });
       return;
     }
+    const savedAt = getDbSavedAt();
     res.json({
       authenticated: true,
       user: toPublicUser(user),
       token,
-      savedAt: getDbSavedAt(),
+      savedAt,
+      hasServerCrmWrites: hasServerCrmWrites(),
+      sealedCheckpoint: sealWorkspaceCheckpoint(db, savedAt),
     });
-  });
+  };
+
+  app.get('/api/auth/session', handleSessionRestore);
+  app.post('/api/auth/session', handleSessionRestore);
 
   app.get('/api/auth/me', requireAuth, (req: AuthedRequest, res) => {
     const db = loadDb();
@@ -553,7 +598,10 @@ export function createApp(): express.Express {
   // =========================================================================
   // WORKSPACE BOOTSTRAP — SINGLE-REQUEST ROLE-SCOPED HYDRATION
   // =========================================================================
-  app.get('/api/workspace/bootstrap', requireAuth, (req: AuthedRequest, res) => {
+  const handleWorkspaceBootstrap = (req: AuthedRequest, res: Response): void => {
+    const body = safeBody<{ sealedCheckpoint?: unknown }>(req);
+    hydrateFromSealedCheckpoint(body.sealedCheckpoint);
+
     const db = loadDb();
     const session = req.session!;
     const isEmployee = session.role === UserRole.EMPLOYEE;
@@ -596,6 +644,7 @@ export function createApp(): express.Express {
       roleControls: db.roleControls,
       schedules,
       savedAt,
+      hasServerCrmWrites: hasServerCrmWrites(),
       sealedCheckpoint: sealWorkspaceCheckpoint(db, savedAt),
     };
 
@@ -617,7 +666,10 @@ export function createApp(): express.Express {
     }
 
     res.json(payload);
-  });
+  };
+
+  app.get('/api/workspace/bootstrap', requireAuth, handleWorkspaceBootstrap);
+  app.post('/api/workspace/bootstrap', requireAuth, handleWorkspaceBootstrap);
 
   app.get(
     '/api/workspace/cloud-snapshot',
