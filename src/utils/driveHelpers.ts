@@ -1,4 +1,4 @@
-import { TaskAttachment, TaskItem, TaskStatus, UserRole } from '../types';
+import { TaskAttachment, TaskItem, TaskStatus, UserRole } from '../types.js';
 
 export const PROSMACK_DRIVE_ROOT_FOLDER_ID = '1cYyhui2-Vw1juJCOjVhQeQKtJTLTypP8';
 export const PROSMACK_DRIVE_ROOT_FOLDER_URL =
