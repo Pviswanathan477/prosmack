@@ -55,6 +55,7 @@ import {
   toPublicUser,
   UPLOADS_DIR,
 } from './server/store.js';
+import { flushAfterRequest, isRemoteStoreEnabled, syncBeforeRequest } from './server/remoteStore.js';
 import {
   AuditLogEntry,
   NewsCategory,
@@ -321,6 +322,34 @@ function notifyLeadershipIfEmployeeIdle(
 
 export function createApp(): express.Express {
   const app = express();
+
+  // Durable shared workspace (Vercel KV / Upstash Redis): load the latest
+  // workspace before every API call and save changes before the response is
+  // sent, so refreshes, other serverless instances and new deployments all
+  // see the same data instead of a fresh app.
+  app.use('/api', async (_req, res, next) => {
+    if (!isRemoteStoreEnabled()) {
+      next();
+      return;
+    }
+    const originalEnd = res.end.bind(res) as (...args: unknown[]) => Response;
+    let ending = false;
+    (res as unknown as { end: (...args: unknown[]) => Response }).end = (...args: unknown[]) => {
+      if (ending) return originalEnd(...args);
+      ending = true;
+      flushAfterRequest()
+        .catch((err) => console.error('Workspace save to remote store failed:', err))
+        .finally(() => originalEnd(...args));
+      return res;
+    };
+    try {
+      await syncBeforeRequest();
+    } catch (err) {
+      console.error('Workspace load from remote store failed:', err);
+    }
+    next();
+  });
+
   app.use(express.json({ limit: '15mb' }));
 
   // =========================================================================
@@ -336,6 +365,7 @@ export function createApp(): express.Express {
     res.json({
       workspaceInitialized: db.workspaceInitialized || hasEnvPasscodes,
       hasEnvPasscodes,
+      durableStorage: isRemoteStoreEnabled() ? 'redis' : process.env.VERCEL ? 'ephemeral' : 'local-file',
     });
   });
 
