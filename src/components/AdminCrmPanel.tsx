@@ -300,15 +300,15 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
             res.plan.unfilledRoles.length > 0
               ? ` (${res.plan.unfilledRoles.length} required role gap${res.plan.unfilledRoles.length === 1 ? '' : 's'} not on roster)`
               : '';
-          onToast(
-            `Prosmack AI split the project, assigned ${res.assignedCount} role-based task${res.assignedCount === 1 ? '' : 's'}${schedNote}${gapNote}.`
-          );
           if (res.plan.unfilledRoles.length > 0) {
             setAiSplitPlan({ ...res.plan, subtasks: [] });
           } else {
             resetAssignForm();
           }
           await onRefresh();
+          onToast(
+            `Prosmack AI split the project, assigned ${res.assignedCount} role-based task${res.assignedCount === 1 ? '' : 's'}${schedNote}${gapNote}.`
+          );
         } else {
           setAiSplitPlan(res.plan);
           onToast(
@@ -337,6 +337,7 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
       });
 
       resetAssignForm();
+      await onRefresh();
       if (res.assignedToEveryone) {
         const count = res.assignedCount || 0;
         const skipped = res.skippedEmployees || [];
@@ -350,7 +351,6 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
       } else {
         onToast('Task assigned and employee notified in real time.');
       }
-      await onRefresh();
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Failed to assign task.', 'error');
     } finally {
@@ -450,10 +450,10 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
         }),
       });
       resetAssignForm();
+      await onRefresh();
       onToast(
         `Assigned ${res.assignedCount} AI role-split deliverable${res.assignedCount === 1 ? '' : 's'} and notified employees.`
       );
-      await onRefresh();
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Could not assign split deliverables.', 'error');
     } finally {
@@ -500,6 +500,8 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
         method: 'PATCH',
         body: JSON.stringify({ decision, feedback }),
       });
+      setReviewFeedback((prev) => ({ ...prev, [taskId]: '' }));
+      await onRefresh();
       onToast(
         decision === ReviewDecision.APPROVED
           ? 'Project marked as Approved.'
@@ -507,8 +509,6 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
             ? 'Correction requested and employee notified.'
             : 'Project moved to Trash.'
       );
-      setReviewFeedback((prev) => ({ ...prev, [taskId]: '' }));
-      await onRefresh();
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Review update failed.', 'error');
     } finally {
@@ -521,8 +521,8 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
     try {
       await apiRequest(`/api/tasks/${task.id}`, { method: 'DELETE' });
       setConfirmDeleteTaskId(null);
-      onToast(`Project "${task.title}" permanently deleted.`);
       await onRefresh();
+      onToast(`Project "${task.title}" permanently deleted.`);
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Failed to delete project.', 'error');
     } finally {
@@ -535,8 +535,8 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
     try {
       const res = await apiRequest<{ deletedCount: number }>('/api/tasks/trash/empty', { method: 'DELETE' });
       setConfirmEmptyTrash(false);
-      onToast(`Removed ${res.deletedCount} trashed project(s) permanently.`);
       await onRefresh();
+      onToast(`Removed ${res.deletedCount} trashed project(s) permanently.`);
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Failed to remove trashed projects.', 'error');
     } finally {
@@ -596,12 +596,12 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
       setUName('');
       setULoginId('');
       setUPassword('');
+      await onRefresh();
       onToast(
         driveFolderPayload.driveFolderName
           ? `${targetRole.toUpperCase()} account & Google Drive folder "${driveFolderPayload.driveFolderName}" created.`
           : `${targetRole.toUpperCase()} account created.`
       );
-      await onRefresh();
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Could not create user.', 'error');
     } finally {
@@ -618,13 +618,13 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
         await deleteDriveFile(attachment.driveFileId);
       }
       await apiRequest(`/api/tasks/${taskId}/attachments/${attachment.id}`, { method: 'DELETE' });
+      setPendingDeleteAtt(null);
+      await onRefresh();
       onToast(
         attachment.storageProvider === 'google_drive'
           ? `Removed "${attachment.fileName}" from Google Drive and this task.`
           : `Removed "${attachment.fileName}".`
       );
-      setPendingDeleteAtt(null);
-      await onRefresh();
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Could not remove attachment.', 'error');
     } finally {
@@ -667,10 +667,11 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
         method: 'PATCH',
         body: JSON.stringify(payload),
       });
+      const hasPasswordUpdate = Boolean(editPassword.trim());
       setEditingUserId(null);
       setEditPassword('');
-      onToast(editPassword.trim() ? 'Account updated and password saved.' : 'Account details updated.');
       await onRefresh();
+      onToast(hasPasswordUpdate ? 'Account updated and password saved.' : 'Account details updated.');
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Failed to save changes.', 'error');
     } finally {
@@ -684,8 +685,8 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
         method: 'PATCH',
         body: JSON.stringify({ active: !user.active }),
       });
-      onToast(`${user.name} is now ${!user.active ? 'active' : 'suspended'}.`);
       await onRefresh();
+      onToast(`${user.name} is now ${!user.active ? 'active' : 'suspended'}.`);
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Failed to update account.', 'error');
     }
@@ -699,8 +700,8 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
       });
       setConfirmDeleteId(null);
       if (editingUserId === user.id) setEditingUserId(null);
-      onToast(`Removed ${user.name} (${user.email}).`);
       await onRefresh();
+      onToast(`Removed ${user.name} (${user.email}).`);
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Failed to remove account.', 'error');
     } finally {
@@ -717,8 +718,8 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
         body: JSON.stringify({ admin: { [key]: nextVal } }),
       });
       onControlsChange(res.roleControls);
-      onToast(`Admin control updated (${nextVal ? 'Enabled' : 'Disabled'}).`);
       await onRefresh();
+      onToast(`Admin control updated (${nextVal ? 'Enabled' : 'Disabled'}).`);
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Failed to update admin control.', 'error');
     } finally {
@@ -735,8 +736,8 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
         body: JSON.stringify({ employee: { [key]: nextVal } }),
       });
       onControlsChange(res.roleControls);
-      onToast(`Employee control updated (${nextVal ? 'Enabled' : 'Disabled'}).`);
       await onRefresh();
+      onToast(`Employee control updated (${nextVal ? 'Enabled' : 'Disabled'}).`);
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Failed to update employee control.', 'error');
     } finally {

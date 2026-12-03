@@ -1,7 +1,34 @@
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import { UserRole } from '../src/types.js';
 
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
+const LOCAL_SECRET_FILE = path.resolve(process.cwd(), 'data', '.prosmack-session.key');
+
+function hasDeterministicSecretEnv(env: Record<string, string | undefined>): boolean {
+  const keys = [
+    env.SESSION_SECRET,
+    env.GEMINI_API_KEY,
+    env.OPENAI_API_KEY,
+    env.PROSMACK_DEVELOPER_PASSCODE,
+    env.PROSMACK_ADMIN_PASSCODE,
+    env.PROSMACK_EMPLOYEE_PASSCODE,
+  ];
+  if (keys.some((v) => typeof v === 'string' && v.trim().length > 0)) {
+    return true;
+  }
+  if (env.VERCEL) {
+    const vercelIds = [
+      env.VERCEL_ORG_ID,
+      env.VERCEL_PROJECT_ID,
+      env.VERCEL_DEPLOYMENT_ID,
+      env.VERCEL_GIT_COMMIT_SHA,
+    ];
+    return vercelIds.some((v) => typeof v === 'string' && v.trim().length > 0);
+  }
+  return false;
+}
 
 /**
  * Resolves the HMAC session signing key from server-side environment variables.
@@ -55,9 +82,34 @@ export function resolveSessionSecret(
 // Lazily cached after dotenv/config has loaded so ESM import order never causes a mismatch
 let cachedSessionSecret: string | null = null;
 export function getActiveSessionSecret(): string {
-  if (!cachedSessionSecret) {
+  if (cachedSessionSecret) return cachedSessionSecret;
+
+  if (hasDeterministicSecretEnv(process.env)) {
     cachedSessionSecret = resolveSessionSecret(process.env);
+    return cachedSessionSecret;
   }
+
+  // Persist a stable local installation key so sessions & checkpoints survive dev restarts
+  if (!process.env.VERCEL) {
+    try {
+      if (fs.existsSync(LOCAL_SECRET_FILE)) {
+        const stored = fs.readFileSync(LOCAL_SECRET_FILE, 'utf8').trim();
+        if (stored.length >= 32) {
+          cachedSessionSecret = stored;
+          return cachedSessionSecret;
+        }
+      }
+      const generated = crypto.randomBytes(32).toString('hex');
+      fs.mkdirSync(path.dirname(LOCAL_SECRET_FILE), { recursive: true });
+      fs.writeFileSync(LOCAL_SECRET_FILE, generated, { encoding: 'utf8', mode: 0o600 });
+      cachedSessionSecret = generated;
+      return cachedSessionSecret;
+    } catch {
+      // Fall back to in-memory secret if filesystem is read-only
+    }
+  }
+
+  cachedSessionSecret = resolveSessionSecret(process.env);
   return cachedSessionSecret;
 }
 

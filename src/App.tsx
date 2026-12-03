@@ -18,6 +18,7 @@ import { ProsmackLogo } from './components/ProsmackLogo';
 import {
   apiRequest,
   connectRealtimeSocket,
+  getAuthToken,
   setAuthToken,
   setUnauthorizedHandler,
 } from './lib/api';
@@ -111,10 +112,12 @@ export default function App() {
           token?: string;
         }>('/api/auth/session');
         if (!cancelled && meRes?.authenticated && meRes.user) {
-          const activeTok = meRes.token || 'cookie-session';
+          const activeTok = meRes.token || getAuthToken() || 'cookie-session';
           setAuthToken(activeTok);
           setToken(activeTok);
           setCurrentUser(meRes.user);
+        } else if (!cancelled) {
+          setAuthToken(null);
         }
       } catch {
         // Not signed in yet — show login screen cleanly
@@ -146,7 +149,12 @@ export default function App() {
         if (!hasReconciledCloudRef.current) {
           hasReconciledCloudRef.current = true;
           const cloudData = await loadSnapshotFromFirestore();
-          if (cloudData && cloudData.users.length > 0 && cloudData.savedAt > serverSavedAt) {
+          // Only pull from Firestore when the server holds an unmodified seed (<= 1)
+          // or Firestore is genuinely at least 60s newer (immune to serverTimestamp clock skew).
+          const shouldRestoreFromCloud =
+            Boolean(cloudData && cloudData.users.length > 0) &&
+            (serverSavedAt <= 1 || cloudData!.savedAt > serverSavedAt + 60_000);
+          if (shouldRestoreFromCloud && cloudData) {
             const restoreRes = await apiRequest<{
               restored: boolean;
               savedAt: number;
@@ -171,8 +179,8 @@ export default function App() {
           await syncSnapshotToFirestore(snapshot);
           lastCloudSyncedSavedAtRef.current = snapshot.savedAt;
         }
-      } catch {
-        // Keep app responsive if Firestore is temporarily offline or not yet authorized
+      } catch (err) {
+        console.warn('Firestore background sync deferred:', err instanceof Error ? err.message : err);
       } finally {
         cloudSyncInFlightRef.current = false;
       }
@@ -205,6 +213,18 @@ export default function App() {
       setNotifications(data.notifications || []);
       if (data.roleControls) setRoleControls(data.roleControls);
       setWorkSchedules(data.schedules || []);
+
+      const updatedSelf = (data.users || []).find((u) => u.id === currentUser.id);
+      if (
+        updatedSelf &&
+        (updatedSelf.name !== currentUser.name ||
+          updatedSelf.email !== currentUser.email ||
+          updatedSelf.role !== currentUser.role ||
+          updatedSelf.department !== currentUser.department ||
+          updatedSelf.designation !== currentUser.designation)
+      ) {
+        setCurrentUser(updatedSelf);
+      }
 
       if (data.analytics) {
         setAnalytics(data.analytics);

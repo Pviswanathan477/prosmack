@@ -110,6 +110,7 @@ function buildFreshDatabase(): ProsmackDatabase {
 
 let cachedDb: ProsmackDatabase | null = null;
 let cachedSavedAt = 0;
+let cachedCrmSavedAt = 0;
 
 function ensureDirs(): void {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -138,7 +139,7 @@ function hydrateParsedDb(parsed: ProsmackDatabase): ProsmackDatabase {
 
 export function getDbSavedAt(): number {
   if (!cachedDb) loadDb();
-  return cachedSavedAt;
+  return cachedCrmSavedAt;
 }
 
 export function loadDb(): ProsmackDatabase {
@@ -149,7 +150,7 @@ export function loadDb(): ProsmackDatabase {
     if (!fs.existsSync(filePath)) continue;
     try {
       const raw = fs.readFileSync(filePath, 'utf8');
-      const rawObj = JSON.parse(raw) as ProsmackDatabase & { _savedAt?: number };
+      const rawObj = JSON.parse(raw) as ProsmackDatabase & { _savedAt?: number; _crmSavedAt?: number };
       const parsed = hydrateParsedDb(rawObj);
       cachedDb = parsed;
       cachedSavedAt =
@@ -158,8 +159,20 @@ export function loadDb(): ProsmackDatabase {
           : filePath === BUNDLED_DB_FILE
             ? 0
             : 1;
+      const isUnmodifiedSeed =
+        parsed.tasks.length === 0 &&
+        parsed.attendanceLogs.length === 0 &&
+        parsed.dailyReports.length === 0 &&
+        parsed.workSchedules.length === 0 &&
+        parsed.users.length <= 3;
+      cachedCrmSavedAt =
+        typeof rawObj._crmSavedAt === 'number' && Number.isFinite(rawObj._crmSavedAt)
+          ? rawObj._crmSavedAt
+          : isUnmodifiedSeed
+            ? 1
+            : cachedSavedAt;
       if (IS_VERCEL && filePath !== DB_FILE) {
-        persistDbToDisk(cachedDb, cachedSavedAt);
+        persistDbToDisk(cachedDb, cachedSavedAt, cachedCrmSavedAt);
       }
       return cachedDb;
     } catch {
@@ -168,26 +181,38 @@ export function loadDb(): ProsmackDatabase {
   }
   cachedDb = buildFreshDatabase();
   cachedSavedAt = 0;
-  persistDbToDisk(cachedDb, cachedSavedAt);
+  cachedCrmSavedAt = 0;
+  persistDbToDisk(cachedDb, cachedSavedAt, cachedCrmSavedAt);
   return cachedDb;
 }
 
-function persistDbToDisk(db: ProsmackDatabase, savedAt: number): void {
+function persistDbToDisk(db: ProsmackDatabase, savedAt: number, crmSavedAt: number): void {
   try {
     ensureDirs();
     const tmpFile = `${DB_FILE}.tmp`;
-    fs.writeFileSync(tmpFile, JSON.stringify({ ...db, _savedAt: savedAt }, null, 2), 'utf8');
+    fs.writeFileSync(
+      tmpFile,
+      JSON.stringify({ ...db, _savedAt: savedAt, _crmSavedAt: crmSavedAt }, null, 2),
+      'utf8'
+    );
     fs.renameSync(tmpFile, DB_FILE);
   } catch {
     // Keep in-memory state if serverless disk write fails
   }
 }
 
-export function saveDb(db: ProsmackDatabase): number {
+export function saveDb(
+  db: ProsmackDatabase,
+  options: { crmChanged?: boolean } = {}
+): number {
+  const crmChanged = options.crmChanged !== false;
   cachedDb = db;
   cachedSavedAt = Math.max(Date.now(), cachedSavedAt + 1);
-  persistDbToDisk(db, cachedSavedAt);
-  return cachedSavedAt;
+  if (crmChanged) {
+    cachedCrmSavedAt = Math.max(Date.now(), cachedCrmSavedAt + 1);
+  }
+  persistDbToDisk(db, cachedSavedAt, cachedCrmSavedAt);
+  return cachedCrmSavedAt;
 }
 
 /**
@@ -200,7 +225,7 @@ export function applyRestoredCrmState(
   force = false
 ): boolean {
   const db = loadDb();
-  if (!force && incomingSavedAt <= cachedSavedAt) {
+  if (!force && incomingSavedAt <= cachedCrmSavedAt) {
     return false;
   }
   if (Array.isArray(incoming.users) && incoming.users.length > 0) {
@@ -225,8 +250,9 @@ export function applyRestoredCrmState(
     db.workspaceInitialized = incoming.workspaceInitialized;
   }
   cachedDb = db;
-  cachedSavedAt = Math.max(incomingSavedAt, cachedSavedAt + 1);
-  persistDbToDisk(db, cachedSavedAt);
+  cachedCrmSavedAt = Math.max(incomingSavedAt, cachedCrmSavedAt + 1);
+  cachedSavedAt = Math.max(Date.now(), cachedSavedAt + 1);
+  persistDbToDisk(db, cachedSavedAt, cachedCrmSavedAt);
   return true;
 }
 

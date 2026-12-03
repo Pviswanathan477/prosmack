@@ -220,7 +220,10 @@ function broadcastEvent(
   }
 }
 
-function pushNotification(notif: Omit<NotificationItem, 'id' | 'createdAt' | 'readBy'>): NotificationItem {
+function pushNotification(
+  notif: Omit<NotificationItem, 'id' | 'createdAt' | 'readBy'>,
+  options: { crmChanged?: boolean } = {}
+): NotificationItem {
   const db = loadDb();
   const full: NotificationItem = {
     ...notif,
@@ -230,7 +233,7 @@ function pushNotification(notif: Omit<NotificationItem, 'id' | 'createdAt' | 're
   };
   db.notifications.unshift(full);
   db.notifications = db.notifications.slice(0, 150);
-  saveDb(db);
+  saveDb(db, options);
   broadcastEvent('notification:created', full, full.targetRoles, full.targetUserId, full.targetUserIds);
   return full;
 }
@@ -2821,14 +2824,17 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
 
     let alertedNow = false;
     if (status.shouldAlert) {
-      pushNotification({
-        type: 'noon_report_reminder',
-        title: '12:00 PM Project Progress Report Alert',
-        message: 'It is 12:00 PM — please submit your daily project progress report so Team Lead, Team Manager & Admin stay updated.',
-        targetRoles: [UserRole.EMPLOYEE],
-        targetUserId: session.userId,
-        relatedId: status.dedupeKey,
-      });
+      pushNotification(
+        {
+          type: 'noon_report_reminder',
+          title: '12:00 PM Project Progress Report Alert',
+          message: 'It is 12:00 PM — please submit your daily project progress report so Team Lead, Team Manager & Admin stay updated.',
+          targetRoles: [UserRole.EMPLOYEE],
+          targetUserId: session.userId,
+          relatedId: status.dedupeKey,
+        },
+        { crmChanged: false }
+      );
       alertedNow = true;
     }
 
@@ -2892,7 +2898,7 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
       cleanedStored.some((item, idx) => db.newsArticles[idx]?.id !== item.id || db.newsArticles[idx]?.category !== item.category);
     if (changed) {
       db.newsArticles = cleanedStored;
-      saveDb(db);
+      saveDb(db, { crmChanged: false });
     }
 
     // Filter strictly to caller's local Previous Day 12:00 AM -> Today 11:59 PM window
@@ -2992,18 +2998,21 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
 
         const merged = filterDuplicateHeadlines(combinedUniqueUrls).unique;
         db.newsArticles = capTwoDayArticles(merged, 1000, now);
-        saveDb(db);
+        saveDb(db, { crmChanged: false });
         broadcastEvent('news:updated', { count: freshArticles.length, category: validCategory });
 
         const breaking = freshArticles.find((a) => a.isBreaking) || freshArticles[0];
         if (breaking) {
-          pushNotification({
-            type: 'breaking_news',
-            title: `${breaking.source} · ${breaking.category}`,
-            message: breaking.headline,
-            targetRoles: [UserRole.DEVELOPER, UserRole.ADMIN, UserRole.EMPLOYEE],
-            relatedId: breaking.id,
-          });
+          pushNotification(
+            {
+              type: 'breaking_news',
+              title: `${breaking.source} · ${breaking.category}`,
+              message: breaking.headline,
+              targetRoles: [UserRole.DEVELOPER, UserRole.ADMIN, UserRole.EMPLOYEE],
+              relatedId: breaking.id,
+            },
+            { crmChanged: false }
+          );
         }
       }
 
@@ -3228,20 +3237,23 @@ async function startServer(): Promise<void> {
           [...freshItems, ...prunedExisting].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
         ).unique;
         db.newsArticles = capTwoDayArticles(dedupedCombined, 1000, now);
-        saveDb(db);
+        saveDb(db, { crmChanged: false });
         broadcastEvent('news:updated', { count: freshItems.length });
 
         const alertHit = freshItems.find(
           (item) => item.isBreaking || matchKeywordAlerts(item, db.keywordAlerts).length > 0
         );
         if (alertHit) {
-          pushNotification({
-            type: 'breaking_news',
-            title: `${alertHit.source} · ${alertHit.category}`,
-            message: alertHit.headline,
-            targetRoles: [UserRole.DEVELOPER, UserRole.ADMIN, UserRole.EMPLOYEE],
-            relatedId: alertHit.id,
-          });
+          pushNotification(
+            {
+              type: 'breaking_news',
+              title: `${alertHit.source} · ${alertHit.category}`,
+              message: alertHit.headline,
+              targetRoles: [UserRole.DEVELOPER, UserRole.ADMIN, UserRole.EMPLOYEE],
+              relatedId: alertHit.id,
+            },
+            { crmChanged: false }
+          );
         }
       }
     } catch {
@@ -3268,14 +3280,17 @@ async function startServer(): Promise<void> {
           tzOffsetMinutes: -330, // IST 12:00 PM sweep
         });
         if (check.shouldAlert) {
-          pushNotification({
-            type: 'noon_report_reminder',
-            title: '12:00 PM Project Progress Report Alert',
-            message: 'It is 12:00 PM — please submit your daily project progress report so Team Lead, Team Manager & Admin stay updated.',
-            targetRoles: [UserRole.EMPLOYEE],
-            targetUserId: emp.id,
-            relatedId: check.dedupeKey,
-          });
+          pushNotification(
+            {
+              type: 'noon_report_reminder',
+              title: '12:00 PM Project Progress Report Alert',
+              message: 'It is 12:00 PM — please submit your daily project progress report so Team Lead, Team Manager & Admin stay updated.',
+              targetRoles: [UserRole.EMPLOYEE],
+              targetUserId: emp.id,
+              relatedId: check.dedupeKey,
+            },
+            { crmChanged: false }
+          );
           existingAlertIds.push(check.dedupeKey);
         }
       }

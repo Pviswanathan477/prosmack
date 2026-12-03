@@ -165,15 +165,16 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
     try {
       if (activeSession) {
         await apiRequest('/api/attendance/clock-out', { method: 'POST' });
+        await onRefresh();
         onToast('Logged off work shift. Hours recorded.');
       } else {
         await apiRequest('/api/attendance/clock-in', {
           method: 'POST',
           body: JSON.stringify({ workMode }),
         });
+        await onRefresh();
         onToast(`Logged in for ${workMode} work shift.`);
       }
-      await onRefresh();
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Attendance update failed.', 'error');
     } finally {
@@ -194,6 +195,8 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
           submitForReview,
         }),
       });
+      setDraftNotes((prev) => ({ ...prev, [task.id]: '' }));
+      await onRefresh();
       onToast(
         submitForReview
           ? task.status === TaskStatus.CORRECTION_REQUESTED
@@ -201,8 +204,6 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
             : 'Task marked complete and submitted for review.'
           : `Progress updated to ${pct}%.`
       );
-      setDraftNotes((prev) => ({ ...prev, [task.id]: '' }));
-      await onRefresh();
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Failed to update task.', 'error');
     } finally {
@@ -265,6 +266,7 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
           body: JSON.stringify({ files: uploadedRecords }),
         });
 
+        await onRefresh();
         onToast(
           files.length === 1
             ? `Uploaded "${files[0].name}" to Google Drive: ${hierarchy.fullPath}.`
@@ -325,14 +327,13 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
           xhr.send(formData);
         });
 
+        await onRefresh();
         onToast(
           files.length === 1
             ? `Uploaded "${files[0].name}" locally (${hierarchy.fullPath}). Sign in with Google above to upload to Google Drive.`
             : `Uploaded ${files.length} files locally (${hierarchy.fullPath}). Sign in with Google above to upload to Google Drive.`
         );
       }
-
-      await onRefresh();
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'File upload failed.', 'error');
     } finally {
@@ -350,13 +351,13 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
         await deleteDriveFile(attachment.driveFileId);
       }
       await apiRequest(`/api/tasks/${taskId}/attachments/${attachment.id}`, { method: 'DELETE' });
+      setPendingDeleteAtt(null);
+      await onRefresh();
       onToast(
         attachment.storageProvider === 'google_drive'
           ? `Removed "${attachment.fileName}" from Google Drive and this task.`
           : `Removed "${attachment.fileName}".`
       );
-      setPendingDeleteAtt(null);
-      await onRefresh();
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Could not delete attachment.', 'error');
     } finally {
@@ -385,8 +386,8 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
       setReportStatus('');
       setReportBrief('');
       setReportAdditionalNotes('');
-      onToast('Daily progress report submitted and manager notified.');
       await onRefresh();
+      onToast('Daily progress report submitted and manager notified.');
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Failed to submit daily report.', 'error');
     } finally {

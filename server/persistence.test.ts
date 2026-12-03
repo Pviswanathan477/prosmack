@@ -101,14 +101,20 @@ test('sealWorkspaceCheckpoint encrypts CRM state and rejects tampered envelopes 
 });
 
 test('HttpOnly session cookie builders and parser handle cookies safely', () => {
-  const cookie = buildSessionCookie('abc.def', true);
-  assert.match(cookie, /prosmack_session=abc\.def/);
-  assert.match(cookie, /HttpOnly/);
-  assert.match(cookie, /SameSite=Lax/);
-  assert.match(cookie, /Secure/);
+  const httpsCookie = buildSessionCookie('abc.def', true);
+  assert.match(httpsCookie, /prosmack_session=abc\.def/);
+  assert.match(httpsCookie, /HttpOnly/);
+  assert.match(httpsCookie, /SameSite=None/);
+  assert.match(httpsCookie, /Secure/);
+  assert.match(httpsCookie, /Partitioned/);
+
+  const httpCookie = buildSessionCookie('abc.def', false);
+  assert.match(httpCookie, /SameSite=Lax/);
+  assert.doesNotMatch(httpCookie, /Secure/);
 
   const cleared = buildClearSessionCookie(false);
   assert.match(cleared, /Max-Age=0/);
+  assert.match(cleared, /SameSite=Lax/);
   assert.doesNotMatch(cleared, /Secure/);
 
   const parsed = parseCookieHeader(`theme=light; ${SESSION_COOKIE_NAME}=tok%2E123; other=1`);

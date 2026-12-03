@@ -126,10 +126,10 @@ export const WorkSchedulePanel: React.FC<WorkSchedulePanelProps> = ({
         }),
       });
       setLastScheduleSummary(res.scheduleSummary || '');
+      await onRefresh();
       onToast(
         `Fixed ${res.generatedCount} weekly milestone${res.generatedCount === 1 ? '' : 's'} for Week of ${weekRangeLabel}.`
       );
-      await onRefresh();
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Unable to auto-fix weekly schedule.', 'error');
     } finally {
@@ -152,6 +152,7 @@ export const WorkSchedulePanel: React.FC<WorkSchedulePanelProps> = ({
         delete next[block.id];
         return next;
       });
+      await onRefresh();
       onToast(
         patch.status === 'completed'
           ? `Marked "${block.taskTitle}" complete (100%).`
@@ -159,7 +160,6 @@ export const WorkSchedulePanel: React.FC<WorkSchedulePanelProps> = ({
             ? `Flagged "${block.taskTitle}" as blocked.`
             : `Updated schedule progress for "${block.taskTitle}".`
       );
-      await onRefresh();
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Failed to update schedule progress.', 'error');
     } finally {
@@ -171,8 +171,8 @@ export const WorkSchedulePanel: React.FC<WorkSchedulePanelProps> = ({
     setDeletingBlockId(block.id);
     try {
       await apiRequest(`/api/schedules/${block.id}`, { method: 'DELETE' });
-      onToast(`Removed "${block.taskTitle}" from ${block.userName}'s weekly schedule.`);
       await onRefresh();
+      onToast(`Removed "${block.taskTitle}" from ${block.userName}'s weekly schedule.`);
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Failed to remove schedule item.', 'error');
     } finally {
