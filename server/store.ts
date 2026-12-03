@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { tmpdir } from 'node:os';
 import fs from 'fs';
 import path from 'path';
 import {
@@ -42,12 +44,14 @@ export interface ProsmackDatabase {
 const IS_VERCEL = Boolean(process.env.VERCEL);
 const BUNDLED_DB_FILE = path.resolve(process.cwd(), 'data', 'prosmack-db.json');
 const DATA_DIR = IS_VERCEL
-  ? path.join('/tmp', 'prosmack-data')
+  ? path.join(tmpdir(), 'prosmack-data')
   : path.resolve(process.cwd(), 'data');
 export const UPLOADS_DIR = path.resolve(DATA_DIR, 'uploads');
 const DB_FILE = path.resolve(DATA_DIR, 'prosmack-db.json');
 
 function buildFreshDatabase(): ProsmackDatabase {
+  // An installation without a database uses the configured role passcodes.
+  // Existing accounts load their password hashes from their stored records.
   const users: StoredUser[] = [
     {
       id: 'dev-1',
@@ -58,8 +62,7 @@ function buildFreshDatabase(): ProsmackDatabase {
       designation: 'Master Controller Developer',
       active: true,
       createdAt: new Date().toISOString(),
-      passwordHash:
-        'd1e0ac18744656db64fcc7c836fa5fc3:06d2411266e3aa026917e2992e82bf0253b39dd05a2876ba203971b4d78a2ddc9b68b5fe4649b4ad70a9765bc33e9607b80472613610c78b1a92df7321ef7e93',
+      passwordHash: '',
     },
     {
       id: 'adm-1',
@@ -70,8 +73,7 @@ function buildFreshDatabase(): ProsmackDatabase {
       designation: 'Operations Admin',
       active: true,
       createdAt: new Date().toISOString(),
-      passwordHash:
-        '0fcae7fa6684631329b5037d530136d3:9a68fcb75ed48f1d8e4d0e97a0962acac4b819d9413b7f2a843480ee342084abf30f9be3a130337399e9c542b1503feb707f3f757ee4a00a8b301d00b167e9a1',
+      passwordHash: '',
     },
     {
       id: 'emp-1',
@@ -82,8 +84,7 @@ function buildFreshDatabase(): ProsmackDatabase {
       designation: 'Team Member',
       active: true,
       createdAt: new Date().toISOString(),
-      passwordHash:
-        '55c6b9fcecd654acc67050c0a6cba7e7:bf5fcb7ba08f90ec49bdf5e109beb89677c56da21d5e7e21f7d6c8fd387f37f68273b03304c29623443bc99d0ce1d4f71361f4eb2810c0d685b2e34544bee654',
+      passwordHash: '',
     },
   ];
 
@@ -109,12 +110,16 @@ function buildFreshDatabase(): ProsmackDatabase {
 }
 
 let cachedDb: ProsmackDatabase | null = null;
-let saveListener: (() => void) | null = null;
-
-/** Lets the durable remote store know the workspace changed and must be flushed. */
-export function setDbSaveListener(listener: (() => void) | null): void {
-  saveListener = listener;
+// Each concurrent request edits its own copy until Redis confirms the commit.
+export interface WorkspaceTransaction {
+  db: ProsmackDatabase;
+  version: number;
+  crmSavedAt: number;
+  dirty: boolean;
+  afterCommit: Array<() => void>;
 }
+export const workspaceTransaction = new AsyncLocalStorage<WorkspaceTransaction>();
+
 let cachedSavedAt = 0;
 let cachedCrmSavedAt = 0;
 
@@ -232,7 +237,7 @@ function sanitizeNewsArticles(articles: unknown[]): NewsArticle[] {
   return result;
 }
 
-function hydrateParsedDb(parsed: ProsmackDatabase): ProsmackDatabase {
+export function hydrateParsedDb(parsed: ProsmackDatabase): ProsmackDatabase {
   parsed.roleControls = {
     admin: { ...DEFAULT_ROLE_CONTROLS.admin, ...(parsed.roleControls?.admin || {}) },
     employee: { ...DEFAULT_ROLE_CONTROLS.employee, ...(parsed.roleControls?.employee || {}) },
@@ -253,11 +258,15 @@ function hydrateParsedDb(parsed: ProsmackDatabase): ProsmackDatabase {
 }
 
 export function getDbSavedAt(): number {
+  const transaction = workspaceTransaction.getStore();
+  if (transaction) return transaction.crmSavedAt;
   if (!cachedDb) loadDb();
   return cachedCrmSavedAt;
 }
 
 export function loadDb(): ProsmackDatabase {
+  const transaction = workspaceTransaction.getStore();
+  if (transaction) return transaction.db;
   if (cachedDb) return cachedDb;
   ensureDirs();
   const candidates = IS_VERCEL ? [DB_FILE, BUNDLED_DB_FILE] : [DB_FILE];
@@ -321,13 +330,19 @@ export function saveDb(
   options: { crmChanged?: boolean } = {}
 ): number {
   const crmChanged = options.crmChanged !== false;
+  const transaction = workspaceTransaction.getStore();
+  if (transaction) {
+    transaction.db = db;
+    transaction.dirty = true;
+    if (crmChanged) transaction.crmSavedAt = Math.max(Date.now(), transaction.crmSavedAt + 1);
+    return transaction.crmSavedAt;
+  }
   cachedDb = db;
   cachedSavedAt = Math.max(Date.now(), cachedSavedAt + 1);
   if (crmChanged) {
     cachedCrmSavedAt = Math.max(Date.now(), cachedCrmSavedAt + 1);
   }
   persistDbToDisk(db, cachedSavedAt, cachedCrmSavedAt);
-  saveListener?.();
   return cachedCrmSavedAt;
 }
 
@@ -338,11 +353,13 @@ export function saveDb(
 export function applyRestoredCrmState(
   incoming: Partial<ProsmackDatabase>,
   incomingSavedAt: number,
-  force = false,
-  options: { silent?: boolean } = {}
+  force = false
 ): boolean {
   const db = loadDb();
-  if (!force && incomingSavedAt <= cachedCrmSavedAt) {
+  const transaction = workspaceTransaction.getStore();
+  // Automatic recovery can seed an empty store. Only an explicit restore may
+  // replace an already committed shared workspace with a browser/cloud backup.
+  if (!force && (transaction?.version || incomingSavedAt <= getDbSavedAt())) {
     return false;
   }
   if (Array.isArray(incoming.users) && incoming.users.length > 0) {
@@ -369,11 +386,15 @@ export function applyRestoredCrmState(
   if (typeof incoming.workspaceInitialized === 'boolean') {
     db.workspaceInitialized = incoming.workspaceInitialized;
   }
+  if (transaction) {
+    transaction.crmSavedAt = Math.max(incomingSavedAt, transaction.crmSavedAt + 1);
+    transaction.dirty = true;
+    return true;
+  }
   cachedDb = db;
   cachedCrmSavedAt = Math.max(incomingSavedAt, cachedCrmSavedAt + 1);
   cachedSavedAt = Math.max(Date.now(), cachedSavedAt + 1);
   persistDbToDisk(db, cachedSavedAt, cachedCrmSavedAt);
-  if (!options.silent) saveListener?.();
   return true;
 }
 

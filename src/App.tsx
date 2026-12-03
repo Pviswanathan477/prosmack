@@ -129,8 +129,8 @@ export default function App() {
         } else if (!cancelled) {
           setAuthToken(null);
         }
-      } catch {
-        // Not signed in yet — show login screen cleanly
+      } catch (err) {
+        if (!cancelled) setSessionNotice(err instanceof Error ? err.message : 'Could not open the workspace. Please try again.');
       } finally {
         if (!cancelled) {
           setRestoringSession(false);
