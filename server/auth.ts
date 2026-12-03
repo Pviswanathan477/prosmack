@@ -128,13 +128,19 @@ export function hashPassword(plain: string): string {
 }
 
 export function verifyPassword(plain: string, storedHash: string): boolean {
-  if (!storedHash || !storedHash.includes(':')) return false;
+  if (typeof plain !== 'string' || typeof storedHash !== 'string' || !storedHash.includes(':')) {
+    return false;
+  }
   const [salt, keyHex] = storedHash.split(':');
   if (!salt || !keyHex) return false;
-  const derived = crypto.scryptSync(plain, salt, 64);
-  const storedBuf = Buffer.from(keyHex, 'hex');
-  if (derived.length !== storedBuf.length) return false;
-  return crypto.timingSafeEqual(derived, storedBuf);
+  try {
+    const derived = crypto.scryptSync(plain, salt, 64);
+    const storedBuf = Buffer.from(keyHex, 'hex');
+    if (derived.length !== storedBuf.length) return false;
+    return crypto.timingSafeEqual(derived, storedBuf);
+  } catch {
+    return false;
+  }
 }
 
 export function getEnvPasscodeForRole(role: UserRole): string | undefined {

@@ -35,10 +35,20 @@ export async function apiRequest<T>(
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     try {
-      const errData = (await res.json()) as { error?: string };
-      if (errData?.error) message = errData.error;
+      const rawText = await res.text();
+      if (rawText) {
+        try {
+          const errData = JSON.parse(rawText) as { error?: string };
+          if (errData?.error) message = errData.error;
+        } catch {
+          const stripped = rawText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+          if (stripped && stripped.length <= 220) {
+            message = stripped;
+          }
+        }
+      }
     } catch {
-      // Ignore parse failure
+      // Ignore body read failure
     }
     const isAuthEndpoint =
       path.startsWith('/api/auth/login') ||

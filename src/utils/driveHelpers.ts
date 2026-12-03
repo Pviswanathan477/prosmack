@@ -20,9 +20,10 @@ export type DocumentViewerKind =
  * Formats a date as a clean day-based folder name: DD-MM-YYYY (e.g. 30-11-2026).
  */
 export function formatDriveDateFolder(date: Date = new Date()): string {
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const year = date.getFullYear();
+  const safeDate = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
+  const day = String(safeDate.getDate()).padStart(2, '0');
+  const month = String(safeDate.getMonth() + 1).padStart(2, '0');
+  const year = safeDate.getFullYear();
   return `${day}-${month}-${year}`;
 }
 

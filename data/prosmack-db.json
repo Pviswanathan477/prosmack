@@ -104,6 +104,90 @@
         "employee"
       ],
       "relatedId": "paper-11f4977a4855",
+      "id": "notif-1796276679908-a2fb",
+      "createdAt": "2026-12-03T05:44:39.909Z",
+      "readBy": []
+    },
+    {
+      "type": "breaking_news",
+      "title": "Times of India · Geopolitics",
+      "message": "If Hasina returns, her execution will be shown live: Bangladesh PM's aide",
+      "targetRoles": [
+        "developer",
+        "admin",
+        "employee"
+      ],
+      "relatedId": "paper-11f4977a4855",
+      "id": "notif-1796276438070-0d99",
+      "createdAt": "2026-12-03T05:40:38.071Z",
+      "readBy": []
+    },
+    {
+      "type": "breaking_news",
+      "title": "Dinamani · TN Politics",
+      "message": "காட்சி ஊடக செய்தி தொலைக்காட்சி நிறுவனங்களில் பணிபுரிவோருக்கும் நிதியுதவி! முதல்வர் விஜய் அறிவிப்பு",
+      "targetRoles": [
+        "developer",
+        "admin",
+        "employee"
+      ],
+      "relatedId": "paper-4495c108c779",
+      "id": "notif-1796276318193-ad6e",
+      "createdAt": "2026-12-03T05:38:38.194Z",
+      "readBy": []
+    },
+    {
+      "type": "breaking_news",
+      "title": "News18 Tamil · TN Politics",
+      "message": "30 திமுக எம்பிக்கள் இல்லங்களுக்கு CRPF பாதுகாப்பு - மத்திய உள்துறை அமைச்சகம் உத்தரவு!",
+      "targetRoles": [
+        "developer",
+        "admin",
+        "employee"
+      ],
+      "relatedId": "paper-a56b4ac72e13",
+      "id": "notif-1796276258361-aab9",
+      "createdAt": "2026-12-03T05:37:38.361Z",
+      "readBy": []
+    },
+    {
+      "type": "breaking_news",
+      "title": "Times of India · Geopolitics",
+      "message": "If Hasina returns, her execution will be shown live: Bangladesh PM's aide",
+      "targetRoles": [
+        "developer",
+        "admin",
+        "employee"
+      ],
+      "relatedId": "paper-11f4977a4855",
+      "id": "notif-1796276198570-318a",
+      "createdAt": "2026-12-03T05:36:38.570Z",
+      "readBy": []
+    },
+    {
+      "type": "breaking_news",
+      "title": "The Hindu · India Politics",
+      "message": "Special Parliament session on delimitation LIVE: Rajya Sabha set to continue debate, vote on Bills",
+      "targetRoles": [
+        "developer",
+        "admin",
+        "employee"
+      ],
+      "relatedId": "paper-5305f213b490",
+      "id": "notif-1796276019984-39cc",
+      "createdAt": "2026-12-03T05:33:39.984Z",
+      "readBy": []
+    },
+    {
+      "type": "breaking_news",
+      "title": "Times of India · Geopolitics",
+      "message": "If Hasina returns, her execution will be shown live: Bangladesh PM's aide",
+      "targetRoles": [
+        "developer",
+        "admin",
+        "employee"
+      ],
+      "relatedId": "paper-11f4977a4855",
       "id": "notif-1796275627330-ec11",
       "createdAt": "2026-12-03T05:27:07.330Z",
       "readBy": []
@@ -2308,27 +2392,577 @@
   ],
   "newsArticles": [
     {
-      "id": "paper-be7cb242beb7",
+      "id": "paper-d61c78688937",
       "category": "India Politics",
       "language": "en",
-      "headline": "Rajya Sabha Takes Up Delimitation, Women's Reservation Bills",
-      "source": "Deccan Chronicle",
-      "publishedAt": "2026-12-03T05:28:09.000Z",
+      "headline": "Supreme Court Setback For AAP, 7 MPs Who Switched To BJP Can Vote On Delimitation",
+      "source": "NDTV",
+      "publishedAt": "2026-12-03T05:42:09.000Z",
       "threeLineSummary": [
-        "Rajya Sabha Takes Up Delimitation, Women's Reservation Bills (reported directly by Deccan Chronicle).",
-        "NDA Gets Support From BJD, DMK, BRS and YSRCP; INDIA Bloc Continues to Resist Proposed Legislation",
+        "Supreme Court Setback For AAP, 7 MPs Who Switched To BJP Can Vote On Delimitation (reported directly by NDTV).",
+        "Justice Vikram Nath assured an early hearing into the matter of disqualification as claimed by the AAP",
         "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
       ],
-      "whyItMatters": "Reported directly by Deccan Chronicle, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "whyItMatters": "Reported directly by NDTV, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
       "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
       "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.deccanchronicle.com/nation/current-affairs/rajya-sabha-takes-up-delimitation-womens-reservation-bills-2010328",
+      "originalUrl": "https://www.ndtv.com/india-news/supreme-court-setback-for-aap-7-mps-who-switched-to-bjp-can-vote-on-delimitation-12410616#publisher=newsstand",
       "isBreaking": false,
       "tags": [
         "India Politics",
         "Parliament",
         "Governance",
-        "Deccan Chronicle"
+        "NDTV"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-a456947b20bf",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "கைரேகை, கருவிழி பதிவு இல்லாமல்..இனி ரேஷன் பொருட்கள் பெறலாம் - தமிழக அரசு",
+      "source": "Daily Thanthi",
+      "publishedAt": "2026-12-03T05:39:32.000Z",
+      "threeLineSummary": [
+        "கைரேகை, கருவிழி பதிவு இல்லாமல்..இனி ரேஷன் பொருட்கள் பெறலாம் - தமிழக அரசு — Daily Thanthi நேரடி செய்தி.",
+        "சென்னை, தமிழகத்தில் ரேஷன் கடைகளில் பொருட்கள் வாங்க வேண்டும் என்றால் கைரேகை பதிவு செய்வது கட்டாயமாக்கப்பட்டுள்ள நிலையில், தற்போது கைரேகை பதிவுவாகாவிட்டாலும் இனி ரேஷன் பொருட்கள் பெறாலம் என்று தமிழக அரசு அறிவித்துள்ளது. தமி",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Daily Thanthi வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.dailythanthi.com/news/tamilnadu/now-you-can-get-ration-items-without-fingerprints-and-iris-registration-tamil-nadu-government",
+      "isBreaking": false,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Daily Thanthi"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-964d52dad6f5",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "தொகுதி மறுவரையறை மசோதா: ஆர்ஜேடி முழுமையாக எதிர்க்க லாலுவிடம் சோனியா வலியுறுத்தல்",
+      "source": "Hindu Tamil Thisai",
+      "publishedAt": "2026-12-03T05:39:21.859Z",
+      "threeLineSummary": [
+        "தொகுதி மறுவரையறை மசோதா: ஆர்ஜேடி முழுமையாக எதிர்க்க லாலுவிடம் சோனியா வலியுறுத்தல் — Hindu Tamil Thisai நேரடி செய்தி.",
+        "Hindu Tamil Thisai (hindutamil.in) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட TN Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Hindu Tamil Thisai வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.hindutamil.in/news/india/sonia-rahul-dialled-lalu-tejashwi-to-secure-rjd-support-against-delimitation-bills-over-reports-of-potential-cross-voting",
+      "isBreaking": false,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Hindu Tamil Thisai"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-262b03bd17ab",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "\"பொருளாதார வளர்ச்சியில் ஆமை நடைபோடுவதற்கு பெயர் சாதனையல்ல” - நயினார் நாகேந்திரன் விமர்சனம்",
+      "source": "Dinakaran",
+      "publishedAt": "2026-12-03T05:35:23.000Z",
+      "threeLineSummary": [
+        "\"பொருளாதார வளர்ச்சியில் ஆமை நடைபோடுவதற்கு பெயர் சாதனையல்ல” - நயினார் நாகேந்திரன் விமர்சனம் — Dinakaran நேரடி செய்தி.",
+        "Dinakaran (dinakaran.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட TN Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Dinakaran வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.dinakaran.com/news/economic-growth-moving-at-a-snails-pace-reputation-achievement-nainar-nagendran/",
+      "isBreaking": false,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Dinakaran"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-4495c108c779",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "காட்சி ஊடக செய்தி தொலைக்காட்சி நிறுவனங்களில் பணிபுரிவோருக்கும் நிதியுதவி! முதல்வர் விஜய் அறிவிப்பு",
+      "source": "Dinamani",
+      "publishedAt": "2026-12-03T05:33:45.851Z",
+      "threeLineSummary": [
+        "காட்சி ஊடக செய்தி தொலைக்காட்சி நிறுவனங்களில் பணிபுரிவோருக்கும் நிதியுதவி! முதல்வர் விஜய் அறிவிப்பு — Dinamani நேரடி செய்தி.",
+        "Dinamani (dinamani.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட TN Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Dinamani வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.dinamani.com/tamilnadu/2026/Dec/03/financial-assistance-for-the-families-of-those-working-in-visual-media-and-news-television-organizations-cm-vijay",
+      "isBreaking": true,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Dinamani"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-a56b4ac72e13",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "30 திமுக எம்பிக்கள் இல்லங்களுக்கு CRPF பாதுகாப்பு - மத்திய உள்துறை அமைச்சகம் உத்தரவு!",
+      "source": "News18 Tamil",
+      "publishedAt": "2026-12-03T05:33:03.000Z",
+      "threeLineSummary": [
+        "30 திமுக எம்பிக்கள் இல்லங்களுக்கு CRPF பாதுகாப்பு - மத்திய உள்துறை அமைச்சகம் உத்தரவு! — News18 Tamil நேரடி செய்தி.",
+        "கனிமொழியின் இல்லம் முன்பு நடத்தப்பட்ட போராட்டத்துக்கு திமுக தலைவர் மு.க.ஸ்டாலின் கடும் கண்டனம் தெரிவித்தார். தமிழ்நாட்டின் நலன்களை முன்னிறுத்தி ஒரு மசோதாவை ஆதரித்ததற்காகத் தங்கை கனிமொழியின் டெல்லி இல்லத்தின் மீது வன்முறை",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "News18 Tamil வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://tamil.news18.com/national/crpf-security-for-30-dmk-mps-union-home-ministry-issues-order-nw-mma-2267094.html",
+      "isBreaking": true,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "News18 Tamil"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-5dfbb671bc43",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "மாற்றுத்திறனாளிகளுக்கும் மாதம் உதவித் தொகையை குறைந்தபட்சம் ரூ.6,000 ஆக உயர்த்த வேண்டும்: அன்புமணி ராமதாஸ்",
+      "source": "Dinakaran",
+      "publishedAt": "2026-12-03T05:32:49.000Z",
+      "threeLineSummary": [
+        "மாற்றுத்திறனாளிகளுக்கும் மாதம் உதவித் தொகையை குறைந்தபட்சம் ரூ.6,000 ஆக உயர்த்த வேண்டும்: அன்புமணி ராமதாஸ் — Dinakaran நேரடி செய்தி.",
+        "Dinakaran (dinakaran.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட TN Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Dinakaran வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.dinakaran.com/news/world-disabled-day-assistance-amount-should-be-increased-rs-6000-anbumani-ramadoss/",
+      "isBreaking": false,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Dinakaran"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-f9a7a78f9d68",
+      "category": "Technology",
+      "language": "en",
+      "headline": "'Nothing to hide': US Commerce Secretary Lutnick to testify on Nvidia",
+      "source": "The New Indian Express",
+      "publishedAt": "2026-12-03T05:32:40.000Z",
+      "threeLineSummary": [
+        "'Nothing to hide': US Commerce Secretary Lutnick to testify on Nvidia (reported directly by The New Indian Express).",
+        "WASHINGTON: US Commerce Secretary Howard Lutnick said Wednesday he would testify to Congress about Nvidia chips, vowing he had \"nothing to hide\" over the scandal sparked by Jensen Huang's affair with an alleged Chinese s",
+        "Tracked under Prosmack Technology desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The New Indian Express, rapid advances in AI, semiconductors, space, and digital infrastructure are redefining enterprise competitiveness.",
+      "businessOpportunity": "AI workflow adoption, digital modernization, and technology-led product positioning for enterprises and startups.",
+      "politicalOrIndustryImplications": "Accelerates industry automation, data governance compliance, semiconductor supply shifts, and digital disruption.",
+      "originalUrl": "https://www.newindianexpress.com/world/2026/Dec/03/nothing-to-hide-us-commerce-secretary-lutnick-to-testify-on-nvidia",
+      "isBreaking": false,
+      "tags": [
+        "Technology",
+        "AI",
+        "Digital",
+        "The New Indian Express"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-4c6ed590d234",
+      "category": "Geopolitics",
+      "language": "en",
+      "headline": "Jailed ex-PM Imran Khan might be the key to Pakistan’s plan to create more provinces: Report",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-03T05:32:31.000Z",
+      "threeLineSummary": [
+        "Jailed ex-PM Imran Khan might be the key to Pakistan’s plan to create more provinces: Report (reported directly by Hindustan Times).",
+        "Pakistan is currently divided into four provinces - Sindh, Punjab, Balochistan and Khyber Pakhtunkhwa.",
+        "Tracked under Prosmack Geopolitics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this geopolitical development creates immediate ripple effects for global diplomacy, trade corridors, energy prices, and strategic alliances.",
+      "businessOpportunity": "Cross-border market risk planning, export brand positioning, and international trade compliance advisory.",
+      "politicalOrIndustryImplications": "Affects bilateral treaties, tariffs, foreign institutional flows, defence posture, and global supply-chain stability.",
+      "originalUrl": "https://www.hindustantimes.com/world-news/jailed-ex-pm-imran-khan-might-be-the-key-to-pakistan-plan-to-create-more-provinces-report-101796270524974.html",
+      "isBreaking": false,
+      "tags": [
+        "Geopolitics",
+        "Diplomacy",
+        "World",
+        "Hindustan Times"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-4571ea817d5d",
+      "category": "India Politics",
+      "language": "ta",
+      "headline": "தொகுதி மறுவரையறை மசோதா: மாநிலங்களவையில் இன்று பிற்பகல் 1 மணிக்கு வாக்கெடுப்பு!",
+      "source": "Dinakaran",
+      "publishedAt": "2026-12-03T05:31:19.000Z",
+      "threeLineSummary": [
+        "தொகுதி மறுவரையறை மசோதா: மாநிலங்களவையில் இன்று பிற்பகல் 1 மணிக்கு வாக்கெடுப்பு! — Dinakaran நேரடி செய்தி.",
+        "Dinakaran (dinakaran.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Dinakaran வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.dinakaran.com/news/constituency-redelineation-bill-to-be-voted-on-in-rajya-sabha-today/",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Dinakaran"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-162ce8f3e372",
+      "category": "Technology",
+      "language": "en",
+      "headline": "Bought Apple's ₹3 lakh iPhone Duo? A cracked screen could be hard to deal with, but getting it repaired may be harder",
+      "source": "Livemint",
+      "publishedAt": "2026-12-03T05:30:27.000Z",
+      "threeLineSummary": [
+        "Bought Apple's ₹3 lakh iPhone Duo? A cracked screen could be hard to deal with, but getting it repaired may be harder (reported directly by Livemint).",
+        "Repairing a cracked inner screen on the iPhone Duo involves replacing more than just the damaged display. Apple requires a new inner display assembly that includes the hinge, inner screen, and matte cover layer.&nbsp;",
+        "Tracked under Prosmack Technology desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Livemint, rapid advances in AI, semiconductors, space, and digital infrastructure are redefining enterprise competitiveness.",
+      "businessOpportunity": "AI workflow adoption, digital modernization, and technology-led product positioning for enterprises and startups.",
+      "politicalOrIndustryImplications": "Accelerates industry automation, data governance compliance, semiconductor supply shifts, and digital disruption.",
+      "originalUrl": "https://www.livemint.com/technology/bought-apples-rs-3-lakh-iphone-duo-a-cracked-screen-could-be-hard-to-deal-with-but-getting-it-repaired-may-be-harder-11796274393736.html",
+      "isBreaking": false,
+      "tags": [
+        "Technology",
+        "AI",
+        "Digital",
+        "Livemint"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-fb81193b2549",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "சிவகங்கை: ப.சிதம்பரம் அலுவலகத்தில் திமுக பிரமுகர் கருப்பு மை பூச முயற்சி",
+      "source": "Hindu Tamil Thisai",
+      "publishedAt": "2026-12-03T05:30:25.675Z",
+      "threeLineSummary": [
+        "சிவகங்கை: ப.சிதம்பரம் அலுவலகத்தில் திமுக பிரமுகர் கருப்பு மை பூச முயற்சி — Hindu Tamil Thisai நேரடி செய்தி.",
+        "Hindu Tamil Thisai (hindutamil.in) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட TN Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Hindu Tamil Thisai வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.hindutamil.in/news/tamilnadu/dmk-functionary-tries-to-smear-black-ink-at-p-chidambarams-office-in-sivaganga",
+      "isBreaking": false,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Hindu Tamil Thisai"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-e7e1fa854a04",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "Prashant Kishor accuses Tejashwi of making a deal with Amit Shah and BJP",
+      "source": "The Hindu",
+      "publishedAt": "2026-12-03T05:30:24.000Z",
+      "threeLineSummary": [
+        "Prashant Kishor accuses Tejashwi of making a deal with Amit Shah and BJP (reported directly by The Hindu).",
+        "Mr. Kishor warned RJD alliance partner Congress and other anti-BJP parties in Bihar to think over alliance with RJD; the JSP leader mentioned that even Muslims have to rethink as they have been stabbed in the back",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Hindu, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.thehindu.com/news/national/bihar/prashant-kishor-accuses-tejashwi-of-making-a-deal-with-amit-shah-and-bjp/article71771940.ece",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "The Hindu"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-aa77b650c9f8",
+      "category": "India Politics",
+      "language": "ta",
+      "headline": "பெண்களுக்கு பாதுகாப்பானதாக டெல்லியை மாற்ற வேண்டும்: காவல் துறைக்கு உச்ச நீதிமன்றம் அறிவுறுத்தல்",
+      "source": "Hindu Tamil Thisai",
+      "publishedAt": "2026-12-03T05:30:11.909Z",
+      "threeLineSummary": [
+        "பெண்களுக்கு பாதுகாப்பானதாக டெல்லியை மாற்ற வேண்டும்: காவல் துறைக்கு உச்ச நீதிமன்றம் அறிவுறுத்தல் — Hindu Tamil Thisai நேரடி செய்தி.",
+        "Hindu Tamil Thisai (hindutamil.in) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Hindu Tamil Thisai வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.hindutamil.in/news/india/make-delhi-safe-for-women-supreme-court-instructs-police",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Hindu Tamil Thisai"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-8582e95d009f",
+      "category": "Technology",
+      "language": "en",
+      "headline": "Google, OpenAI, Microsoft and other firms back US' post-quantum cryptography push",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-03T05:29:43.000Z",
+      "threeLineSummary": [
+        "Google, OpenAI, Microsoft and other firms back US' post-quantum cryptography push (reported directly by Hindustan Times).",
+        "Google, Microsoft, OpenAI and other firms support the US government’s call for organisations to adopt NIST-approved post-quantum cryptography standards.",
+        "Tracked under Prosmack Technology desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, rapid advances in AI, semiconductors, space, and digital infrastructure are redefining enterprise competitiveness.",
+      "businessOpportunity": "AI workflow adoption, digital modernization, and technology-led product positioning for enterprises and startups.",
+      "politicalOrIndustryImplications": "Accelerates industry automation, data governance compliance, semiconductor supply shifts, and digital disruption.",
+      "originalUrl": "https://www.hindustantimes.com/world-news/us-news/google-openai-microsoft-and-other-firms-back-us-post-quantum-cryptography-push-101796273907412.html",
+      "isBreaking": false,
+      "tags": [
+        "Technology",
+        "AI",
+        "Digital",
+        "Hindustan Times"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-5305f213b490",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "Special Parliament session on delimitation LIVE: Rajya Sabha set to continue debate, vote on Bills",
+      "source": "The Hindu",
+      "publishedAt": "2026-12-03T05:28:55.000Z",
+      "threeLineSummary": [
+        "Special Parliament session on delimitation LIVE: Rajya Sabha set to continue debate, vote on Bills (reported directly by The Hindu).",
+        "Parties like the DMK, the NCP (SP), the AIADMK, the BRS, the BJD, and the YSRCP have promised to support the legislation in the Rajya Sabha",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Hindu, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.thehindu.com/news/national/parliament-session-on-delimitation-bill-rajya-sabha-voting-debate-live-updates-december-3-2026/article71771703.ece",
+      "isBreaking": true,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "The Hindu"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-f8ae9997977c",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "தமிழ்நாட்டிலிருந்து ஒளிபரப்பாகும் காட்சி ஊடக செய்தி தொலைக்காட்சி முழு நேரப் பணியாளர்களுக்கு குடும்ப உதவி நிதி: முதல்வர் விஜய் அறிவிப்பு",
+      "source": "Dinakaran",
+      "publishedAt": "2026-12-03T05:28:31.000Z",
+      "threeLineSummary": [
+        "தமிழ்நாட்டிலிருந்து ஒளிபரப்பாகும் காட்சி ஊடக செய்தி தொலைக்காட்சி முழு நேரப் பணியாளர்களுக்கு குடும்ப உதவி நிதி: முதல்வர் விஜய் அறிவிப்பு — Dinakaran நேரடி செய்தி.",
+        "Dinakaran (dinakaran.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட TN Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Dinakaran வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.dinakaran.com/news/newstelevision-channel-announces-familyassistance-fund-employees-vijay-announcement/",
+      "isBreaking": true,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Dinakaran"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-d468daf286a5",
+      "category": "Geopolitics",
+      "language": "ta",
+      "headline": "ஒரேநாளில் 24 தமிழக மீனவர்கள் இலங்கை கடற்படையினரால் கைது!",
+      "source": "Dinakaran",
+      "publishedAt": "2026-12-03T05:28:23.000Z",
+      "threeLineSummary": [
+        "ஒரேநாளில் 24 தமிழக மீனவர்கள் இலங்கை கடற்படையினரால் கைது! — Dinakaran நேரடி செய்தி.",
+        "Dinakaran (dinakaran.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட Geopolitics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Dinakaran வெளியிட்டுள்ள இந்த நேரடி செய்தி Geopolitics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "Geopolitics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.dinakaran.com/news/24-tamilnadu-fishermen-arrested-srilankan-navy-today/",
+      "isBreaking": false,
+      "tags": [
+        "Geopolitics",
+        "Diplomacy",
+        "World",
+        "Dinakaran"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-bb38464dbbea",
+      "category": "Business",
+      "language": "en",
+      "headline": "Flipkart names Rohit Bhagat executive chair, CEO from February 2027",
+      "source": "Business Standard",
+      "publishedAt": "2026-12-03T05:26:46.000Z",
+      "threeLineSummary": [
+        "Flipkart names Rohit Bhagat executive chair, CEO from February 2027 (reported directly by Business Standard).",
+        "The former BlackRock and Boston Consulting Group executive will take charge as executive chair and CEO in late February",
+        "Tracked under Prosmack Business desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Business Standard, this corporate and market movement signals shifting investor appetite, industry consolidation, and competitive positioning.",
+      "businessOpportunity": "Brand repositioning, enterprise B2B outreach, investor communication decks, and go-to-market campaigns for expanding companies.",
+      "politicalOrIndustryImplications": "Signals capital allocation trends, M&A momentum, market-share battles, and margin shifts across corporate sectors.",
+      "originalUrl": "https://www.business-standard.com/companies/news/flipkart-rohit-bhagat-executive-chair-ceo-kalyan-krishnamurthy-126120300272_1.html",
+      "isBreaking": false,
+      "tags": [
+        "Business",
+        "Markets",
+        "Corporate",
+        "Business Standard"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-ad41ea99a9af",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "Bengal House Speaker seeks documents supporting claims for Opposition status",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-03T05:25:44.000Z",
+      "threeLineSummary": [
+        "Bengal House Speaker seeks documents supporting claims for Opposition status (reported directly by Hindustan Times).",
+        "The Calcutta high court quashed the appointment of Ritabrata Banerjee as the Leader of the Opposition",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.hindustantimes.com/india-news/bengal-house-speaker-seeks-documents-supporting-claims-for-opposition-status-101796275544949.html",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Hindustan Times"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-57dbe9f21b2d",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "Breaking News | திமுக எம்பிக்களுக்கு மத்திய அரசு பாதுகாப்பு? | DMK | MP | High Security",
+      "source": "News18 Tamil",
+      "publishedAt": "2026-12-03T05:25:14.000Z",
+      "threeLineSummary": [
+        "Breaking News | திமுக எம்பிக்களுக்கு மத்திய அரசு பாதுகாப்பு? | DMK | MP | High Security — News18 Tamil நேரடி செய்தி.",
+        "News18 Tamil (tamil.news18.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட TN Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "News18 Tamil வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://tamil.news18.com/videos/tamil-nadu/breaking-news-dmk-mp-high-security-2267095.html",
+      "isBreaking": true,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "News18 Tamil"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-947fbb1a039c",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "Congress Leaders Slam Youth Wing's \"Traitors\" Protest Over Delimitation Bill",
+      "source": "NDTV",
+      "publishedAt": "2026-12-03T05:24:46.000Z",
+      "threeLineSummary": [
+        "Congress Leaders Slam Youth Wing's \"Traitors\" Protest Over Delimitation Bill (reported directly by NDTV).",
+        "In a post in Tamil, Congress MP Jothimani said, \"I strongly condemn the incident where the gate of the Delhi residence of DMK parliamentary party leader and my friend Kanimozhi was damaged, and those involved behaved in ",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by NDTV, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.ndtv.com/india-news/congress-leaders-slam-youth-wings-traitors-protest-over-delimitation-bill-12409833#publisher=newsstand",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "NDTV"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-381c1703d865",
+      "category": "Economy",
+      "language": "en",
+      "headline": "India's services PMI hits 5-month high in November as domestic and export demand rebound",
+      "source": "The Economic Times",
+      "publishedAt": "2026-12-03T05:23:33.000Z",
+      "threeLineSummary": [
+        "India's services PMI hits 5-month high in November as domestic and export demand rebound (reported directly by The Economic Times).",
+        "In November, India's services sector surged to a five-month peak as demand escalated, reflected by a Services Purchasing Managers' Index of 56.0. This indicates vibrant activity and notable foreign interest. Conversely, ",
+        "Tracked under Prosmack Economy desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Economic Times, this macroeconomic and fiscal update directly affects interest rates, taxation planning, inflation outlook, and enterprise budgets.",
+      "businessOpportunity": "Financial advisory content, compliance enablement, and budget-aligned pricing strategies for corporate and MSME clients.",
+      "politicalOrIndustryImplications": "Impacts borrowing costs, currency movement, consumer purchasing power, and fiscal policy expectations.",
+      "originalUrl": "https://economictimes.indiatimes.com/news/economy/indicators/indias-services-pmi-hits-5-month-high-in-november-as-domestic-and-export-demand-rebound-pmi-shows/articleshow/136402572.cms",
+      "isBreaking": false,
+      "tags": [
+        "Economy",
+        "RBI & Policy",
+        "Macro",
+        "The Economic Times"
       ],
       "aiGenerated": false
     },
@@ -2358,6 +2992,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-fc9b335f89be",
+      "category": "Geopolitics",
+      "language": "en",
+      "headline": "4 injured by debris after Saudi downs Houthi missile over Riyadh",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-03T05:20:33.000Z",
+      "threeLineSummary": [
+        "4 injured by debris after Saudi downs Houthi missile over Riyadh (reported directly by Hindustan Times).",
+        "The Saudi-led coalition said earlier in an X post that air defences had intercepted and destroyed a missile hurtling towards the capital.",
+        "Tracked under Prosmack Geopolitics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this geopolitical development creates immediate ripple effects for global diplomacy, trade corridors, energy prices, and strategic alliances.",
+      "businessOpportunity": "Cross-border market risk planning, export brand positioning, and international trade compliance advisory.",
+      "politicalOrIndustryImplications": "Affects bilateral treaties, tariffs, foreign institutional flows, defence posture, and global supply-chain stability.",
+      "originalUrl": "https://www.hindustantimes.com/world-news/4-injured-by-debris-after-saudi-downs-houthi-missile-over-riyadh-101796274380200.html",
+      "isBreaking": false,
+      "tags": [
+        "Geopolitics",
+        "Diplomacy",
+        "World",
+        "Hindustan Times"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-aae470343d23",
       "category": "TN Politics",
       "language": "ta",
@@ -2383,6 +3042,56 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-c40c44dcc228",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "திமுக எம்.பி.க்களுக்கு CRPF பாதுகாப்பு அதிகரிப்பு!",
+      "source": "Dinakaran",
+      "publishedAt": "2026-12-03T05:19:26.000Z",
+      "threeLineSummary": [
+        "திமுக எம்.பி.க்களுக்கு CRPF பாதுகாப்பு அதிகரிப்பு! — Dinakaran நேரடி செய்தி.",
+        "Dinakaran (dinakaran.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட TN Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Dinakaran வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.dinakaran.com/news/dmk-mp-crpf-security-increase/",
+      "isBreaking": false,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Dinakaran"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-e7f8c576c37c",
+      "category": "India Politics",
+      "language": "ta",
+      "headline": "மாற்றுத்திறனாளிகள் அளவற்ற திறமை, உறுதி மற்றும் ஆற்றலை கொண்டுள்ளனர்; தமிழக ஆளுநர் வாழ்த்து",
+      "source": "Dinakaran",
+      "publishedAt": "2026-12-03T05:19:19.000Z",
+      "threeLineSummary": [
+        "மாற்றுத்திறனாளிகள் அளவற்ற திறமை, உறுதி மற்றும் ஆற்றலை கொண்டுள்ளனர்; தமிழக ஆளுநர் வாழ்த்து — Dinakaran நேரடி செய்தி.",
+        "Dinakaran (dinakaran.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட TN Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Dinakaran வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.dinakaran.com/news/international-day-of-persons-with-disabilities-governor-of-tamil-nadu-rajendra-vishwanath-arlekar/",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Dinakaran"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-6050e1ffcb36",
       "category": "India Politics",
       "language": "ta",
@@ -2404,6 +3113,31 @@
         "Parliament",
         "Governance",
         "Hindu Tamil Thisai"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-499edc9e0cca",
+      "category": "Geopolitics",
+      "language": "en",
+      "headline": "Russian drone-hit Ukraine opera cancels shows, musician killed",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-03T05:16:52.000Z",
+      "threeLineSummary": [
+        "Russian drone-hit Ukraine opera cancels shows, musician killed (reported directly by Hindustan Times).",
+        "The company's artistic director said artist Oleksandr Yosypovych Melnyk was killed as a result of the attack.",
+        "Tracked under Prosmack Geopolitics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this geopolitical development creates immediate ripple effects for global diplomacy, trade corridors, energy prices, and strategic alliances.",
+      "businessOpportunity": "Cross-border market risk planning, export brand positioning, and international trade compliance advisory.",
+      "politicalOrIndustryImplications": "Affects bilateral treaties, tariffs, foreign institutional flows, defence posture, and global supply-chain stability.",
+      "originalUrl": "https://www.hindustantimes.com/world-news/russian-drone-hit-ukraine-opera-cancels-shows-musician-killed-101796274817665.html",
+      "isBreaking": false,
+      "tags": [
+        "Geopolitics",
+        "Diplomacy",
+        "World",
+        "Hindustan Times"
       ],
       "aiGenerated": false
     },
@@ -2479,6 +3213,56 @@
         "Parliament",
         "Governance",
         "Dinakaran"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-d57151e51efc",
+      "category": "Technology",
+      "language": "en",
+      "headline": "US lawmakers say top Nvidia lawyer contradicted Huang as tech boss set for public hearing",
+      "source": "BBC News",
+      "publishedAt": "2026-12-03T05:14:35.000Z",
+      "threeLineSummary": [
+        "US lawmakers say top Nvidia lawyer contradicted Huang as tech boss set for public hearing (reported directly by BBC News).",
+        "The Nvidia boss is set to be questioned again by US lawmakers on Thursday - this time at a livestreamed public hearing.",
+        "Tracked under Prosmack Technology desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by BBC News, rapid advances in AI, semiconductors, space, and digital infrastructure are redefining enterprise competitiveness.",
+      "businessOpportunity": "AI workflow adoption, digital modernization, and technology-led product positioning for enterprises and startups.",
+      "politicalOrIndustryImplications": "Accelerates industry automation, data governance compliance, semiconductor supply shifts, and digital disruption.",
+      "originalUrl": "https://www.bbc.co.uk/news/articles/cw1l0r63np6qo?at_medium=RSS&at_campaign=rss",
+      "isBreaking": false,
+      "tags": [
+        "Technology",
+        "AI",
+        "Digital",
+        "BBC News"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-2a5ebede56e6",
+      "category": "Technology",
+      "language": "en",
+      "headline": "Coldplay ‘kiss cam’ exec Kristin Cabot says Jensen Huang should have left Nvidia, questions how women are treated in scandals",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-03T05:14:28.000Z",
+      "threeLineSummary": [
+        "Coldplay ‘kiss cam’ exec Kristin Cabot says Jensen Huang should have left Nvidia, questions how women are treated in scandals (reported directly by Hindustan Times).",
+        "Kristin Cabot stepped down as Astronomer's HR head amid a controversy that erupted after she was spotted embracing her then-boss at a Coldplay concert.",
+        "Tracked under Prosmack Technology desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, rapid advances in AI, semiconductors, space, and digital infrastructure are redefining enterprise competitiveness.",
+      "businessOpportunity": "AI workflow adoption, digital modernization, and technology-led product positioning for enterprises and startups.",
+      "politicalOrIndustryImplications": "Accelerates industry automation, data governance compliance, semiconductor supply shifts, and digital disruption.",
+      "originalUrl": "https://www.hindustantimes.com/trending/coldplay-kiss-cam-exec-kristin-cabot-says-jensen-huang-should-have-left-nvidia-questions-how-women-are-treated-in-scandals-101796274037842.html",
+      "isBreaking": false,
+      "tags": [
+        "Technology",
+        "AI",
+        "Digital",
+        "Hindustan Times"
       ],
       "aiGenerated": false
     },
@@ -2608,27 +3392,27 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-c147892197e5",
-      "category": "Business",
+      "id": "paper-e15b1fe5423d",
+      "category": "India Politics",
       "language": "en",
-      "headline": "Walmart names Rohit Bhagat new Flipkart CEO, executive chair",
-      "source": "Hindustan Times",
-      "publishedAt": "2026-12-03T05:05:49.000Z",
+      "headline": "Lalu Yadav Angry Over RJD MPs' Cross-Voting, Questions Tejashwi: Sources",
+      "source": "NDTV",
+      "publishedAt": "2026-12-03T05:06:20.000Z",
       "threeLineSummary": [
-        "Walmart names Rohit Bhagat new Flipkart CEO, executive chair (reported directly by Hindustan Times).",
-        "Bhagat will succeed Kalyan Krishnamurthy, who is stepping down after nearly a decade as CEO.",
-        "Tracked under Prosmack Business desk for strategic business and policy monitoring."
+        "Lalu Yadav Angry Over RJD MPs' Cross-Voting, Questions Tejashwi: Sources (reported directly by NDTV).",
+        "According to sources, Lalu Yadav also questioned Tejashwi about how the cross-voting was allowed to happen despite the party leadership being aware of the voting exercise.",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
       ],
-      "whyItMatters": "Reported directly by Hindustan Times, this corporate and market movement signals shifting investor appetite, industry consolidation, and competitive positioning.",
-      "businessOpportunity": "Brand repositioning, enterprise B2B outreach, investor communication decks, and go-to-market campaigns for expanding companies.",
-      "politicalOrIndustryImplications": "Signals capital allocation trends, M&A momentum, market-share battles, and margin shifts across corporate sectors.",
-      "originalUrl": "https://www.hindustantimes.com/business/walmart-names-rohit-bhagat-new-flipkart-ceo-executive-chair-101796274267035.html",
+      "whyItMatters": "Reported directly by NDTV, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.ndtv.com/india-news/delimitation-vote-rjd-cross-voting-lalu-yadav-angry-over-rjd-mps-cross-voting-questions-tejashwi-sources-12410516#publisher=newsstand",
       "isBreaking": false,
       "tags": [
-        "Business",
-        "Markets",
-        "Corporate",
-        "Hindustan Times"
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "NDTV"
       ],
       "aiGenerated": false
     },
@@ -2654,31 +3438,6 @@
         "RBI & Policy",
         "Macro",
         "Hindu Tamil Thisai"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-cce3ee7aaa4a",
-      "category": "Economy",
-      "language": "en",
-      "headline": "India services PMI rises to five-month high of 56 in November on new orders",
-      "source": "Business Standard",
-      "publishedAt": "2026-12-03T05:04:31.000Z",
-      "threeLineSummary": [
-        "India services PMI rises to five-month high of 56 in November on new orders (reported directly by Business Standard).",
-        "India's services activity strengthened in November as new orders accelerated and export demand recovered, while inflationary pressures remained subdued.",
-        "Tracked under Prosmack Economy desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Business Standard, this macroeconomic and fiscal update directly affects interest rates, taxation planning, inflation outlook, and enterprise budgets.",
-      "businessOpportunity": "Financial advisory content, compliance enablement, and budget-aligned pricing strategies for corporate and MSME clients.",
-      "politicalOrIndustryImplications": "Impacts borrowing costs, currency movement, consumer purchasing power, and fiscal policy expectations.",
-      "originalUrl": "https://www.business-standard.com/economy/news/india-services-pmi-november-2026-business-activity-new-orders-exports-126120300242_1.html",
-      "isBreaking": false,
-      "tags": [
-        "Economy",
-        "RBI & Policy",
-        "Macro",
-        "Business Standard"
       ],
       "aiGenerated": false
     },
@@ -3333,31 +4092,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-6c14b6519dd0",
-      "category": "Geopolitics",
-      "language": "en",
-      "headline": "Four hurt in Saudi Arabia as debris from Houthi missile hits Riyadh tower",
-      "source": "Al Jazeera",
-      "publishedAt": "2026-12-03T04:41:00.000Z",
-      "threeLineSummary": [
-        "Four hurt in Saudi Arabia as debris from Houthi missile hits Riyadh tower (reported directly by Al Jazeera).",
-        "Saudi authorities say two Saudis and two Egyptians were hurt after air defences intercepted a Houthi missile.",
-        "Tracked under Prosmack Geopolitics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Al Jazeera, this geopolitical development creates immediate ripple effects for global diplomacy, trade corridors, energy prices, and strategic alliances.",
-      "businessOpportunity": "Cross-border market risk planning, export brand positioning, and international trade compliance advisory.",
-      "politicalOrIndustryImplications": "Affects bilateral treaties, tariffs, foreign institutional flows, defence posture, and global supply-chain stability.",
-      "originalUrl": "https://www.aljazeera.com/news/2026/12/3/four-hurt-in-saudi-arabia-as-debris-from-houthi-missile-hits-riyadh-tower?traffic_source=rss",
-      "isBreaking": false,
-      "tags": [
-        "Geopolitics",
-        "Diplomacy",
-        "World",
-        "Al Jazeera"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-09dd84ccf6c9",
       "category": "Business",
       "language": "en",
@@ -3404,31 +4138,6 @@
         "Parliament",
         "Governance",
         "The Hindu"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-0a7daa09161f",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "Delimitation bill: Priyanka Gandhi hails Congress MPs for standing unwavering despite pressures",
-      "source": "Hindustan Times",
-      "publishedAt": "2026-12-03T04:37:44.000Z",
-      "threeLineSummary": [
-        "Delimitation bill: Priyanka Gandhi hails Congress MPs for standing unwavering despite pressures (reported directly by Hindustan Times).",
-        "Priyanka Gandhi Vadra alleged money was distributed and pressure was exerted on lawmakers before the delimitation vote",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.hindustantimes.com/india-news/delimitation-bill-priyanka-gandhi-hails-congress-mps-for-standing-unwavering-despite-pressures-101796272665010.html",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Hindustan Times"
       ],
       "aiGenerated": false
     },
@@ -3658,56 +4367,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-2c4493c6c4b0",
-      "category": "Technology",
-      "language": "en",
-      "headline": "Apple retail stores face iPhone Duo parts shortages: Report",
-      "source": "The Hindu",
-      "publishedAt": "2026-12-03T04:29:22.000Z",
-      "threeLineSummary": [
-        "Apple retail stores face iPhone Duo parts shortages: Report (reported directly by The Hindu).",
-        "“A very small percentage” of iPhone Duo units had been returned for display issues, CEO John Ternus told Reuters ‌last month",
-        "Tracked under Prosmack Technology desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by The Hindu, rapid advances in AI, semiconductors, space, and digital infrastructure are redefining enterprise competitiveness.",
-      "businessOpportunity": "AI workflow adoption, digital modernization, and technology-led product positioning for enterprises and startups.",
-      "politicalOrIndustryImplications": "Accelerates industry automation, data governance compliance, semiconductor supply shifts, and digital disruption.",
-      "originalUrl": "https://www.thehindu.com/sci-tech/technology/apple-retail-stores-faceiphone-duo-parts-shortages-report/article71771739.ece",
-      "isBreaking": false,
-      "tags": [
-        "Technology",
-        "AI",
-        "Digital",
-        "The Hindu"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-9760708e3de4",
-      "category": "Technology",
-      "language": "en",
-      "headline": "US Commerce Secretary Lutnick to sit for 'transcribed interview' about Nvidia before Senate Banking",
-      "source": "The Economic Times",
-      "publishedAt": "2026-12-03T04:29:09.000Z",
-      "threeLineSummary": [
-        "US Commerce Secretary Lutnick to sit for 'transcribed interview' about Nvidia before Senate Banking (reported directly by The Economic Times).",
-        "US Commerce Secretary Howard Lutnick has agreed to appear before the Senate Banking Committee on December 17 for a closed-door transcribed interview under oath regarding Nvidia chip exports to China. The agreement follow",
-        "Tracked under Prosmack Technology desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by The Economic Times, rapid advances in AI, semiconductors, space, and digital infrastructure are redefining enterprise competitiveness.",
-      "businessOpportunity": "AI workflow adoption, digital modernization, and technology-led product positioning for enterprises and startups.",
-      "politicalOrIndustryImplications": "Accelerates industry automation, data governance compliance, semiconductor supply shifts, and digital disruption.",
-      "originalUrl": "https://economictimes.indiatimes.com/tech/artificial-intelligence/us-commerce-secretary-lutnick-to-sit-for-transcribed-interview-about-nvidia-before-senate-banking/articleshow/136400921.cms",
-      "isBreaking": false,
-      "tags": [
-        "Technology",
-        "AI",
-        "Digital",
-        "The Economic Times"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-4c1e95dbe21c",
       "category": "India Politics",
       "language": "ta",
@@ -3933,81 +4592,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-42a032c75214",
-      "category": "India Politics",
-      "language": "ta",
-      "headline": "வெறும் தேர்தல் மட்டுமல்ல அரசியல்!",
-      "source": "Hindu Tamil Thisai",
-      "publishedAt": "2026-12-03T04:18:31.190Z",
-      "threeLineSummary": [
-        "வெறும் தேர்தல் மட்டுமல்ல அரசியல்! — Hindu Tamil Thisai நேரடி செய்தி.",
-        "Hindu Tamil Thisai (hindutamil.in) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "Hindu Tamil Thisai வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://www.hindutamil.in/news/opinion/columns/politics-is-more-than-just-elections",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Hindu Tamil Thisai"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-d57151e51efc",
-      "category": "Technology",
-      "language": "en",
-      "headline": "US lawmakers say top Nvidia lawyer contradicted Huang as tech boss set for public hearing",
-      "source": "BBC News",
-      "publishedAt": "2026-12-03T04:17:37.000Z",
-      "threeLineSummary": [
-        "US lawmakers say top Nvidia lawyer contradicted Huang as tech boss set for public hearing (reported directly by BBC News).",
-        "The Nvidia boss is set to be questioned again by US lawmakers on Thursday - this time at a livestreamed public hearing.",
-        "Tracked under Prosmack Technology desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by BBC News, rapid advances in AI, semiconductors, space, and digital infrastructure are redefining enterprise competitiveness.",
-      "businessOpportunity": "AI workflow adoption, digital modernization, and technology-led product positioning for enterprises and startups.",
-      "politicalOrIndustryImplications": "Accelerates industry automation, data governance compliance, semiconductor supply shifts, and digital disruption.",
-      "originalUrl": "https://www.bbc.co.uk/news/articles/cw1l0r63np6qo?at_medium=RSS&at_campaign=rss",
-      "isBreaking": false,
-      "tags": [
-        "Technology",
-        "AI",
-        "Digital",
-        "BBC News"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-25c0b7999a77",
-      "category": "Geopolitics",
-      "language": "en",
-      "headline": "Jensen Huang says Nvidia wants to ‘get to the bottom’ of alleged chip diversion to China",
-      "source": "Hindustan Times",
-      "publishedAt": "2026-12-03T04:15:42.000Z",
-      "threeLineSummary": [
-        "Jensen Huang says Nvidia wants to ‘get to the bottom’ of alleged chip diversion to China (reported directly by Hindustan Times).",
-        "At the start of a grueling week of congressional hearings, Huang said, “Megaspeed did not divert chips to China, to the best of my knowledge.”",
-        "Tracked under Prosmack Geopolitics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Hindustan Times, this geopolitical development creates immediate ripple effects for global diplomacy, trade corridors, energy prices, and strategic alliances.",
-      "businessOpportunity": "Cross-border market risk planning, export brand positioning, and international trade compliance advisory.",
-      "politicalOrIndustryImplications": "Affects bilateral treaties, tariffs, foreign institutional flows, defence posture, and global supply-chain stability.",
-      "originalUrl": "https://www.hindustantimes.com/world-news/jensen-huang-says-nvidia-wants-to-get-to-the-bottom-of-alleged-chip-diversion-to-china-101796271156688.html",
-      "isBreaking": false,
-      "tags": [
-        "Geopolitics",
-        "Diplomacy",
-        "World",
-        "Hindustan Times"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-9b26a9b33974",
       "category": "Geopolitics",
       "language": "en",
@@ -4104,31 +4688,6 @@
         "Markets",
         "Corporate",
         "The Hindu"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-d91758166426",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "HT interview: SP to act against those who skipped delimitation vote; Speaker's role also key, says party MP",
-      "source": "Hindustan Times",
-      "publishedAt": "2026-12-03T04:12:11.000Z",
-      "threeLineSummary": [
-        "HT interview: SP to act against those who skipped delimitation vote; Speaker's role also key, says party MP (reported directly by Hindustan Times).",
-        "Khan also warned that the delimitation exercise would do a \"grave injustice\" to the people of Uttar Pradesh.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.hindustantimes.com/india-news/samajwadi-party-delimitation-mps-skipped-uttar-pradesh-elections-2027-women-reservation-101796270739290.html",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Hindustan Times"
       ],
       "aiGenerated": false
     },
@@ -4303,31 +4862,6 @@
         "Technology",
         "AI",
         "Digital",
-        "Hindustan Times"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-9e90dc575593",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "Activist Ulka Mahajan returns award protesting NCP-SP’s support for delimitation bill",
-      "source": "Hindustan Times",
-      "publishedAt": "2026-12-03T04:04:43.000Z",
-      "threeLineSummary": [
-        "Activist Ulka Mahajan returns award protesting NCP-SP’s support for delimitation bill (reported directly by Hindustan Times).",
-        "Activist Ulka Mahajan accused Sharad Pawar and his party of helping the BJP to end democracy in the country",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.hindustantimes.com/india-news/activist-ulka-mahajan-returns-award-protesting-ncp-sp-s-support-for-delimitation-bill-101796270684046.html",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
         "Hindustan Times"
       ],
       "aiGenerated": false
@@ -4554,31 +5088,6 @@
         "AI",
         "Digital",
         "Al Jazeera"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-5b38b415687c",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "Delimitation Bill Parliament Session: Key developments on Day 3",
-      "source": "The Hindu",
-      "publishedAt": "2026-12-03T03:49:59.000Z",
-      "threeLineSummary": [
-        "Delimitation Bill Parliament Session: Key developments on Day 3 (reported directly by The Hindu).",
-        "The Lower House of the Parliament, Lok Sabha, passed the three bills on December 1, 2026 with a two-thirds majority.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by The Hindu, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.thehindu.com/news/national/delimitation-bill-rajya-sabha-parliament-session-key-developments-2026-day-3-december-2-2026/article71769343.ece",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "The Hindu"
       ],
       "aiGenerated": false
     },
@@ -4983,6 +5492,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-f93df066e838",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "Rohit Pawar likely to meet Rahul Gandhi amid upheaval in NCP-SP over delimitation bill support",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-03T03:27:00.000Z",
+      "threeLineSummary": [
+        "Rohit Pawar likely to meet Rahul Gandhi amid upheaval in NCP-SP over delimitation bill support (reported directly by Hindustan Times).",
+        "Maharashtra legislator Rohit Pawar quit all NCP-SP posts in protest against the party’s support for the delimitation bill",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.hindustantimes.com/india-news/rohit-pawar-likely-to-meet-rahul-gandhi-amid-upheaval-in-ncp-sp-over-delimitation-bill-support-101796268403084.html",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Hindustan Times"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-3680abadffb7",
       "category": "Geopolitics",
       "language": "en",
@@ -5158,31 +5692,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-f99f5918320c",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "Bihar Congress Cross With RJD Over Delimitation Vote, Alliance On Brink",
-      "source": "NDTV",
-      "publishedAt": "2026-12-03T03:17:32.000Z",
-      "threeLineSummary": [
-        "Bihar Congress Cross With RJD Over Delimitation Vote, Alliance On Brink (reported directly by NDTV).",
-        "The state Congress has lashed out at the RJD over cross-voting and has called on the party leadership to review the nearly three-decade-old alliance.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by NDTV, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.ndtv.com/india-news/delimitation-vote-cross-voting-misa-bharti-bihar-congress-cross-with-rjd-over-delimitation-vote-alliance-on-brink-12410104#publisher=newsstand",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "NDTV"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-7eab262d93e0",
       "category": "Technology",
       "language": "en",
@@ -5254,6 +5763,31 @@
         "Parliament",
         "Governance",
         "Dinamani"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-590c308616be",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "Bihar Congress chief urges leadership to review alliance with RJD after delimitation cross-voting",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-03T03:12:02.000Z",
+      "threeLineSummary": [
+        "Bihar Congress chief urges leadership to review alliance with RJD after delimitation cross-voting (reported directly by Hindustan Times).",
+        "Bihar Congress president Rajesh Ram on Wednesday urged his party’s top leadership to review ties with the Rashtriya Janata Dal.",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.hindustantimes.com/india-news/bihar-congress-chief-asks-leadership-to-review-partnership-with-rashtriya-janata-dal-after-delimitation-cross-voting-rajesh-ram-101796267182662.html",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Hindustan Times"
       ],
       "aiGenerated": false
     },
@@ -5429,31 +5963,6 @@
         "Diplomacy",
         "World",
         "Hindustan Times"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-9343d57072dc",
-      "category": "Geopolitics",
-      "language": "ta",
-      "headline": "காரைக்கால் மீனவர்கள் 17 பேர் இலங்கை கடற்படையால் கைது!",
-      "source": "Dinakaran",
-      "publishedAt": "2026-12-03T03:02:06.000Z",
-      "threeLineSummary": [
-        "காரைக்கால் மீனவர்கள் 17 பேர் இலங்கை கடற்படையால் கைது! — Dinakaran நேரடி செய்தி.",
-        "Dinakaran (dinakaran.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட Geopolitics செய்தி.",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "Dinakaran வெளியிட்டுள்ள இந்த நேரடி செய்தி Geopolitics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "Geopolitics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://www.dinakaran.com/news/karaikal-17-fishermen-arrested-srilankan-navy/",
-      "isBreaking": false,
-      "tags": [
-        "Geopolitics",
-        "Diplomacy",
-        "World",
-        "Dinakaran"
       ],
       "aiGenerated": false
     },
@@ -6558,6 +7067,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-d3887fa05c99",
+      "category": "Technology",
+      "language": "en",
+      "headline": "Huang wanted to hire Alice? Nvidia's mess deepens",
+      "source": "The Economic Times",
+      "publishedAt": "2026-12-03T02:06:40.000Z",
+      "threeLineSummary": [
+        "Huang wanted to hire Alice? Nvidia's mess deepens (reported directly by The Economic Times).",
+        "Published directly on The Economic Times (economictimes.indiatimes.com) under the Technology desk.",
+        "Tracked under Prosmack Technology desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Economic Times, rapid advances in AI, semiconductors, space, and digital infrastructure are redefining enterprise competitiveness.",
+      "businessOpportunity": "AI workflow adoption, digital modernization, and technology-led product positioning for enterprises and startups.",
+      "politicalOrIndustryImplications": "Accelerates industry automation, data governance compliance, semiconductor supply shifts, and digital disruption.",
+      "originalUrl": "https://economictimes.indiatimes.com/news/international/world-news/jensen-huang-discussed-nvidia-job-for-alice-huang-during-trump-china-visit-us-lawmaker-says/articleshow/136397358.cms",
+      "isBreaking": false,
+      "tags": [
+        "Technology",
+        "AI",
+        "Digital",
+        "The Economic Times"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-de1c4eef39df",
       "category": "India Politics",
       "language": "en",
@@ -6879,6 +7413,31 @@
         "Diplomacy",
         "World",
         "Al Jazeera"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-92624ccb37a6",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "PM Modi urges Opposition to unanimously back women’s reservation, delimitation bills",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-03T01:24:05.000Z",
+      "threeLineSummary": [
+        "PM Modi urges Opposition to unanimously back women’s reservation, delimitation bills (reported directly by Hindustan Times).",
+        "He described the package as a historic step for women’s empowerment, asked parties to work together and criticized the Congress for opposing the bills.",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.hindustantimes.com/india-news/pm-modi-urges-opposition-to-unanimously-back-women-s-reservation-delimitation-bills-101796259005552.html",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Hindustan Times"
       ],
       "aiGenerated": false
     },
@@ -7704,31 +8263,6 @@
         "AI",
         "Digital",
         "Hindustan Times"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-fbe07b63a2d3",
-      "category": "Geopolitics",
-      "language": "en",
-      "headline": "\"Nothing To Hide\": Trump Official Lutnick To Testify On Nvidia Scandal",
-      "source": "NDTV",
-      "publishedAt": "2026-12-03T00:02:04.000Z",
-      "threeLineSummary": [
-        "\"Nothing To Hide\": Trump Official Lutnick To Testify On Nvidia Scandal (reported directly by NDTV).",
-        "Lutnick has been accused of ignoring warnings from other government officials about links between Nvidia and Megaspeed, a Singapore-based company suspected of diverting the US group's high-end chips to China.",
-        "Tracked under Prosmack Geopolitics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by NDTV, this geopolitical development creates immediate ripple effects for global diplomacy, trade corridors, energy prices, and strategic alliances.",
-      "businessOpportunity": "Cross-border market risk planning, export brand positioning, and international trade compliance advisory.",
-      "politicalOrIndustryImplications": "Affects bilateral treaties, tariffs, foreign institutional flows, defence posture, and global supply-chain stability.",
-      "originalUrl": "https://www.ndtv.com/world-news/us-commerce-secretary-to-testify-to-congress-in-nvidia-scandal-12409572#publisher=newsstand",
-      "isBreaking": false,
-      "tags": [
-        "Geopolitics",
-        "Diplomacy",
-        "World",
-        "NDTV"
       ],
       "aiGenerated": false
     },
@@ -8629,31 +9163,6 @@
         "AI",
         "Digital",
         "Dinamani"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-37a3096266f7",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "Make amends, vote for bills in Rajya Sabha: PM Modi to opposition",
-      "source": "Times of India",
-      "publishedAt": "2026-12-02T21:23:32.000Z",
-      "threeLineSummary": [
-        "Make amends, vote for bills in Rajya Sabha: PM Modi to opposition (reported directly by Times of India).",
-        "Published directly on Times of India (timesofindia.indiatimes.com) under the India Politics desk.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Times of India, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://timesofindia.indiatimes.com/india/make-amends-vote-for-bills-in-rajya-sabha-pm-modi-to-opposition/articleshow/136391235.cms",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Times of India"
       ],
       "aiGenerated": false
     },
@@ -9808,6 +10317,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-a04451ab7700",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "UP seat-sharing talks: Will SP gain the upper hand over Congress after delimitation vote?",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-02T19:03:26.000Z",
+      "threeLineSummary": [
+        "UP seat-sharing talks: Will SP gain the upper hand over Congress after delimitation vote? (reported directly by Hindustan Times).",
+        "While Congress sought a substantial share, the Samajwadi party offered just 26 seats and then unilaterally announced its first list of five candidates.",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.hindustantimes.com/india-news/up-seat-sharing-talks-will-sp-gain-the-upper-hand-over-congress-after-delimitation-vote-uttar-pradesh-assembly-elections-2027-news-101796238206848.html",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Hindustan Times"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-e0ec3c42c3c2",
       "category": "India Politics",
       "language": "en",
@@ -10629,31 +11163,6 @@
         "Markets",
         "Corporate",
         "The Hindu"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-128603a4b971",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "PM Modi invokes Shah Bano case: ‘Congress ensured Muslim women were left to wander after divorce’",
-      "source": "Hindustan Times",
-      "publishedAt": "2026-12-02T17:12:31.000Z",
-      "threeLineSummary": [
-        "PM Modi invokes Shah Bano case: ‘Congress ensured Muslim women were left to wander after divorce’ (reported directly by Hindustan Times).",
-        "PM Modi said the \"anti-women\" mindset of Congress was evident when it brought a law in 1986 that effectively overturned a SC ruling in Shah Bano's favour.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.hindustantimes.com/india-news/pm-modi-invokes-shah-bano-case-congress-ensured-muslim-women-were-left-to-wander-after-divorce-101796229417428.html",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Hindustan Times"
       ],
       "aiGenerated": false
     },
@@ -11958,31 +12467,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-fea266b41a85",
-      "category": "India Politics",
-      "language": "ta",
-      "headline": "PM Modi Speech | Delimitation | எம்பிக்கள் மனசாட்சிப்படி வாக்களிப்பது எப்படி துரோகமாகும்: PM Modi",
-      "source": "News18 Tamil",
-      "publishedAt": "2026-12-02T14:25:42.000Z",
-      "threeLineSummary": [
-        "PM Modi Speech | Delimitation | எம்பிக்கள் மனசாட்சிப்படி வாக்களிப்பது எப்படி துரோகமாகும்: PM Modi — News18 Tamil நேரடி செய்தி.",
-        "News18 Tamil (tamil.news18.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "News18 Tamil வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://tamil.news18.com/videos/tamil-nadu/pm-modi-speech-delimitation-pm-modi-2266922.html",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "News18 Tamil"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-7065603f13af",
       "category": "India Politics",
       "language": "ta",
@@ -12158,6 +12642,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-034a36c5796e",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "'This House was misled': PM Modi attacks Congress",
+      "source": "The Economic Times",
+      "publishedAt": "2026-12-02T14:05:01.000Z",
+      "threeLineSummary": [
+        "'This House was misled': PM Modi attacks Congress (reported directly by The Economic Times).",
+        "Published directly on The Economic Times (economictimes.indiatimes.com) under the India Politics desk.",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Economic Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://economictimes.indiatimes.com/news/politics-and-nation/this-house-was-misled-and-so-was-the-country-pm-modi-attacks-congress-over-1986-shah-bano-case/articleshow/136377977.cms",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "The Economic Times"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-4502991a07ef",
       "category": "TN Politics",
       "language": "ta",
@@ -12204,6 +12713,56 @@
         "Parliament",
         "Governance",
         "News18 Tamil"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-8cec8cb352fc",
+      "category": "TN Politics",
+      "language": "en",
+      "headline": "Delimitation Bill: AIADMK stands by DMK amid backlash from other parties",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-02T13:53:22.000Z",
+      "threeLineSummary": [
+        "Delimitation Bill: AIADMK stands by DMK amid backlash from other parties (reported directly by Hindustan Times).",
+        "MK Stalin said that if delimitation were carried out based on any population census after 1971, Tamil Nadu’s representation would decline",
+        "Tracked under Prosmack TN Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this Tamil Nadu political and governance development shapes state policy direction, party alliances, and public discourse across TN.",
+      "businessOpportunity": "Tamil Nadu public-affairs advisory, bilingual Tamil-English stakeholder communications, and regional policy alignment.",
+      "politicalOrIndustryImplications": "Influences TN alliance equations, Assembly priorities, district-level administration, and upcoming state electoral positioning.",
+      "originalUrl": "https://www.hindustantimes.com/india-news/delimitation-bill-aiadmk-stands-by-dmk-amid-backlash-from-other-parties-101796219602499.html",
+      "isBreaking": false,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Hindustan Times"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-fb651b7c3f66",
+      "category": "Technology",
+      "language": "en",
+      "headline": "US lawmaker says Nvidia chief acknowledged some chips 'diverted' to China",
+      "source": "The New Indian Express",
+      "publishedAt": "2026-12-02T13:52:59.000Z",
+      "threeLineSummary": [
+        "US lawmaker says Nvidia chief acknowledged some chips 'diverted' to China (reported directly by The New Indian Express).",
+        "WASHINGTON: A top Democratic lawmaker said Tuesday that Nvidia chief Jensen Huang acknowledged some of his company's chips were diverted to China, after a marathon closed-door session in which Huang also denied giving aw",
+        "Tracked under Prosmack Technology desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The New Indian Express, rapid advances in AI, semiconductors, space, and digital infrastructure are redefining enterprise competitiveness.",
+      "businessOpportunity": "AI workflow adoption, digital modernization, and technology-led product positioning for enterprises and startups.",
+      "politicalOrIndustryImplications": "Accelerates industry automation, data governance compliance, semiconductor supply shifts, and digital disruption.",
+      "originalUrl": "https://www.newindianexpress.com/world/2026/Dec/02/us-lawmaker-says-nvidia-chief-acknowledged-some-chips-diverted-to-china",
+      "isBreaking": false,
+      "tags": [
+        "Technology",
+        "AI",
+        "Digital",
+        "The New Indian Express"
       ],
       "aiGenerated": false
     },
@@ -12429,6 +12988,31 @@
         "Parliament",
         "Governance",
         "Vikatan"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-33b58c65c987",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "‘We are not naamdaars, don't shy away from challenges’: PM Modi on delimitation vote",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-02T13:19:15.000Z",
+      "threeLineSummary": [
+        "‘We are not naamdaars, don't shy away from challenges’: PM Modi on delimitation vote (reported directly by Hindustan Times).",
+        "He made the remarks while participating in the delimitation debate in the Rajya Sabha on Wednesday.",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.hindustantimes.com/india-news/pm-narendra-modi-rajya-sabha-speech-today-delimitation-bill-congress-rahul-gandhi-101796216648616.html",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Hindustan Times"
       ],
       "aiGenerated": false
     },
@@ -13458,31 +14042,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-9fe19840edea",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "'Pradhanmantri bannke ghumte hain': Amit Shah mocks Congress over 3-poll tally falling short of BJP's 240",
-      "source": "Times of India",
-      "publishedAt": "2026-12-02T11:40:18.000Z",
-      "threeLineSummary": [
-        "'Pradhanmantri bannke ghumte hain': Amit Shah mocks Congress over 3-poll tally falling short of BJP's 240 (reported directly by Times of India).",
-        "Published directly on Times of India (timesofindia.indiatimes.com) under the India Politics desk.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Times of India, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://timesofindia.indiatimes.com/india/pradhanmantri-bannke-ghumte-hain-amit-shah-mocks-congress-over-3-poll-tally-falling-short-of-bjps-240/articleshow/136371354.cms",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Times of India"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-d91af4b835ff",
       "category": "TN Politics",
       "language": "ta",
@@ -13929,31 +14488,6 @@
         "Parliament",
         "Governance",
         "NDTV"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-2c103949acb4",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "Misha Bharti appears on list of MPs who cross-voted hours after denying support to delimitation",
-      "source": "Hindustan Times",
-      "publishedAt": "2026-12-02T11:12:36.000Z",
-      "threeLineSummary": [
-        "Misha Bharti appears on list of MPs who cross-voted hours after denying support to delimitation (reported directly by Hindustan Times).",
-        "The cross-voting came as the BJP-led government secured the Lok Sabha's approval for the delimitation bill with 363 votes in favour.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.hindustantimes.com/india-news/misa-bharti-among-mps-who-cross-voted-on-delimitation-bill-full-list-misha-bharti-101796209733482.html",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Hindustan Times"
       ],
       "aiGenerated": false
     },
@@ -15233,31 +15767,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-9590e38404e6",
-      "category": "TN Politics",
-      "language": "ta",
-      "headline": "\"திமுக முன்வைத்த திருத்தங்களை மத்திய அரசு ஏற்றுக்கொண்டது\" | DMK amendments delimitation bill",
-      "source": "News18 Tamil",
-      "publishedAt": "2026-12-02T10:08:25.000Z",
-      "threeLineSummary": [
-        "\"திமுக முன்வைத்த திருத்தங்களை மத்திய அரசு ஏற்றுக்கொண்டது\" | DMK amendments delimitation bill — News18 Tamil நேரடி செய்தி.",
-        "News18 Tamil (tamil.news18.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட TN Politics செய்தி.",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "News18 Tamil வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://tamil.news18.com/videos/tamil-nadu/dmk-amendments-delimitation-bill-2266676.html",
-      "isBreaking": false,
-      "tags": [
-        "TN Politics",
-        "Tamil Nadu",
-        "Governance",
-        "News18 Tamil"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-cefb66f69bf3",
       "category": "TN Politics",
       "language": "ta",
@@ -15429,31 +15938,6 @@
         "Parliament",
         "Governance",
         "Maalaimalar"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-caf1872ae36f",
-      "category": "Business",
-      "language": "ta",
-      "headline": "குழும நிறுவனங்களில் ரூ.29 ஆயிரம் கோடி முதலீடு செய்ய டாடா சன்ஸ் ஒப்புதல்",
-      "source": "Daily Thanthi",
-      "publishedAt": "2026-12-02T10:03:00.000Z",
-      "threeLineSummary": [
-        "குழும நிறுவனங்களில் ரூ.29 ஆயிரம் கோடி முதலீடு செய்ய டாடா சன்ஸ் ஒப்புதல் — Daily Thanthi நேரடி செய்தி.",
-        "புதுடெல்லி, டாடா சன்ஸ் தமது குழும நிறுவனங்களில் ரூ.29 ஆயிரம் கோடி முதலீடு செய்ய ஒப்புதல் அளித்துள்ளது. இதில் ஏர் இந்தியாவுக்கு மட்டும் ரூ.23 ஆயிரம் கோடி ஒதுக்கீடு செய்யப்பட்டுள்ளது. ஏர் இந்தியா டாடா சன்ஸ் குழும நிறுவனங்க",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "Daily Thanthi வெளியிட்டுள்ள இந்த நேரடி செய்தி Business துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "Business துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://www.dailythanthi.com/news/india/tata-sons-clears-rs-29000-crore-funding-for-group-firms-air-india-gets-rs-23000-crore",
-      "isBreaking": false,
-      "tags": [
-        "Business",
-        "Markets",
-        "Corporate",
-        "Daily Thanthi"
       ],
       "aiGenerated": false
     },
@@ -18454,31 +18938,6 @@
         "AI",
         "Digital",
         "BBC News"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-bb2c13f755dc",
-      "category": "India Politics",
-      "language": "ta",
-      "headline": "மறைந்த எம்.பி.க்கு இரங்கல்- மாநிலங்களவை பிற்பகல் 2 மணி வரை ஒத்திவைப்பு!",
-      "source": "Dinakaran",
-      "publishedAt": "2026-12-02T07:15:09.000Z",
-      "threeLineSummary": [
-        "மறைந்த எம்.பி.க்கு இரங்கல்- மாநிலங்களவை பிற்பகல் 2 மணி வரை ஒத்திவைப்பு! — Dinakaran நேரடி செய்தி.",
-        "Dinakaran (dinakaran.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "Dinakaran வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://www.dinakaran.com/news/rajya-sabha-adjourned-until-2-pm-after-obituary-reference-to-mp-ramrao-wadkute/",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Dinakaran"
       ],
       "aiGenerated": false
     },
@@ -25308,31 +25767,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-8d78b71768d1",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "Pawar’s Delimitation Stand Sparks Party Dissent",
-      "source": "Deccan Chronicle",
-      "publishedAt": "2026-12-01T19:50:09.000Z",
-      "threeLineSummary": [
-        "Pawar’s Delimitation Stand Sparks Party Dissent (reported directly by Deccan Chronicle).",
-        "The NCP (SP) MPs voted in favour of the Delimitation Bill in the Lok Sabha. The political fallout of the party’s decision to support the Bill is likely to become evident in Maharashtra’s politics in the coming days.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Deccan Chronicle, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.deccanchronicle.com/nation/pawars-delimitation-stand-sparks-party-dissent-2009905",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Deccan Chronicle"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-010d79243146",
       "category": "India Politics",
       "language": "en",
@@ -26203,31 +26637,6 @@
         "TN Politics",
         "Tamil Nadu",
         "Governance",
-        "Deccan Chronicle"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-ed004b96c471",
-      "category": "Economy",
-      "language": "en",
-      "headline": "PMI Hits 9-month High of 55.7 In Nov., Manufacturing Activity Grows",
-      "source": "Deccan Chronicle",
-      "publishedAt": "2026-12-01T17:11:55.000Z",
-      "threeLineSummary": [
-        "PMI Hits 9-month High of 55.7 In Nov., Manufacturing Activity Grows (reported directly by Deccan Chronicle).",
-        "Commenting on the survey, Pranjul Bhandari, chief India economist at HSBC said that India's manufacturing PMI rose to its highest level since February, supported by improvements in both supply and demand conditions. “New",
-        "Tracked under Prosmack Economy desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Deccan Chronicle, this macroeconomic and fiscal update directly affects interest rates, taxation planning, inflation outlook, and enterprise budgets.",
-      "businessOpportunity": "Financial advisory content, compliance enablement, and budget-aligned pricing strategies for corporate and MSME clients.",
-      "politicalOrIndustryImplications": "Impacts borrowing costs, currency movement, consumer purchasing power, and fiscal policy expectations.",
-      "originalUrl": "https://www.deccanchronicle.com/business/economics/pmi-hits-9-month-high-of-557-in-nov-manufacturing-activity-grows-2009837",
-      "isBreaking": false,
-      "tags": [
-        "Economy",
-        "RBI & Policy",
-        "Macro",
         "Deccan Chronicle"
       ],
       "aiGenerated": false
@@ -28533,31 +28942,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-05197fd0a402",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "‘Congress threw my father out’: NCP(SP) leader Supriya Sule during delimitation speech",
-      "source": "The News Minute",
-      "publishedAt": "2026-12-01T12:23:38.088Z",
-      "threeLineSummary": [
-        "‘Congress threw my father out’: NCP(SP) leader Supriya Sule during delimitation speech (reported directly by The News Minute).",
-        "Published directly on The News Minute (thenewsminute.com) under the India Politics desk.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by The News Minute, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.thenewsminute.com/news/congress-threw-my-father-out-ncpsp-leader-supriya-sule-during-delimitation-speech",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "The News Minute"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-dec8e7751b68",
       "category": "India Politics",
       "language": "ta",
@@ -29738,6 +30122,6 @@
   "savedArticles": [],
   "dailyBriefings": [],
   "workSchedules": [],
-  "_savedAt": 1796275773063,
+  "_savedAt": 1796276679909,
   "_crmSavedAt": 1796273678368
 }

@@ -135,6 +135,23 @@ const unlimitedUpload = multer({
   storage: diskStorage,
 });
 
+function handleUnlimitedUpload(req: Request, res: Response, next: NextFunction): void {
+  unlimitedUpload.array('files')(req, res, (err: unknown) => {
+    if (err) {
+      const msg = err instanceof Error && err.message ? err.message : 'File upload stream failed.';
+      res.status(400).json({ error: msg });
+      return;
+    }
+    next();
+  });
+}
+
+function safeBody<T extends Record<string, unknown>>(req: Request): Partial<T> {
+  return req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+    ? (req.body as Partial<T>)
+    : {};
+}
+
 function isRequestHttps(req: Request): boolean {
   const proto = String(req.headers['x-forwarded-proto'] || '').toLowerCase();
   return Boolean(req.secure || proto === 'https');
@@ -323,12 +340,12 @@ export function createApp(): express.Express {
   });
 
   app.post('/api/auth/login', (req, res) => {
-    const { loginId, email, password, sealedCheckpoint } = req.body as {
+    const { loginId, email, password, sealedCheckpoint } = safeBody<{
       loginId?: string;
       email?: string;
       password?: string;
       sealedCheckpoint?: string;
-    };
+    }>(req);
 
     if (typeof sealedCheckpoint === 'string' && sealedCheckpoint.length > 0) {
       const unsealed = unsealWorkspaceCheckpoint(sealedCheckpoint);
@@ -420,12 +437,12 @@ export function createApp(): express.Express {
       res.status(403).json({ error: 'Cross-origin Drive session update rejected.' });
       return;
     }
-    const body = req.body as {
+    const body = safeBody<{
       accessToken?: unknown;
       email?: unknown;
       displayName?: unknown;
       expiresInSeconds?: unknown;
-    };
+    }>(req);
     const accessToken = typeof body?.accessToken === 'string' ? body.accessToken.trim() : '';
     if (!accessToken || accessToken.length > 4096 || /\s/.test(accessToken)) {
       res.status(400).json({ error: 'Valid Google Drive access token is required.' });
@@ -458,7 +475,7 @@ export function createApp(): express.Express {
   });
 
   app.post('/api/workspace/hydrate-checkpoint', (req, res) => {
-    const { sealedCheckpoint } = req.body as { sealedCheckpoint?: unknown };
+    const { sealedCheckpoint } = safeBody<{ sealedCheckpoint?: unknown }>(req);
     const unsealed = unsealWorkspaceCheckpoint(sealedCheckpoint);
     if (!unsealed) {
       res.status(400).json({ error: 'Invalid or expired workspace checkpoint.' });
@@ -536,7 +553,7 @@ export function createApp(): express.Express {
       if (session.role === UserRole.DEVELOPER) return true;
       if (Array.isArray(n.targetUserIds) && n.targetUserIds.includes(session.userId)) return true;
       if (n.targetUserId) return n.targetUserId === session.userId;
-      return n.targetRoles.includes(session.role);
+      return Array.isArray(n.targetRoles) && n.targetRoles.includes(session.role);
     });
 
     const savedAt = getDbSavedAt();
@@ -598,7 +615,7 @@ export function createApp(): express.Express {
     requireAuth,
     requireRoles(UserRole.DEVELOPER, UserRole.ADMIN),
     (req: AuthedRequest, res) => {
-      const body = req.body as {
+      const body = safeBody<{
         savedAt?: number;
         users?: StoredUser[];
         tasks?: TaskItem[];
@@ -609,7 +626,7 @@ export function createApp(): express.Express {
         workSchedules?: ReturnType<typeof loadDb>['workSchedules'];
         roleControls?: ReturnType<typeof loadDb>['roleControls'];
         force?: boolean;
-      };
+      }>(req);
 
       if (!Array.isArray(body.users) || body.users.length === 0) {
         res.status(400).json({ error: 'Valid cloud workspace users are required.' });
@@ -656,10 +673,10 @@ export function createApp(): express.Express {
 
   app.patch('/api/controls', requireAuth, requireRoles(UserRole.DEVELOPER), (req: AuthedRequest, res) => {
     const db = loadDb();
-    const body = req.body as {
+    const body = safeBody<{
       admin?: Partial<typeof db.roleControls.admin>;
       employee?: Partial<typeof db.roleControls.employee>;
-    };
+    }>(req);
 
     const updatedKeys: string[] = [];
 
@@ -734,7 +751,7 @@ export function createApp(): express.Express {
       driveFolderId,
       driveFolderName,
       driveFolderUrl,
-    } = req.body as {
+    } = safeBody<{
       name?: string;
       loginId?: string;
       email?: string;
@@ -745,7 +762,7 @@ export function createApp(): express.Express {
       driveFolderId?: string;
       driveFolderName?: string;
       driveFolderUrl?: string;
-    };
+    }>(req);
 
     const cleanName = typeof name === 'string' ? name.trim() : '';
     const rawId = typeof loginId === 'string' && loginId.trim() ? loginId : email;
@@ -855,7 +872,7 @@ export function createApp(): express.Express {
       driveFolderId,
       driveFolderName,
       driveFolderUrl,
-    } = req.body as {
+    } = safeBody<{
       name?: string;
       loginId?: string;
       email?: string;
@@ -867,7 +884,7 @@ export function createApp(): express.Express {
       driveFolderId?: string;
       driveFolderName?: string;
       driveFolderUrl?: string;
-    };
+    }>(req);
 
     const changes: string[] = [];
 
@@ -1063,14 +1080,14 @@ export function createApp(): express.Express {
       res.status(403).json({ error: 'Task assignment is currently disabled for Admins by the Developer.' });
       return;
     }
-    const { title, description, clientOrProject, priority, assignedToId, dueDate } = req.body as {
+    const { title, description, clientOrProject, priority, assignedToId, dueDate } = safeBody<{
       title?: string;
       description?: string;
       clientOrProject?: string;
       priority?: 'high' | 'medium' | 'low';
       assignedToId?: string;
       dueDate?: string;
-    };
+    }>(req);
 
     const cleanTitle = typeof title === 'string' ? title.trim() : '';
     const cleanDesc = typeof description === 'string' ? description.trim() : '';
@@ -1201,7 +1218,7 @@ export function createApp(): express.Express {
       return;
     }
 
-    const { clientOrProject, tasks: rawItems, sourceProjectTitle } = req.body as {
+    const { clientOrProject, tasks: rawItems, sourceProjectTitle } = safeBody<{
       clientOrProject?: string;
       sourceProjectTitle?: string;
       tasks?: Array<{
@@ -1212,7 +1229,7 @@ export function createApp(): express.Express {
         dueDate?: string;
         requiredRole?: string;
       }>;
-    };
+    }>(req);
 
     if (!Array.isArray(rawItems) || rawItems.length === 0) {
       res.status(400).json({ error: 'Provide at least one split task to assign.' });
@@ -1317,11 +1334,11 @@ export function createApp(): express.Express {
       }
     }
 
-    const { progressPercent, note, submitForReview } = req.body as {
+    const { progressPercent, note, submitForReview } = safeBody<{
       progressPercent?: number;
       note?: string;
       submitForReview?: boolean;
-    };
+    }>(req);
 
     const pct = typeof progressPercent === 'number' ? Math.max(0, Math.min(100, Math.round(progressPercent))) : task.progressPercent;
     const now = new Date().toISOString();
@@ -1344,6 +1361,7 @@ export function createApp(): express.Express {
       task.status = TaskStatus.IN_PROGRESS;
     }
 
+    if (!Array.isArray(task.history)) task.history = [];
     task.history.unshift({
       id: `h-${Date.now()}`,
       timestamp: now,
@@ -1394,10 +1412,10 @@ export function createApp(): express.Express {
         return;
       }
 
-      const { decision, feedback } = req.body as {
+      const { decision, feedback } = safeBody<{
         decision?: ReviewDecision;
         feedback?: string;
-      };
+      }>(req);
 
       if (!decision || !Object.values(ReviewDecision).includes(decision)) {
         res.status(400).json({ error: 'Review decision must be approved, correction, or trash.' });
@@ -1425,6 +1443,7 @@ export function createApp(): express.Express {
         task.status = TaskStatus.TRASHED;
       }
 
+      if (!Array.isArray(task.history)) task.history = [];
       task.history.unshift({
         id: `h-${Date.now()}`,
         timestamp: now,
@@ -1511,7 +1530,7 @@ export function createApp(): express.Express {
   app.post(
     '/api/tasks/:id/attachments/upload',
     requireAuth,
-    unlimitedUpload.array('files'),
+    handleUnlimitedUpload,
     (req: AuthedRequest, res) => {
       const db = loadDb();
       const task = db.tasks.find((t) => t.id === req.params.id);
@@ -1561,6 +1580,9 @@ export function createApp(): express.Express {
       const projectFolder = hierarchy.projectFolder;
       const dateFolder = hierarchy.dateFolder;
       const parentPath = hierarchy.fullPath;
+
+      if (!Array.isArray(task.attachments)) task.attachments = [];
+      if (!Array.isArray(task.history)) task.history = [];
 
       const createdAttachments: TaskAttachment[] = [];
       for (const file of uploadedFiles) {
@@ -1635,7 +1657,7 @@ export function createApp(): express.Express {
       }
     }
 
-    const body = req.body as {
+    const body = safeBody<{
       files?: Array<{
         fileName?: string;
         mimeType?: string;
@@ -1647,13 +1669,16 @@ export function createApp(): express.Express {
         driveParentPath?: string;
         driveWebViewLink?: string;
       }>;
-    };
+    }>(req);
 
     const incoming = Array.isArray(body?.files) ? body.files : [];
     if (incoming.length === 0) {
       res.status(400).json({ error: 'At least one Google Drive file entry is required.' });
       return;
     }
+
+    if (!Array.isArray(task.attachments)) task.attachments = [];
+    if (!Array.isArray(task.history)) task.history = [];
 
     const nowIso = new Date().toISOString();
     const defaultHierarchy = resolveEmployeeDateProjectPath(
@@ -1756,13 +1781,15 @@ export function createApp(): express.Express {
       return;
     }
 
+    if (!Array.isArray(task.attachments)) task.attachments = [];
+    if (!Array.isArray(task.history)) task.history = [];
     const attachment = task.attachments.find((a) => a.id === req.params.attachmentId);
     if (!attachment) {
       res.status(404).json({ error: 'Attachment not found.' });
       return;
     }
 
-    const body = req.body as {
+    const body = safeBody<{
       driveFileId?: string;
       driveFolderId?: string;
       driveProjectFolder?: string;
@@ -1772,7 +1799,7 @@ export function createApp(): express.Express {
       fileName?: string;
       mimeType?: string;
       sizeBytes?: number;
-    };
+    }>(req);
 
     if (!isValidDriveId(body?.driveFileId)) {
       res.status(400).json({ error: 'Invalid Google Drive file ID supplied.' });
@@ -1876,6 +1903,7 @@ export function createApp(): express.Express {
       return;
     }
 
+    if (!Array.isArray(task.attachments)) task.attachments = [];
     const idx = task.attachments.findIndex((a) => a.id === req.params.attachmentId);
     if (idx === -1) {
       res.status(404).json({ error: 'Attachment not found.' });
@@ -1925,11 +1953,11 @@ export function createApp(): express.Express {
       }
     }
 
-    const { fileName, mimeType, base64Data } = req.body as {
+    const { fileName, mimeType, base64Data } = safeBody<{
       fileName?: string;
       mimeType?: string;
       base64Data?: string;
-    };
+    }>(req);
 
     if (!fileName || !base64Data) {
       res.status(400).json({ error: 'fileName and base64Data are required.' });
@@ -1969,6 +1997,8 @@ export function createApp(): express.Express {
       driveParentPath: parentPath,
     };
 
+    if (!Array.isArray(task.attachments)) task.attachments = [];
+    if (!Array.isArray(task.history)) task.history = [];
     task.attachments.unshift(attachment);
     task.history.unshift({
       id: `h-${Date.now()}`,
@@ -2001,7 +2031,8 @@ export function createApp(): express.Express {
     const db = loadDb();
     let matchedAttachment: TaskAttachment | undefined;
     for (const t of db.tasks) {
-      const found = t.attachments.find((a) => a.storedName === safeBase);
+      const attachments = Array.isArray(t.attachments) ? t.attachments : [];
+      const found = attachments.find((a) => a.storedName === safeBase);
       if (found) {
         // Ensure employee can only view files on their own tasks; Admin & Developer can view all
         if (session.role === UserRole.EMPLOYEE && t.assignedToId !== session.userId) {
@@ -2242,10 +2273,10 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
   }
 
   app.post('/api/ai/chat/stream', requireAuth, async (req: AuthedRequest, res) => {
-    const { messages, scope } = req.body as {
+    const { messages, scope } = safeBody<{
       messages?: Array<{ role: 'user' | 'model'; text: string }>;
       scope?: string;
-    };
+    }>(req);
     if (!Array.isArray(messages) || messages.length === 0) {
       res.status(400).json({ error: 'Please provide at least one message.' });
       return;
@@ -2258,8 +2289,10 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
     res.flushHeaders?.();
 
     let closed = false;
-    req.on('close', () => {
-      closed = true;
+    res.on('close', () => {
+      if (!res.writableEnded) {
+        closed = true;
+      }
     });
 
     try {
@@ -2268,19 +2301,19 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
         messages,
         systemContext,
         onDelta: (delta) => {
-          if (!closed) {
+          if (!closed && !res.writableEnded) {
             res.write(`data: ${JSON.stringify({ delta })}\n\n`);
           }
         },
       });
       appendAudit(req.session!, 'PROSMACK_AI_CHAT', `ai:${scope || 'general'}`, 'Queried Prosmack AI Assistant');
-      if (!closed) {
+      if (!closed && !res.writableEnded) {
         res.write(`data: ${JSON.stringify({ done: true, model: result.model })}\n\n`);
         res.end();
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Prosmack AI request failed.';
-      if (!closed) {
+      if (!closed && !res.writableEnded) {
         res.write(`data: ${JSON.stringify({ error: msg })}\n\n`);
         res.end();
       }
@@ -2289,10 +2322,10 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
 
   app.post('/api/ai/chat', requireAuth, async (req: AuthedRequest, res) => {
     try {
-      const { messages, scope } = req.body as {
+      const { messages, scope } = safeBody<{
         messages?: Array<{ role: 'user' | 'model'; text: string }>;
         scope?: string;
-      };
+      }>(req);
       if (!Array.isArray(messages) || messages.length === 0) {
         res.status(400).json({ error: 'Please provide at least one message.' });
         return;
@@ -2443,14 +2476,14 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
           return;
         }
 
-        const { title, clientOrProject, description, priority, dueDate, autoAssign } = req.body as {
+        const { title, clientOrProject, description, priority, dueDate, autoAssign } = safeBody<{
           title?: string;
           clientOrProject?: string;
           description?: string;
           priority?: 'high' | 'medium' | 'low';
           dueDate?: string;
           autoAssign?: boolean;
-        };
+        }>(req);
 
         const cleanTitle = typeof title === 'string' ? title.trim() : '';
         const cleanClient = typeof clientOrProject === 'string' ? clientOrProject.trim() : '';
@@ -2730,12 +2763,12 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
     async (req: AuthedRequest, res) => {
       try {
         const db = loadDb();
-        const { weekStart, date, employeeId, focusNote } = req.body as {
+        const { weekStart, date, employeeId, focusNote } = safeBody<{
           weekStart?: string;
           date?: string;
           employeeId?: string;
           focusNote?: string;
-        };
+        }>(req);
 
         const rawWeekSeed =
           typeof weekStart === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(weekStart.trim())
@@ -2792,11 +2825,11 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
       return;
     }
 
-    const { status, progressPercent, notes } = req.body as {
+    const { status, progressPercent, notes } = safeBody<{
       status?: WorkScheduleStatus;
       progressPercent?: number;
       notes?: string;
-    };
+    }>(req);
 
     const updated = resolveScheduleProgressPatch(existing, {
       status,
@@ -2888,13 +2921,13 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
       res.status(403).json({ error: 'Daily progress report submission is currently disabled by the Developer.' });
       return;
     }
-    const { updatedStatus, overallProgressPercent, briefDescription, additionalNotes, relatedTaskIds } = req.body as {
+    const { updatedStatus, overallProgressPercent, briefDescription, additionalNotes, relatedTaskIds } = safeBody<{
       updatedStatus?: string;
       overallProgressPercent?: number;
       briefDescription?: string;
       additionalNotes?: string;
       relatedTaskIds?: string[];
-    };
+    }>(req);
 
     const cleanStatus = typeof updatedStatus === 'string' ? updatedStatus.trim() : '';
     const cleanDesc = typeof briefDescription === 'string' ? briefDescription.trim() : '';
@@ -3003,7 +3036,7 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
       if (session.role === UserRole.DEVELOPER) return true;
       if (Array.isArray(n.targetUserIds) && n.targetUserIds.includes(session.userId)) return true;
       if (n.targetUserId) return n.targetUserId === session.userId;
-      return n.targetRoles.includes(session.role);
+      return Array.isArray(n.targetRoles) && n.targetRoles.includes(session.role);
     });
     res.json({ notifications: filtered });
   });
@@ -3012,7 +3045,7 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
   app.post('/api/alerts/check-noon', requireAuth, (req: AuthedRequest, res) => {
     const db = loadDb();
     const session = req.session!;
-    const rawTz = (req.body as { tzOffsetMinutes?: unknown })?.tzOffsetMinutes;
+    const rawTz = safeBody<{ tzOffsetMinutes?: unknown }>(req).tzOffsetMinutes;
     const tzOffsetMinutes =
       typeof rawTz === 'number' && Number.isFinite(rawTz) && Math.abs(rawTz) <= 840
         ? rawTz
@@ -3063,6 +3096,7 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
     const db = loadDb();
     const uid = req.session!.userId;
     for (const n of db.notifications) {
+      if (!Array.isArray(n.readBy)) n.readBy = [];
       if (!n.readBy.includes(uid)) {
         n.readBy.push(uid);
       }
@@ -3170,11 +3204,11 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
   });
 
   app.post('/api/news/ai-fetch', requireAuth, async (req: AuthedRequest, res) => {
-    const { category, language, source } = req.body as {
+    const { category, language, source } = safeBody<{
       category?: 'All' | NewsCategory;
       language?: 'all' | NewsLanguage;
       source?: string;
-    };
+    }>(req);
 
     const validCategory: 'All' | NewsCategory =
       category && category !== 'All' && Object.values(NewsCategory).includes(category) ? category : 'All';
@@ -3267,10 +3301,10 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
 
   app.post('/api/news/alerts', requireAuth, (req: AuthedRequest, res) => {
     const db = loadDb();
-    const { keyword, entityType } = req.body as {
+    const { keyword, entityType } = safeBody<{
       keyword?: string;
       entityType?: 'politician' | 'party' | 'company' | 'industry';
-    };
+    }>(req);
     const clean = typeof keyword === 'string' ? keyword.trim() : '';
     if (!clean) {
       res.status(400).json({ error: 'Keyword is required.' });
@@ -3324,7 +3358,7 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
 
   app.post('/api/news/saved', requireAuth, (req: AuthedRequest, res) => {
     const db = loadDb();
-    const { articleId, folderId } = req.body as { articleId?: string; folderId?: string };
+    const { articleId, folderId } = safeBody<{ articleId?: string; folderId?: string }>(req);
     const article = db.newsArticles.find((a) => a.id === articleId);
     if (!article) {
       res.status(404).json({ error: 'Article not found.' });
@@ -3356,10 +3390,53 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
     res.json({ ok: true });
   });
 
+  // Structured JSON error handler for all /api/* routes (prevents raw Express HTML 500s)
+  app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+    const errObj = err as { type?: string; status?: number; statusCode?: number; message?: string } | null;
+    if (err instanceof SyntaxError && errObj?.type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'Invalid JSON request payload.' });
+      return;
+    }
+    if (errObj?.type === 'entity.too.large') {
+      res.status(413).json({ error: 'Request payload is too large.' });
+      return;
+    }
+    if (err instanceof multer.MulterError) {
+      res.status(400).json({ error: err.message || 'File upload failed.' });
+      return;
+    }
+    const statusCandidate = errObj?.statusCode ?? errObj?.status;
+    const status =
+      typeof statusCandidate === 'number' && statusCandidate >= 400 && statusCandidate < 600
+        ? statusCandidate
+        : 500;
+    const msg =
+      err instanceof Error && err.message
+        ? err.message
+        : 'Unexpected server error. Please try again.';
+    console.error(`[API Error] ${req.method} ${req.originalUrl}:`, err);
+    if (req.originalUrl.startsWith('/api')) {
+      res.status(status).json({ error: msg });
+      return;
+    }
+    res.status(status).send(msg);
+  });
+
   return app;
 }
 
 async function startServer(): Promise<void> {
+  process.on('unhandledRejection', (reason) => {
+    console.error('[Prosmack UnhandledRejection]', reason);
+  });
+  process.on('uncaughtException', (err) => {
+    console.error('[Prosmack UncaughtException]', err);
+  });
+
   const app = createApp();
 
   // =========================================================================
@@ -3419,7 +3496,6 @@ async function startServer(): Promise<void> {
       server: {
         middlewareMode: true,
         hmr: process.env.DISABLE_HMR === 'true' ? false : { server },
-        ws: { server },
       },
       appType: 'spa',
     });
