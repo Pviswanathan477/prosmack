@@ -1,7 +1,7 @@
 /* Prosmack service worker — app-shell caching only. API responses are never cached
    (they're authenticated & personal); the newsroom keeps its own localStorage fallback. */
-const VERSION = 'psk-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png'];
+const VERSION = 'psk-v2';
+const SHELL = ['/', '/manifest.webmanifest', '/favicon.png', '/brand/logo.png', '/brand/logo-light.png', '/brand/mark.png', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
