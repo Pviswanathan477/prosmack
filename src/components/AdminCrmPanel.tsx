@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -115,7 +115,7 @@ const STATUS_TEXT: Record<TaskStatus, string> = {
 export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
   currentUser,
   users,
-  tasks,
+  tasks: tasksFromServer,
   workSchedules,
   attendanceLogs,
   dailyReports,
@@ -131,6 +131,31 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
   const [subTab, setSubTab] = useState<AdminSubTab>(isDeveloper ? 'team' : 'tasks');
   const [controlBusyKey, setControlBusyKey] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  // Review results returned by the server are applied immediately so the
+  // project leaves "Active Projects" right away, even before the refresh lands.
+  const [reviewedTaskPatches, setReviewedTaskPatches] = useState<Record<string, TaskItem>>({});
+  const tasks = useMemo(
+    () => tasksFromServer.map((t) => reviewedTaskPatches[t.id] || t),
+    [tasksFromServer, reviewedTaskPatches]
+  );
+  useEffect(() => {
+    // Drop local patches once the server data reflects the same status.
+    setReviewedTaskPatches((prev) => {
+      const ids = Object.keys(prev);
+      if (ids.length === 0) return prev;
+      let changed = false;
+      const next: Record<string, TaskItem> = {};
+      for (const id of ids) {
+        const fromServer = tasksFromServer.find((t) => t.id === id);
+        if (!fromServer || fromServer.status === prev[id].status) {
+          changed = true;
+          continue;
+        }
+        next[id] = prev[id];
+      }
+      return changed ? next : prev;
+    });
+  }, [tasksFromServer]);
   const [showAssignForm, setShowAssignForm] = useState(false);
 
   // Assign task state
@@ -241,10 +266,14 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
     () => tasks.filter((t) => t.status === TaskStatus.TRASHED).length,
     [tasks]
   );
+  const approvedCount = useMemo(
+    () => tasks.filter((t) => t.status === TaskStatus.APPROVED).length,
+    [tasks]
+  );
 
   const filteredTasks = useMemo(() => {
     return tasks.filter((t) => {
-      if (statusFilter === 'all') return t.status !== TaskStatus.TRASHED;
+      if (statusFilter === 'all') return t.status !== TaskStatus.TRASHED && t.status !== TaskStatus.APPROVED;
       if (statusFilter === 'pending') return t.status === TaskStatus.SUBMITTED || t.status === TaskStatus.RESUBMITTED;
       return t.status === statusFilter;
     });
@@ -496,10 +525,13 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
     }
     setReviewBusyId(taskId);
     try {
-      await apiRequest(`/api/tasks/${taskId}/review`, {
+      const result = await apiRequest<{ task?: TaskItem }>(`/api/tasks/${taskId}/review`, {
         method: 'PATCH',
         body: JSON.stringify({ decision, feedback }),
       });
+      if (result?.task && result.task.id === taskId) {
+        setReviewedTaskPatches((prev) => ({ ...prev, [taskId]: result.task as TaskItem }));
+      }
       setReviewFeedback((prev) => ({ ...prev, [taskId]: '' }));
       await onRefresh();
       onToast(
@@ -1368,7 +1400,7 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
                 ['pending', 'Pending Review'],
                 [TaskStatus.IN_PROGRESS, 'In Progress'],
                 [TaskStatus.CORRECTION_REQUESTED, 'Correction'],
-                [TaskStatus.APPROVED, 'Approved'],
+                [TaskStatus.APPROVED, `Approved (${approvedCount})`],
                 [TaskStatus.TRASHED, `Trash (${trashedCount})`],
               ].map(([val, lbl]) => (
                 <button
@@ -1612,7 +1644,12 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
                       <label htmlFor={`rev-${task.id}`} className="block text-[11px] font-semibold text-neutral-700">
                         Project Review Decision
                       </label>
-                      {canReview ? (
+                      {task.status === TaskStatus.APPROVED ? (
+                        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+                          <Check className="h-3.5 w-3.5" />
+                          <span>Approved{task.completedAt ? ` on ${new Date(task.completedAt).toLocaleDateString()}` : ''}</span>
+                        </div>
+                      ) : canReview ? (
                         <>
                           <input
                             id={`rev-${task.id}`}

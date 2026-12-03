@@ -109,6 +109,12 @@ function buildFreshDatabase(): ProsmackDatabase {
 }
 
 let cachedDb: ProsmackDatabase | null = null;
+let saveListener: (() => void) | null = null;
+
+/** Lets the durable remote store know the workspace changed and must be flushed. */
+export function setDbSaveListener(listener: (() => void) | null): void {
+  saveListener = listener;
+}
 let cachedSavedAt = 0;
 let cachedCrmSavedAt = 0;
 
@@ -321,6 +327,7 @@ export function saveDb(
     cachedCrmSavedAt = Math.max(Date.now(), cachedCrmSavedAt + 1);
   }
   persistDbToDisk(db, cachedSavedAt, cachedCrmSavedAt);
+  saveListener?.();
   return cachedCrmSavedAt;
 }
 
@@ -331,7 +338,8 @@ export function saveDb(
 export function applyRestoredCrmState(
   incoming: Partial<ProsmackDatabase>,
   incomingSavedAt: number,
-  force = false
+  force = false,
+  options: { silent?: boolean } = {}
 ): boolean {
   const db = loadDb();
   if (!force && incomingSavedAt <= cachedCrmSavedAt) {
@@ -365,6 +373,7 @@ export function applyRestoredCrmState(
   cachedCrmSavedAt = Math.max(incomingSavedAt, cachedCrmSavedAt + 1);
   cachedSavedAt = Math.max(Date.now(), cachedSavedAt + 1);
   persistDbToDisk(db, cachedSavedAt, cachedCrmSavedAt);
+  if (!options.silent) saveListener?.();
   return true;
 }
 

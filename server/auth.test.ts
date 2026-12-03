@@ -26,10 +26,11 @@ test('resolveSessionSecret prefers explicit SESSION_SECRET and stays stable acro
     VERCEL_PROJECT_ID: 'prj_abc123',
     VERCEL_DEPLOYMENT_ID: 'dpl_xyz789',
   });
+  // A new deployment (new commit) must keep the same key so users stay signed in
   const vercelB = resolveSessionSecret({
     VERCEL: '1',
     VERCEL_PROJECT_ID: 'prj_abc123',
-    VERCEL_DEPLOYMENT_ID: 'dpl_xyz789',
+    VERCEL_DEPLOYMENT_ID: 'dpl_new_commit_456',
   });
   assert.equal(vercelA, vercelB);
   assert.equal(vercelA.length, 64);

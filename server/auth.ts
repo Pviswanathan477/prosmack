@@ -6,6 +6,24 @@ import { UserRole } from '../src/types.js';
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
 const LOCAL_SECRET_FILE = path.resolve(process.cwd(), 'data', '.prosmack-session.key');
 
+/**
+ * Vercel IDs that stay the same across deployments. Per-deployment values
+ * (VERCEL_DEPLOYMENT_ID, VERCEL_GIT_COMMIT_SHA) must NOT be used: they change
+ * on every commit, which used to invalidate every login and saved workspace.
+ */
+function stableVercelIds(env: Record<string, string | undefined>): string[] {
+  return [
+    env.VERCEL_ORG_ID,
+    env.VERCEL_PROJECT_ID,
+    env.VERCEL_GIT_REPO_ID,
+    env.VERCEL_GIT_REPO_OWNER,
+    env.VERCEL_GIT_REPO_SLUG,
+    env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]
+    .map((v) => v?.trim())
+    .filter((v): v is string => Boolean(v && v.length > 0));
+}
+
 function hasDeterministicSecretEnv(env: Record<string, string | undefined>): boolean {
   const keys = [
     env.SESSION_SECRET,
@@ -19,12 +37,7 @@ function hasDeterministicSecretEnv(env: Record<string, string | undefined>): boo
     return true;
   }
   if (env.VERCEL) {
-    const vercelIds = [
-      env.VERCEL_ORG_ID,
-      env.VERCEL_PROJECT_ID,
-      env.VERCEL_DEPLOYMENT_ID,
-      env.VERCEL_GIT_COMMIT_SHA,
-    ];
+    const vercelIds = stableVercelIds(env);
     return vercelIds.some((v) => typeof v === 'string' && v.trim().length > 0);
   }
   return false;
@@ -62,12 +75,7 @@ export function resolveSessionSecret(
       .digest('hex');
   }
 
-  const vercelRuntimeIds = [
-    env.VERCEL_ORG_ID?.trim(),
-    env.VERCEL_PROJECT_ID?.trim(),
-    env.VERCEL_DEPLOYMENT_ID?.trim(),
-    env.VERCEL_GIT_COMMIT_SHA?.trim(),
-  ].filter((v): v is string => Boolean(v && v.length > 0));
+  const vercelRuntimeIds = stableVercelIds(env);
 
   if (env.VERCEL && vercelRuntimeIds.length > 0) {
     return crypto
@@ -81,6 +89,14 @@ export function resolveSessionSecret(
 
 // Lazily cached after dotenv/config has loaded so ESM import order never causes a mismatch
 let cachedSessionSecret: string | null = null;
+
+/** Overrides the signing key with a shared key loaded from durable storage. */
+export function setActiveSessionSecret(secret: string): void {
+  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16) return;
+  if (typeof secret === 'string' && secret.length >= 32) {
+    cachedSessionSecret = secret;
+  }
+}
 export function getActiveSessionSecret(): string {
   if (cachedSessionSecret) return cachedSessionSecret;
 
