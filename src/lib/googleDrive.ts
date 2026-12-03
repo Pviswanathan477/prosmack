@@ -18,11 +18,16 @@ import {
   buildDriveFolderLookupQuery,
   formatDriveDateFolder,
   isValidDriveId,
+  PendingDriveMigrationItem,
   PROSMACK_DRIVE_ROOT_FOLDER_ID,
+  resolveEmployeeDateProjectPath,
   sanitizeDriveFolderName,
 } from '../utils/driveHelpers';
+import { apiRequest, getAuthToken } from './api';
 
 export const DRIVE_SCOPES = ['https://www.googleapis.com/auth/drive'] as const;
+
+const DRIVE_TOKEN_TTL_SECONDS = 3300; // 55 minutes (Google OAuth access tokens expire at 60m)
 
 const firebaseApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
@@ -35,25 +40,102 @@ provider.setCustomParameters({ prompt: 'select_account' });
 
 // Keep the OAuth access token strictly in memory (never localStorage or sessionStorage).
 let cachedAccessToken: string | null = null;
+let cachedTokenExpiresAt = 0;
 let cachedUser: User | null = null;
+let cachedServerProfile: { email: string | null; displayName: string | null } | null = null;
+let hadFirebaseUser = false;
 let isSigningIn = false;
 let lastRedirectError: unknown = null;
+let restorePromise: Promise<DriveAuthSnapshot> | null = null;
 
 export interface DriveAuthSnapshot {
   connected: boolean;
   email: string | null;
   displayName: string | null;
+  signedInEmail: string | null;
+  sessionExpired: boolean;
   redirectError: unknown;
 }
 
 type DriveAuthListener = (state: DriveAuthSnapshot) => void;
 const listeners = new Set<DriveAuthListener>();
 
+export interface DrivePendingSyncState {
+  syncing: boolean;
+  pendingCount: number;
+  currentIndex: number;
+  totalCount: number;
+  currentFileName: string | null;
+  lastError: string | null;
+}
+
+let driveSyncState: DrivePendingSyncState = {
+  syncing: false,
+  pendingCount: 0,
+  currentIndex: 0,
+  totalCount: 0,
+  currentFileName: null,
+  lastError: null,
+};
+
+type DriveSyncListener = (state: DrivePendingSyncState) => void;
+const syncListeners = new Set<DriveSyncListener>();
+let activeMigrationPromise: Promise<{ movedCount: number; skippedMissingCount: number; errorMessage: string | null }> | null =
+  null;
+const sessionMigratedAttachmentIds = new Set<string>();
+const sessionMissingLocalAttachmentIds = new Set<string>();
+
+function emitSyncState(): void {
+  const snapshot = { ...driveSyncState };
+  for (const listener of syncListeners) {
+    try {
+      listener(snapshot);
+    } catch {
+      // Ignore individual subscriber errors
+    }
+  }
+}
+
+export function getDriveSyncState(): DrivePendingSyncState {
+  return { ...driveSyncState };
+}
+
+export function subscribeDriveSyncState(listener: DriveSyncListener): () => void {
+  syncListeners.add(listener);
+  listener({ ...driveSyncState });
+  return () => {
+    syncListeners.delete(listener);
+  };
+}
+
+export function setDrivePendingLocalCount(count: number): void {
+  const normalized = Math.max(0, Math.floor(count));
+  if (driveSyncState.pendingCount !== normalized) {
+    driveSyncState = { ...driveSyncState, pendingCount: normalized };
+    emitSyncState();
+  }
+}
+
+function hasValidInMemoryToken(): boolean {
+  if (!cachedAccessToken) return false;
+  if (cachedTokenExpiresAt > 0 && Date.now() >= cachedTokenExpiresAt) {
+    return false;
+  }
+  return true;
+}
+
 function buildSnapshot(): DriveAuthSnapshot {
+  const tokenValid = hasValidInMemoryToken();
+  const identityEmail = cachedUser?.email || cachedServerProfile?.email || null;
+  const identityName = cachedUser?.displayName || cachedServerProfile?.displayName || null;
+  const hasIdentity = Boolean(cachedUser || cachedServerProfile);
+
   return {
-    connected: Boolean(cachedAccessToken && cachedUser),
-    email: cachedAccessToken && cachedUser ? cachedUser.email : null,
-    displayName: cachedAccessToken && cachedUser ? cachedUser.displayName : null,
+    connected: Boolean(tokenValid && hasIdentity),
+    email: tokenValid && hasIdentity ? identityEmail : null,
+    displayName: tokenValid && hasIdentity ? identityName : null,
+    signedInEmail: identityEmail,
+    sessionExpired: Boolean(!tokenValid && cachedUser),
     redirectError: lastRedirectError,
   };
 }
@@ -67,6 +149,127 @@ function emitAuthState(): void {
       // Ignore individual subscriber errors
     }
   }
+}
+
+async function persistDriveSessionToServer(
+  accessToken: string,
+  user: User | null
+): Promise<void> {
+  if (!getAuthToken()) return;
+  try {
+    await apiRequest('/api/drive/session', {
+      method: 'POST',
+      body: JSON.stringify({
+        accessToken,
+        email: user?.email || undefined,
+        displayName: user?.displayName || undefined,
+        expiresInSeconds: DRIVE_TOKEN_TTL_SECONDS,
+      }),
+    });
+  } catch {
+    // Non-fatal: Drive continues working in memory even if cookie sync defers
+  }
+}
+
+async function clearDriveSessionOnServer(): Promise<void> {
+  try {
+    await fetch('/api/drive/session/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'X-Requested-With': 'prosmack',
+      },
+    });
+  } catch {
+    // Non-fatal cleanup error
+  }
+}
+
+function loadGisScript(): Promise<boolean> {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return Promise.resolve(false);
+  }
+  const win = window as unknown as { google?: { accounts?: { oauth2?: unknown } } };
+  if (win.google?.accounts?.oauth2) {
+    return Promise.resolve(true);
+  }
+  return new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://accounts.google.com/gsi/client"]'
+    );
+    if (existing) {
+      existing.addEventListener('load', () => resolve(Boolean(win.google?.accounts?.oauth2)), { once: true });
+      existing.addEventListener('error', () => resolve(false), { once: true });
+      setTimeout(() => resolve(Boolean(win.google?.accounts?.oauth2)), 2000);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve(Boolean(win.google?.accounts?.oauth2));
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+  });
+}
+
+async function trySilentGoogleTokenRefresh(loginHint?: string | null): Promise<string | null> {
+  const clientId = (firebaseConfig as { oAuthClientId?: string }).oAuthClientId;
+  if (!clientId || !loginHint) return null;
+  const loaded = await loadGisScript();
+  if (!loaded) return null;
+
+  const win = window as unknown as {
+    google?: {
+      accounts?: {
+        oauth2?: {
+          initTokenClient: (cfg: {
+            client_id: string;
+            scope: string;
+            hint?: string;
+            callback: (resp: { access_token?: string; expires_in?: number; error?: string }) => void;
+            error_callback?: (err: unknown) => void;
+          }) => { requestAccessToken: (opts?: { prompt?: string; hint?: string }) => void };
+        };
+      };
+    };
+  };
+
+  const oauth2 = win.google?.accounts?.oauth2;
+  if (!oauth2) return null;
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (token: string | null) => {
+      if (settled) return;
+      settled = true;
+      resolve(token);
+    };
+    const timer = setTimeout(() => finish(null), 3000);
+    try {
+      const client = oauth2.initTokenClient({
+        client_id: clientId,
+        scope: DRIVE_SCOPES.join(' '),
+        hint: loginHint,
+        callback: (resp) => {
+          clearTimeout(timer);
+          if (resp?.access_token && !resp.error) {
+            finish(resp.access_token);
+          } else {
+            finish(null);
+          }
+        },
+        error_callback: () => {
+          clearTimeout(timer);
+          finish(null);
+        },
+      });
+      client.requestAccessToken({ prompt: '', hint: loginHint });
+    } catch {
+      clearTimeout(timer);
+      finish(null);
+    }
+  });
 }
 
 export function getFirebaseProjectId(): string {
@@ -83,12 +286,19 @@ export function clearDriveRedirectError(): void {
 onAuthStateChanged(auth, (user) => {
   if (user) {
     cachedUser = user;
-    if (!cachedAccessToken && !isSigningIn) {
-      cachedAccessToken = null;
-    }
+    hadFirebaseUser = true;
   } else {
     cachedUser = null;
-    cachedAccessToken = null;
+    if (hadFirebaseUser) {
+      hadFirebaseUser = false;
+      cachedAccessToken = null;
+      cachedTokenExpiresAt = 0;
+      cachedServerProfile = null;
+      void clearDriveSessionOnServer();
+    } else if (!cachedServerProfile) {
+      cachedAccessToken = null;
+      cachedTokenExpiresAt = 0;
+    }
   }
   emitAuthState();
 });
@@ -102,8 +312,15 @@ if (typeof window !== 'undefined' && !isEmbeddedIframe()) {
         const credential = GoogleAuthProvider.credentialFromResult(result);
         if (credential?.accessToken) {
           cachedUser = result.user;
+          hadFirebaseUser = true;
           cachedAccessToken = credential.accessToken;
+          cachedTokenExpiresAt = Date.now() + DRIVE_TOKEN_TTL_SECONDS * 1000;
+          cachedServerProfile = {
+            email: result.user.email,
+            displayName: result.user.displayName,
+          };
           lastRedirectError = null;
+          void persistDriveSessionToServer(credential.accessToken, result.user);
           emitAuthState();
         }
       }
@@ -115,6 +332,89 @@ if (typeof window !== 'undefined' && !isEmbeddedIframe()) {
     .finally(() => {
       isSigningIn = false;
     });
+}
+
+/**
+ * Restores Google Drive connection across browser refreshes using the encrypted
+ * HttpOnly server session cookie (keeping tokens strictly in JS memory) and
+ * optionally attempts a silent Google token refresh when expired.
+ */
+export async function restoreDriveSession(): Promise<DriveAuthSnapshot> {
+  if (restorePromise) return restorePromise;
+
+  restorePromise = (async () => {
+    try {
+      await auth.authStateReady();
+      if (auth.currentUser) {
+        cachedUser = auth.currentUser;
+        hadFirebaseUser = true;
+      }
+
+      if (!hasValidInMemoryToken() && getAuthToken()) {
+        try {
+          const res = await apiRequest<{
+            connected?: boolean;
+            accessToken?: string | null;
+            email?: string | null;
+            displayName?: string | null;
+            expiresAt?: number | null;
+          }>('/api/drive/session');
+
+          if (res?.connected && res.accessToken) {
+            cachedAccessToken = res.accessToken;
+            cachedTokenExpiresAt =
+              typeof res.expiresAt === 'number' && res.expiresAt > Date.now()
+                ? res.expiresAt
+                : Date.now() + DRIVE_TOKEN_TTL_SECONDS * 1000;
+            cachedServerProfile = {
+              email: res.email || cachedUser?.email || null,
+              displayName: res.displayName || cachedUser?.displayName || null,
+            };
+          }
+        } catch {
+          // Non-fatal: continue to silent GIS check if Firebase user exists
+        }
+      }
+
+      if (!hasValidInMemoryToken() && cachedUser?.email) {
+        const silentToken = await trySilentGoogleTokenRefresh(cachedUser.email);
+        if (silentToken) {
+          cachedAccessToken = silentToken;
+          cachedTokenExpiresAt = Date.now() + DRIVE_TOKEN_TTL_SECONDS * 1000;
+          cachedServerProfile = {
+            email: cachedUser.email,
+            displayName: cachedUser.displayName,
+          };
+          await persistDriveSessionToServer(silentToken, cachedUser);
+        }
+      }
+
+      emitAuthState();
+      return buildSnapshot();
+    } finally {
+      restorePromise = null;
+    }
+  })();
+
+  return restorePromise;
+}
+
+export function clearDriveMemoryState(): void {
+  cachedAccessToken = null;
+  cachedTokenExpiresAt = 0;
+  cachedServerProfile = null;
+  sessionMigratedAttachmentIds.clear();
+  sessionMissingLocalAttachmentIds.clear();
+  driveSyncState = {
+    syncing: false,
+    pendingCount: 0,
+    currentIndex: 0,
+    totalCount: 0,
+    currentFileName: null,
+    lastError: null,
+  };
+  emitAuthState();
+  emitSyncState();
 }
 
 export function getDriveAuthState(): DriveAuthSnapshot {
@@ -130,7 +430,7 @@ export function subscribeDriveAuth(listener: DriveAuthListener): () => void {
 }
 
 export function getDriveAccessToken(): string | null {
-  return cachedAccessToken;
+  return hasValidInMemoryToken() ? cachedAccessToken : null;
 }
 
 export async function connectGoogleDriveViaRedirect(): Promise<void> {
@@ -154,7 +454,14 @@ export async function connectGoogleDrive(): Promise<DriveAuthSnapshot> {
       throw new Error('Google Drive permission token was not returned. Please try again.');
     }
     cachedUser = result.user;
+    hadFirebaseUser = true;
     cachedAccessToken = credential.accessToken;
+    cachedTokenExpiresAt = Date.now() + DRIVE_TOKEN_TTL_SECONDS * 1000;
+    cachedServerProfile = {
+      email: result.user.email,
+      displayName: result.user.displayName,
+    };
+    await persistDriveSessionToServer(credential.accessToken, result.user);
     emitAuthState();
     return buildSnapshot();
   } catch (err) {
@@ -172,9 +479,12 @@ export async function connectGoogleDrive(): Promise<DriveAuthSnapshot> {
 
 export async function disconnectGoogleDrive(): Promise<void> {
   cachedAccessToken = null;
+  cachedTokenExpiresAt = 0;
   cachedUser = null;
+  cachedServerProfile = null;
+  hadFirebaseUser = false;
   try {
-    await auth.signOut();
+    await Promise.allSettled([auth.signOut(), clearDriveSessionOnServer()]);
   } finally {
     emitAuthState();
   }
@@ -183,6 +493,8 @@ export async function disconnectGoogleDrive(): Promise<void> {
 function handleDriveUnauthorized(status: number): void {
   if (status === 401) {
     cachedAccessToken = null;
+    cachedTokenExpiresAt = 0;
+    void clearDriveSessionOnServer();
     emitAuthState();
   }
 }
@@ -406,6 +718,145 @@ export async function uploadFileToProjectDriveFolder(
     mimeType: uploaded.mimeType || mimeType,
     sizeBytes: Number(uploaded.size) || file.size,
   };
+}
+
+/**
+ * Moves any files uploaded while Google Drive was disconnected into Google Drive
+ * storage (`<Employee Name>/<DD-MM-YYYY>/<Project Name>`) once signed in,
+ * then updates task metadata and removes temporary local copies on the server.
+ */
+export async function syncPendingLocalAttachmentsToDrive(
+  pendingItems: PendingDriveMigrationItem[],
+  onWorkspaceRefresh: () => Promise<void>,
+  options: { includePreviouslyMissing?: boolean } = {}
+): Promise<{ movedCount: number; skippedMissingCount: number; errorMessage: string | null }> {
+  if (activeMigrationPromise) return activeMigrationPromise;
+
+  if (options.includePreviouslyMissing) {
+    sessionMissingLocalAttachmentIds.clear();
+  }
+
+  const eligible = pendingItems.filter(
+    ({ attachment }) =>
+      !sessionMigratedAttachmentIds.has(attachment.id) &&
+      !sessionMissingLocalAttachmentIds.has(attachment.id)
+  );
+
+  if (eligible.length === 0 || !getDriveAccessToken()) {
+    return { movedCount: 0, skippedMissingCount: 0, errorMessage: null };
+  }
+
+  activeMigrationPromise = (async () => {
+    let movedCount = 0;
+    let skippedMissingCount = 0;
+    let errorMessage: string | null = null;
+
+    driveSyncState = {
+      ...driveSyncState,
+      syncing: true,
+      currentIndex: 0,
+      totalCount: eligible.length,
+      currentFileName: eligible[0].attachment.fileName,
+      lastError: null,
+    };
+    emitSyncState();
+
+    try {
+      for (let i = 0; i < eligible.length; i += 1) {
+        if (!getDriveAccessToken()) {
+          errorMessage = 'Google Drive session expired. Please reconnect to finish moving local files.';
+          break;
+        }
+
+        const { task, attachment } = eligible[i];
+        driveSyncState = {
+          ...driveSyncState,
+          syncing: true,
+          currentIndex: i + 1,
+          totalCount: eligible.length,
+          currentFileName: attachment.fileName,
+        };
+        emitSyncState();
+
+        const authToken = getAuthToken();
+        const headers = new Headers();
+        if (authToken) {
+          headers.set('Authorization', `Bearer ${authToken}`);
+          headers.set('X-Prosmack-Token', authToken);
+        }
+
+        const fileRes = await fetch(`/api/uploads/${encodeURIComponent(attachment.storedName)}`, {
+          credentials: 'same-origin',
+          headers,
+        });
+
+        if (fileRes.status === 404 || fileRes.status === 410) {
+          sessionMissingLocalAttachmentIds.add(attachment.id);
+          skippedMissingCount += 1;
+          continue;
+        }
+
+        if (!fileRes.ok) {
+          errorMessage = `Could not read local file "${attachment.fileName}" (${fileRes.status}).`;
+          continue;
+        }
+
+        const blob = await fileRes.blob();
+        const fileObj = new File([blob], attachment.fileName, {
+          type: attachment.mimeType || blob.type || 'application/octet-stream',
+        });
+
+        const parsedDate = attachment.uploadedAt ? new Date(attachment.uploadedAt) : new Date();
+        const uploadDate = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+        const hierarchy = resolveEmployeeDateProjectPath(
+          attachment.uploadedByName || task.assignedToName || 'Employee',
+          attachment.driveProjectFolder || task.clientOrProject,
+          task.title,
+          uploadDate
+        );
+
+        const driveRes = await uploadFileToProjectDriveFolder(
+          fileObj,
+          hierarchy.employeeFolder,
+          hierarchy.projectFolder,
+          undefined,
+          uploadDate
+        );
+
+        await apiRequest(
+          `/api/tasks/${encodeURIComponent(task.id)}/attachments/${encodeURIComponent(attachment.id)}/promote-drive`,
+          {
+            method: 'POST',
+            body: JSON.stringify(driveRes),
+          }
+        );
+
+        sessionMigratedAttachmentIds.add(attachment.id);
+        movedCount += 1;
+      }
+
+      if (movedCount > 0) {
+        await onWorkspaceRefresh();
+      }
+    } catch (err) {
+      errorMessage = err instanceof Error ? err.message : 'Could not move local files to Google Drive.';
+    } finally {
+      driveSyncState = {
+        ...driveSyncState,
+        syncing: false,
+        currentIndex: 0,
+        totalCount: 0,
+        currentFileName: null,
+        lastError: errorMessage,
+      };
+      emitSyncState();
+      activeMigrationPromise = null;
+    }
+
+    return { movedCount, skippedMissingCount, errorMessage };
+  })();
+
+  return activeMigrationPromise;
 }
 
 /**

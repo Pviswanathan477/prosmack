@@ -95,6 +95,34 @@
   "dailyReports": [],
   "notifications": [
     {
+      "type": "breaking_news",
+      "title": "Times of India · Geopolitics",
+      "message": "If Hasina returns, her execution will be shown live: Bangladesh PM's aide",
+      "targetRoles": [
+        "developer",
+        "admin",
+        "employee"
+      ],
+      "relatedId": "paper-11f4977a4855",
+      "id": "notif-1796275627330-ec11",
+      "createdAt": "2026-12-03T05:27:07.330Z",
+      "readBy": []
+    },
+    {
+      "type": "breaking_news",
+      "title": "The Hindu · India Politics",
+      "message": "Special Parliament session on delimitation LIVE: Rajya Sabha set to continue debate, vote on Bills",
+      "targetRoles": [
+        "developer",
+        "admin",
+        "employee"
+      ],
+      "relatedId": "paper-5305f213b490",
+      "id": "notif-1796275395570-0b12",
+      "createdAt": "2026-12-03T05:23:15.570Z",
+      "readBy": []
+    },
+    {
       "type": "task_assigned",
       "title": "New Task Assigned",
       "message": "Master Developer assigned \"Verify Persistence Task\" (Due 2026-12-10).",
@@ -2280,6 +2308,606 @@
   ],
   "newsArticles": [
     {
+      "id": "paper-be7cb242beb7",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "Rajya Sabha Takes Up Delimitation, Women's Reservation Bills",
+      "source": "Deccan Chronicle",
+      "publishedAt": "2026-12-03T05:28:09.000Z",
+      "threeLineSummary": [
+        "Rajya Sabha Takes Up Delimitation, Women's Reservation Bills (reported directly by Deccan Chronicle).",
+        "NDA Gets Support From BJD, DMK, BRS and YSRCP; INDIA Bloc Continues to Resist Proposed Legislation",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Deccan Chronicle, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.deccanchronicle.com/nation/current-affairs/rajya-sabha-takes-up-delimitation-womens-reservation-bills-2010328",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Deccan Chronicle"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-fcae68a4d378",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "Karnataka: BJP MLA's Son Arrested for Alleged Murder of RTI Activist in Bidar",
+      "source": "Deccan Chronicle",
+      "publishedAt": "2026-12-03T05:20:56.000Z",
+      "threeLineSummary": [
+        "Karnataka: BJP MLA's Son Arrested for Alleged Murder of RTI Activist in Bidar (reported directly by Deccan Chronicle).",
+        "Patil was allegedly shot dead on Wednesday evening, with police identifying BJP MLA Prabhu Chauhan's son, Prateek Chauhan, as one of the accused",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Deccan Chronicle, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.deccanchronicle.com/southern-states/karnataka/karnataka-bjp-mlas-son-arrested-for-alleged-murder-of-rti-activist-in-bidar-2010324",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Deccan Chronicle"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-aae470343d23",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "திமுக எம்.பி கனிமொழி வீட்டிற்கு மத்தியப்படை பாதுகாப்பு",
+      "source": "Maalaimalar",
+      "publishedAt": "2026-12-03T05:20:11.000Z",
+      "threeLineSummary": [
+        "திமுக எம்.பி கனிமொழி வீட்டிற்கு மத்தியப்படை பாதுகாப்பு — Maalaimalar நேரடி செய்தி.",
+        "சென்னையில் உள்ள திமுக தலைமை அலுவலகம் அண்ணா அறிவாலயம், காங்கிரஸ் தலைமை அலுவலகம் சத்யமூர்த்தி பவனில் போலீசார் பாதுகாப்பில் ஈடுபட்டுள்ளனர். தொகுதி மறுவரையறை மசோதா விவகாரத்தில் திமுக, காங்கிரஸ் இடையே மோதல்போக்கு நிலவி வரும் ",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Maalaimalar வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.maalaimalar.com/news/tamilnadu/dmk-mp-kanimozhi-home-central-security",
+      "isBreaking": false,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Maalaimalar"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-6050e1ffcb36",
+      "category": "India Politics",
+      "language": "ta",
+      "headline": "திரிபுரா உள்ளாட்சித் தேர்தலில் பாஜக அமோக வெற்றி: 345 வார்டுகளில் 330 இடங்களைக் கைப்பற்றியது",
+      "source": "Hindu Tamil Thisai",
+      "publishedAt": "2026-12-03T05:17:31.133Z",
+      "threeLineSummary": [
+        "திரிபுரா உள்ளாட்சித் தேர்தலில் பாஜக அமோக வெற்றி: 345 வார்டுகளில் 330 இடங்களைக் கைப்பற்றியது — Hindu Tamil Thisai நேரடி செய்தி.",
+        "Hindu Tamil Thisai (hindutamil.in) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Hindu Tamil Thisai வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.hindutamil.in/news/india/bjp-wins-massively-in-tripura-local-body-elections-wins-330-seats-out-of-345-wards",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Hindu Tamil Thisai"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-1559b3c216f9",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "Ramchander Rao Accuses Kharge of Misleading People over Delimitation",
+      "source": "Deccan Chronicle",
+      "publishedAt": "2026-12-03T05:16:52.000Z",
+      "threeLineSummary": [
+        "Ramchander Rao Accuses Kharge of Misleading People over Delimitation (reported directly by Deccan Chronicle).",
+        "Rao alleged that the Congress was apprehensive because of its own past actions and questioned whether gerrymandering had taken place during earlier delimitation exercises",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Deccan Chronicle, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.deccanchronicle.com/southern-states/telangana/ramchander-rao-accuses-kharge-of-misleading-people-over-delimitation-2010323",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Deccan Chronicle"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-47f0f25b9ef7",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "திமுகவினர் வன்முறையை கையில் எடுத்துள்ளனர்: அமைச்சர் ஆதவ் அர்ஜுனா",
+      "source": "Daily Thanthi",
+      "publishedAt": "2026-12-03T05:16:36.000Z",
+      "threeLineSummary": [
+        "திமுகவினர் வன்முறையை கையில் எடுத்துள்ளனர்: அமைச்சர் ஆதவ் அர்ஜுனா — Daily Thanthi நேரடி செய்தி.",
+        "சென்னை, அமைச்சர் ஆதவ் அர்ஜுனா வெளியிட்டுள்ள எக்ஸ் பதிவில் கூறப்பட்டிருப்பதாவது:- மாண்புமிக்க ஜனநாயகத்தில்... தோல்வி அடைந்தவன் - தோல்வி அடைந்து கொண்டிருக்கிறவன் - எதிர்ப்பதற்கு அறிவாயுதம் இல்லாத மூடனின் கடைசி ஆயுதம்தான் வ",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Daily Thanthi வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.dailythanthi.com/news/tamilnadu/dmk-members-have-resorted-to-violence-minister-adhav-arjuna",
+      "isBreaking": false,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Daily Thanthi"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-6cf7d4741615",
+      "category": "India Politics",
+      "language": "ta",
+      "headline": "மாநிலங்களவை அதிமுக குழுத் தலைவராக தம்பிதுரை, கொறடாவாக இன்பதுரை எம்.பி நியமனம்!",
+      "source": "Dinakaran",
+      "publishedAt": "2026-12-03T05:15:50.000Z",
+      "threeLineSummary": [
+        "மாநிலங்களவை அதிமுக குழுத் தலைவராக தம்பிதுரை, கொறடாவாக இன்பதுரை எம்.பி நியமனம்! — Dinakaran நேரடி செய்தி.",
+        "Dinakaran (dinakaran.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Dinakaran வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.dinakaran.com/news/thambidurai-inbathurai-mps-aiadmk-rajya-sabha/",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Dinakaran"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-8719bfc0709c",
+      "category": "Geopolitics",
+      "language": "en",
+      "headline": "Former Assad Aide Arrested in Lebanon Over 2013 Chemical Attack",
+      "source": "Deccan Chronicle",
+      "publishedAt": "2026-12-03T05:12:58.000Z",
+      "threeLineSummary": [
+        "Former Assad Aide Arrested in Lebanon Over 2013 Chemical Attack (reported directly by Deccan Chronicle).",
+        "Maj Gen Bassam al-Hassan Wanted in France Over Alleged Role in Deadly Sarin Attack Near Damascus",
+        "Tracked under Prosmack Geopolitics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Deccan Chronicle, this geopolitical development creates immediate ripple effects for global diplomacy, trade corridors, energy prices, and strategic alliances.",
+      "businessOpportunity": "Cross-border market risk planning, export brand positioning, and international trade compliance advisory.",
+      "politicalOrIndustryImplications": "Affects bilateral treaties, tariffs, foreign institutional flows, defence posture, and global supply-chain stability.",
+      "originalUrl": "https://www.deccanchronicle.com/world/former-assad-aide-arrested-in-lebanon-over-2013-chemical-attack-2010321",
+      "isBreaking": false,
+      "tags": [
+        "Geopolitics",
+        "Diplomacy",
+        "World",
+        "Deccan Chronicle"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-dfbbd0b4759e",
+      "category": "Technology",
+      "language": "en",
+      "headline": "Anthropic, others support U.S. post-quantum encryption guidance",
+      "source": "The Hindu",
+      "publishedAt": "2026-12-03T05:12:17.000Z",
+      "threeLineSummary": [
+        "Anthropic, others support U.S. post-quantum encryption guidance (reported directly by The Hindu).",
+        "Anthropic and other ​tech firms ‌on Wednesday backed U.S. ​government guidance ⁠urging organisations to adopt new encryption ‌standards",
+        "Tracked under Prosmack Technology desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Hindu, rapid advances in AI, semiconductors, space, and digital infrastructure are redefining enterprise competitiveness.",
+      "businessOpportunity": "AI workflow adoption, digital modernization, and technology-led product positioning for enterprises and startups.",
+      "politicalOrIndustryImplications": "Accelerates industry automation, data governance compliance, semiconductor supply shifts, and digital disruption.",
+      "originalUrl": "https://www.thehindu.com/sci-tech/technology/anthropic-others-support-us-post-quantum-encryption-guidance/article71771892.ece",
+      "isBreaking": false,
+      "tags": [
+        "Technology",
+        "AI",
+        "Digital",
+        "The Hindu"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-407714ad41b7",
+      "category": "Business",
+      "language": "en",
+      "headline": "CMS Info Systems jumps 8% as HDFC Mutual Fund buys 1 million shares",
+      "source": "Business Standard",
+      "publishedAt": "2026-12-03T05:10:56.000Z",
+      "threeLineSummary": [
+        "CMS Info Systems jumps 8% as HDFC Mutual Fund buys 1 million shares (reported directly by Business Standard).",
+        "According to details available on the BSE website, HDFC Mutual Fund on December 2 purchased 10,00,000 shares of CMS Info Systems at ₹207.50 apiece.",
+        "Tracked under Prosmack Business desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Business Standard, this corporate and market movement signals shifting investor appetite, industry consolidation, and competitive positioning.",
+      "businessOpportunity": "Brand repositioning, enterprise B2B outreach, investor communication decks, and go-to-market campaigns for expanding companies.",
+      "politicalOrIndustryImplications": "Signals capital allocation trends, M&A momentum, market-share battles, and margin shifts across corporate sectors.",
+      "originalUrl": "https://www.business-standard.com/markets/news/cms-info-systems-jumps-8-as-hdfc-mutual-fund-buys-1-million-shares-126120300245_1.html",
+      "isBreaking": false,
+      "tags": [
+        "Business",
+        "Markets",
+        "Corporate",
+        "Business Standard"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-51e11855ffdb",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "தோல்வி அடைந்தவனின் கடைசி ஆயுதம் வன்முறை! திமுகவிற்கு அமைச்சர் ஆதவ் அர்ஜுனா கண்டனம்!",
+      "source": "Puthiya Thalaimurai",
+      "publishedAt": "2026-12-03T05:08:14.672Z",
+      "threeLineSummary": [
+        "தோல்வி அடைந்தவனின் கடைசி ஆயுதம் வன்முறை! திமுகவிற்கு அமைச்சர் ஆதவ் அர்ஜுனா கண்டனம்! — Puthiya Thalaimurai நேரடி செய்தி.",
+        "Puthiya Thalaimurai (puthiyathalaimurai.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட TN Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Puthiya Thalaimurai வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.puthiyathalaimurai.com/tamilnadu/violence-at-tamil-nadu-congress-headquarters-minister-aadhav-arjuna-condemns-the-dmk",
+      "isBreaking": false,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Puthiya Thalaimurai"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-285d14c366a5",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "Aurad MLA terms sexual assault complaint against his son a political conspiracy",
+      "source": "The Hindu",
+      "publishedAt": "2026-12-03T05:07:36.000Z",
+      "threeLineSummary": [
+        "Aurad MLA terms sexual assault complaint against his son a political conspiracy (reported directly by The Hindu).",
+        "He names the former Union Minister and fellow BJP leader Bhagwant Khuba as the mastermind behind the campaign against him",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Hindu, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.thehindu.com/news/national/karnataka/aurad-mla-terms-complaint-against-his-son-a-political-conspiracy/article69835101.ece",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "The Hindu"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-c147892197e5",
+      "category": "Business",
+      "language": "en",
+      "headline": "Walmart names Rohit Bhagat new Flipkart CEO, executive chair",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-03T05:05:49.000Z",
+      "threeLineSummary": [
+        "Walmart names Rohit Bhagat new Flipkart CEO, executive chair (reported directly by Hindustan Times).",
+        "Bhagat will succeed Kalyan Krishnamurthy, who is stepping down after nearly a decade as CEO.",
+        "Tracked under Prosmack Business desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this corporate and market movement signals shifting investor appetite, industry consolidation, and competitive positioning.",
+      "businessOpportunity": "Brand repositioning, enterprise B2B outreach, investor communication decks, and go-to-market campaigns for expanding companies.",
+      "politicalOrIndustryImplications": "Signals capital allocation trends, M&A momentum, market-share battles, and margin shifts across corporate sectors.",
+      "originalUrl": "https://www.hindustantimes.com/business/walmart-names-rohit-bhagat-new-flipkart-ceo-executive-chair-101796274267035.html",
+      "isBreaking": false,
+      "tags": [
+        "Business",
+        "Markets",
+        "Corporate",
+        "Hindustan Times"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-979e7e52c178",
+      "category": "Economy",
+      "language": "ta",
+      "headline": "தங்கம் விலை பவுனுக்கு ரூ.1,120 உயர்வு",
+      "source": "Hindu Tamil Thisai",
+      "publishedAt": "2026-12-03T05:04:46.730Z",
+      "threeLineSummary": [
+        "தங்கம் விலை பவுனுக்கு ரூ.1,120 உயர்வு — Hindu Tamil Thisai நேரடி செய்தி.",
+        "Hindu Tamil Thisai (hindutamil.in) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட Economy செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Hindu Tamil Thisai வெளியிட்டுள்ள இந்த நேரடி செய்தி Economy துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "Economy துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.hindutamil.in/news/business/gold-price-up-by-rs-1120-per-sovereign",
+      "isBreaking": false,
+      "tags": [
+        "Economy",
+        "RBI & Policy",
+        "Macro",
+        "Hindu Tamil Thisai"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-cce3ee7aaa4a",
+      "category": "Economy",
+      "language": "en",
+      "headline": "India services PMI rises to five-month high of 56 in November on new orders",
+      "source": "Business Standard",
+      "publishedAt": "2026-12-03T05:04:31.000Z",
+      "threeLineSummary": [
+        "India services PMI rises to five-month high of 56 in November on new orders (reported directly by Business Standard).",
+        "India's services activity strengthened in November as new orders accelerated and export demand recovered, while inflationary pressures remained subdued.",
+        "Tracked under Prosmack Economy desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Business Standard, this macroeconomic and fiscal update directly affects interest rates, taxation planning, inflation outlook, and enterprise budgets.",
+      "businessOpportunity": "Financial advisory content, compliance enablement, and budget-aligned pricing strategies for corporate and MSME clients.",
+      "politicalOrIndustryImplications": "Impacts borrowing costs, currency movement, consumer purchasing power, and fiscal policy expectations.",
+      "originalUrl": "https://www.business-standard.com/economy/news/india-services-pmi-november-2026-business-activity-new-orders-exports-126120300242_1.html",
+      "isBreaking": false,
+      "tags": [
+        "Economy",
+        "RBI & Policy",
+        "Macro",
+        "Business Standard"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-8994224f916f",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "AAP suspends Anandpur Sahib MP Malvinder Singh Kang from party",
+      "source": "The Hindu",
+      "publishedAt": "2026-12-03T05:03:47.000Z",
+      "threeLineSummary": [
+        "AAP suspends Anandpur Sahib MP Malvinder Singh Kang from party (reported directly by The Hindu).",
+        "On December 2, the party said it would approach the Lok Sabha Speaker with a formal petition seeking Mr. Kang’s disqualification under the anti-defection law for violating party’s parliamentary directions",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Hindu, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.thehindu.com/news/national/aap-suspends-anandpur-sahib-mp-malvinder-singh-kang-from-party/article71771907.ece",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "The Hindu"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-0566e8158cbc",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "\"அனுபவமின்மையால் வெளிப்பட்ட தவறான கருத்து; இது விஜய்க்கு.!\" - மரியவில்சன் குறித்து துரை வைகோ",
+      "source": "Vikatan",
+      "publishedAt": "2026-12-03T05:01:43.531Z",
+      "threeLineSummary": [
+        "\"அனுபவமின்மையால் வெளிப்பட்ட தவறான கருத்து; இது விஜய்க்கு.!\" - மரியவில்சன் குறித்து துரை வைகோ — Vikatan நேரடி செய்தி.",
+        "Vikatan (vikatan.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட TN Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Vikatan வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.vikatan.com/government-and-politics/durai-vaiko-about-maria-wilson-delimitation-statement",
+      "isBreaking": false,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Vikatan"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-209028a3d0e3",
+      "category": "India Politics",
+      "language": "ta",
+      "headline": "தொகுதி மறுசீரமைப்பு மசோதாவுக்கு ஆதரவு: ஆம் ஆத்மி கட்சி எம்.பி. இடைநீக்கம்!",
+      "source": "Dinamani",
+      "publishedAt": "2026-12-03T04:59:41.997Z",
+      "threeLineSummary": [
+        "தொகுதி மறுசீரமைப்பு மசோதாவுக்கு ஆதரவு: ஆம் ஆத்மி கட்சி எம்.பி. இடைநீக்கம்! — Dinamani நேரடி செய்தி.",
+        "Dinamani (dinamani.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Dinamani வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.dinamani.com/india/2026/Dec/03/malvinder-kang-aap-mp-who-voted-in-favour-of-delimitation-bill-suspended",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Dinamani"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-d6dc2e047e32",
+      "category": "India Politics",
+      "language": "ta",
+      "headline": "பஞ்சாயத்து தேர்தல்: பெண்களுக்கு ஒதுக்கப்பட்ட இடத்தில் நின்று வெற்றி பெற்ற ஆணின் வெற்றி ரத்து!",
+      "source": "Vikatan",
+      "publishedAt": "2026-12-03T04:58:33.517Z",
+      "threeLineSummary": [
+        "பஞ்சாயத்து தேர்தல்: பெண்களுக்கு ஒதுக்கப்பட்ட இடத்தில் நின்று வெற்றி பெற்ற ஆணின் வெற்றி ரத்து! — Vikatan நேரடி செய்தி.",
+        "Vikatan (vikatan.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Vikatan வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.vikatan.com/trending/election-of-a-man-who-won-a-seat-reserved-for-women-in-a-panchayat-election-has-been-annulled",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Vikatan"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-48b4925a6d2d",
+      "category": "Business",
+      "language": "en",
+      "headline": "Stock markets rebound in early trade after two days of decline; Sensex climbs 326 points",
+      "source": "The New Indian Express",
+      "publishedAt": "2026-12-03T04:55:55.000Z",
+      "threeLineSummary": [
+        "Stock markets rebound in early trade after two days of decline; Sensex climbs 326 points (reported directly by The New Indian Express).",
+        "MUMBAI: Market benchmark indices Sensex and Nifty rebounded in early trade on Thursday after two days of fall, helped by sustained foreign fund inflows. The 30-share BSE Sensex climbed 325.69 points to 83,939.11 during i",
+        "Tracked under Prosmack Business desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The New Indian Express, this corporate and market movement signals shifting investor appetite, industry consolidation, and competitive positioning.",
+      "businessOpportunity": "Brand repositioning, enterprise B2B outreach, investor communication decks, and go-to-market campaigns for expanding companies.",
+      "politicalOrIndustryImplications": "Signals capital allocation trends, M&A momentum, market-share battles, and margin shifts across corporate sectors.",
+      "originalUrl": "https://www.newindianexpress.com/business/2026/Dec/03/stock-markets-rebound-in-early-trade-after-two-days-of-decline-sensex-climbs-326-points-2",
+      "isBreaking": false,
+      "tags": [
+        "Business",
+        "Markets",
+        "Corporate",
+        "The New Indian Express"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-cf0b3fb56ca4",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "\"Betrayed People\": AAP MP Suspended For Voting In Favour Of Delimitation Bill",
+      "source": "NDTV",
+      "publishedAt": "2026-12-03T04:55:41.000Z",
+      "threeLineSummary": [
+        "\"Betrayed People\": AAP MP Suspended For Voting In Favour Of Delimitation Bill (reported directly by NDTV).",
+        "AAP's Malvinder Kang, who represents Punjab's Sri Anandpur Sahib constituency, cross-voted in favour of the delimitation bill despite the party's instructions to its MPs to oppose it.",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by NDTV, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.ndtv.com/india-news/malvinder-kang-aap-mp-who-voted-in-favour-of-delimitation-bill-suspended-12410401#publisher=newsstand",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "NDTV"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-23cd7a5a78d5",
+      "category": "Economy",
+      "language": "en",
+      "headline": "RBI set for another rate hike as inflation bites",
+      "source": "The Economic Times",
+      "publishedAt": "2026-12-03T04:55:41.000Z",
+      "threeLineSummary": [
+        "RBI set for another rate hike as inflation bites (reported directly by The Economic Times).",
+        "Published directly on The Economic Times (economictimes.indiatimes.com) under the Economy desk.",
+        "Tracked under Prosmack Economy desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Economic Times, this macroeconomic and fiscal update directly affects interest rates, taxation planning, inflation outlook, and enterprise budgets.",
+      "businessOpportunity": "Financial advisory content, compliance enablement, and budget-aligned pricing strategies for corporate and MSME clients.",
+      "politicalOrIndustryImplications": "Impacts borrowing costs, currency movement, consumer purchasing power, and fiscal policy expectations.",
+      "originalUrl": "https://economictimes.indiatimes.com/news/economy/indicators/rbi-likely-to-raise-interest-rates-for-second-straight-meeting-as-inflation-pressures-mount/articleshow/136401009.cms",
+      "isBreaking": true,
+      "tags": [
+        "Economy",
+        "RBI & Policy",
+        "Macro",
+        "The Economic Times"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-6464985bc102",
+      "category": "Geopolitics",
+      "language": "en",
+      "headline": "Hasina says will not return to Bangladesh on December 16, but later in month",
+      "source": "The Hindu",
+      "publishedAt": "2026-12-03T04:55:31.000Z",
+      "threeLineSummary": [
+        "Hasina says will not return to Bangladesh on December 16, but later in month (reported directly by The Hindu).",
+        "Rashed Khan, a senior aide to Prime Minister Tarique Rahman, said on Wednesday, December 2, that Hasina will be arrested if she returns to Bangladesh, regardless of how she enters the country",
+        "Tracked under Prosmack Geopolitics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Hindu, this geopolitical development creates immediate ripple effects for global diplomacy, trade corridors, energy prices, and strategic alliances.",
+      "businessOpportunity": "Cross-border market risk planning, export brand positioning, and international trade compliance advisory.",
+      "politicalOrIndustryImplications": "Affects bilateral treaties, tariffs, foreign institutional flows, defence posture, and global supply-chain stability.",
+      "originalUrl": "https://www.thehindu.com/news/international/hasina-delays-december-return-to-bangladesh-amid-unrest/article71771864.ece",
+      "isBreaking": false,
+      "tags": [
+        "Geopolitics",
+        "Diplomacy",
+        "World",
+        "The Hindu"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-a3ed1f971456",
+      "category": "Business",
+      "language": "en",
+      "headline": "Happiest Minds shares jump 13% as CCI clears ITC Infotech merger deal",
+      "source": "Business Standard",
+      "publishedAt": "2026-12-03T04:55:12.000Z",
+      "threeLineSummary": [
+        "Happiest Minds shares jump 13% as CCI clears ITC Infotech merger deal (reported directly by Business Standard).",
+        "Competition Commission of India has approved the proposed combination involving acquisition of 22.1 per cent equity stake in Happiest Minds from the promoter and promoter group by ITC Infotech India",
+        "Tracked under Prosmack Business desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Business Standard, this corporate and market movement signals shifting investor appetite, industry consolidation, and competitive positioning.",
+      "businessOpportunity": "Brand repositioning, enterprise B2B outreach, investor communication decks, and go-to-market campaigns for expanding companies.",
+      "politicalOrIndustryImplications": "Signals capital allocation trends, M&A momentum, market-share battles, and margin shifts across corporate sectors.",
+      "originalUrl": "https://www.business-standard.com/markets/news/happiest-minds-shares-jump-13-as-cci-clears-itc-infotech-merger-deal-126120300227_1.html",
+      "isBreaking": false,
+      "tags": [
+        "Business",
+        "Markets",
+        "Corporate",
+        "Business Standard"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-5f347a7d6170",
       "category": "Economy",
       "language": "en",
@@ -2305,6 +2933,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-6944a928eaf4",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "Delimitation has nothing to do with women’s representation, expanding legislatures to only pacify men, says Tara Krishnaswamy",
+      "source": "The Hindu",
+      "publishedAt": "2026-12-03T04:52:58.000Z",
+      "threeLineSummary": [
+        "Delimitation has nothing to do with women’s representation, expanding legislatures to only pacify men, says Tara Krishnaswamy (reported directly by The Hindu).",
+        "When a third of the seats are reserved for women, more seats are offered to men to make them feel secure, says the co-founder of Political Shakti, a collective for women’s representation in politics",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Hindu, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.thehindu.com/news/cities/bangalore/delimitation-has-nothing-to-do-with-womens-representation-expanding-legislatures-to-only-pacify-men-says-tara-krishnaswamy/article71766336.ece",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "The Hindu"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-f9a93a9af689",
       "category": "Geopolitics",
       "language": "ta",
@@ -2326,6 +2979,81 @@
         "Diplomacy",
         "World",
         "Vikatan"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-96b2eb55bcee",
+      "category": "Business",
+      "language": "en",
+      "headline": "Razorpay IPO to include ₹2,700 crore fresh issue, large investor OFS",
+      "source": "Business Standard",
+      "publishedAt": "2026-12-03T04:51:19.000Z",
+      "threeLineSummary": [
+        "Razorpay IPO to include ₹2,700 crore fresh issue, large investor OFS (reported directly by Business Standard).",
+        "The fintech's IPO will also include an offer for sale of up to 306.41 million shares, with Tiger Global, Ribbit Capital, Matrix Partners and the founders among sellers",
+        "Tracked under Prosmack Business desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Business Standard, this corporate and market movement signals shifting investor appetite, industry consolidation, and competitive positioning.",
+      "businessOpportunity": "Brand repositioning, enterprise B2B outreach, investor communication decks, and go-to-market campaigns for expanding companies.",
+      "politicalOrIndustryImplications": "Signals capital allocation trends, M&A momentum, market-share battles, and margin shifts across corporate sectors.",
+      "originalUrl": "https://www.business-standard.com/markets/ipo/razorpay-ipo-updated-draft-papers-rs-2700-crore-fresh-issue-ofs-126120300223_1.html",
+      "isBreaking": false,
+      "tags": [
+        "Business",
+        "Markets",
+        "Corporate",
+        "Business Standard"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-c7921ec47f0d",
+      "category": "Geopolitics",
+      "language": "en",
+      "headline": "US Treasury secretary hails ‘Operation Economic Outcast’ campaign against Iran on 100th day",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-03T04:50:45.000Z",
+      "threeLineSummary": [
+        "US Treasury secretary hails ‘Operation Economic Outcast’ campaign against Iran on 100th day (reported directly by Hindustan Times).",
+        "Pointing to domestic strain inside Iran, the Treasury Secretary cited steep public-sector wage cuts, rolling power outages, and energy austerity measures.",
+        "Tracked under Prosmack Geopolitics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this geopolitical development creates immediate ripple effects for global diplomacy, trade corridors, energy prices, and strategic alliances.",
+      "businessOpportunity": "Cross-border market risk planning, export brand positioning, and international trade compliance advisory.",
+      "politicalOrIndustryImplications": "Affects bilateral treaties, tariffs, foreign institutional flows, defence posture, and global supply-chain stability.",
+      "originalUrl": "https://www.hindustantimes.com/world-news/us-treasury-secretary-hails-operation-economic-outcast-campaign-against-iran-on-100th-day-101796273069234.html",
+      "isBreaking": false,
+      "tags": [
+        "Geopolitics",
+        "Diplomacy",
+        "World",
+        "Hindustan Times"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-4318fbf5fdd3",
+      "category": "Business",
+      "language": "en",
+      "headline": "Bengaluru North civic body gets SEBI nod for ₹200-crore municipal bond, boasts best credit rating",
+      "source": "The Hindu",
+      "publishedAt": "2026-12-03T04:50:19.000Z",
+      "threeLineSummary": [
+        "Bengaluru North civic body gets SEBI nod for ₹200-crore municipal bond, boasts best credit rating (reported directly by The Hindu).",
+        "Once the BNCC issues the municipal bond, it will automatically be eligible to get ₹26 crore from the Union government under the AMRUT 2.0 scheme as a first-time bond issuer.",
+        "Tracked under Prosmack Business desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Hindu, this corporate and market movement signals shifting investor appetite, industry consolidation, and competitive positioning.",
+      "businessOpportunity": "Brand repositioning, enterprise B2B outreach, investor communication decks, and go-to-market campaigns for expanding companies.",
+      "politicalOrIndustryImplications": "Signals capital allocation trends, M&A momentum, market-share battles, and margin shifts across corporate sectors.",
+      "originalUrl": "https://www.thehindu.com/news/cities/bangalore/bengaluru-north-civic-body-gets-sebi-nod-for-200-crore-municipal-bond/article71770089.ece",
+      "isBreaking": false,
+      "tags": [
+        "Business",
+        "Markets",
+        "Corporate",
+        "The Hindu"
       ],
       "aiGenerated": false
     },
@@ -2530,6 +3258,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-5ce457efb48b",
+      "category": "Geopolitics",
+      "language": "en",
+      "headline": "Japan vows vigilance as Beijing flies combat-readiness patrols over East China Sea",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-03T04:45:03.000Z",
+      "threeLineSummary": [
+        "Japan vows vigilance as Beijing flies combat-readiness patrols over East China Sea (reported directly by Hindustan Times).",
+        "Japan says it will stay alert after China's combat-readiness air patrols over the East China Sea, which Beijing says respond to Japanese \"provocations\".",
+        "Tracked under Prosmack Geopolitics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this geopolitical development creates immediate ripple effects for global diplomacy, trade corridors, energy prices, and strategic alliances.",
+      "businessOpportunity": "Cross-border market risk planning, export brand positioning, and international trade compliance advisory.",
+      "politicalOrIndustryImplications": "Affects bilateral treaties, tariffs, foreign institutional flows, defence posture, and global supply-chain stability.",
+      "originalUrl": "https://www.hindustantimes.com/world-news/japan-vows-vigilance-as-beijing-flies-combat-readiness-patrols-over-east-china-sea-101796269788650.html",
+      "isBreaking": false,
+      "tags": [
+        "Geopolitics",
+        "Diplomacy",
+        "World",
+        "Hindustan Times"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-072ac22ffd4b",
       "category": "Economy",
       "language": "ta",
@@ -2551,31 +3304,6 @@
         "RBI & Policy",
         "Macro",
         "ABP Nadu"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-aa747fff517a",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "Lokesh to Watch Rajya Sabha Debate on Women's Quota Bills",
-      "source": "Deccan Chronicle",
-      "publishedAt": "2026-12-03T04:42:51.000Z",
-      "threeLineSummary": [
-        "Lokesh to Watch Rajya Sabha Debate on Women's Quota Bills (reported directly by Deccan Chronicle).",
-        "Lokesh shared the MPs' happiness that reservation for women in legislatures, a demand pending for nearly three decades, was becoming a reality",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Deccan Chronicle, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.deccanchronicle.com/southern-states/andhra-pradesh/lokesh-to-watch-rajya-sabha-debate-on-womens-quota-bills-2010312",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Deccan Chronicle"
       ],
       "aiGenerated": false
     },
@@ -2626,31 +3354,6 @@
         "Diplomacy",
         "World",
         "Al Jazeera"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-4c4117cf4a08",
-      "category": "Business",
-      "language": "en",
-      "headline": "Stock markets rebound after two days of decline; Sensex climbs",
-      "source": "The Hindu",
-      "publishedAt": "2026-12-03T04:40:02.000Z",
-      "threeLineSummary": [
-        "Stock markets rebound after two days of decline; Sensex climbs (reported directly by The Hindu).",
-        "From the Sensex pack, HDFC Bank, Bharat Electronics, Power Grid, Sun Pharma, NTPC and Infosys were among the major winners",
-        "Tracked under Prosmack Business desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by The Hindu, this corporate and market movement signals shifting investor appetite, industry consolidation, and competitive positioning.",
-      "businessOpportunity": "Brand repositioning, enterprise B2B outreach, investor communication decks, and go-to-market campaigns for expanding companies.",
-      "politicalOrIndustryImplications": "Signals capital allocation trends, M&A momentum, market-share battles, and margin shifts across corporate sectors.",
-      "originalUrl": "https://www.thehindu.com/business/markets/stock-markets-rebound-after-two-days-of-decline-sensex-climbs/article71771858.ece",
-      "isBreaking": false,
-      "tags": [
-        "Business",
-        "Markets",
-        "Corporate",
-        "The Hindu"
       ],
       "aiGenerated": false
     },
@@ -2755,6 +3458,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-f63d51f37ca9",
+      "category": "Business",
+      "language": "en",
+      "headline": "Razorpay H1 revenue rises 10% to Rs 2,408 crore",
+      "source": "The Economic Times",
+      "publishedAt": "2026-12-03T04:35:56.000Z",
+      "threeLineSummary": [
+        "Razorpay H1 revenue rises 10% to Rs 2,408 crore (reported directly by The Economic Times).",
+        "Published directly on The Economic Times (economictimes.indiatimes.com) under the Business desk.",
+        "Tracked under Prosmack Business desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Economic Times, this corporate and market movement signals shifting investor appetite, industry consolidation, and competitive positioning.",
+      "businessOpportunity": "Brand repositioning, enterprise B2B outreach, investor communication decks, and go-to-market campaigns for expanding companies.",
+      "politicalOrIndustryImplications": "Signals capital allocation trends, M&A momentum, market-share battles, and margin shifts across corporate sectors.",
+      "originalUrl": "https://economictimes.indiatimes.com/tech/technology/razorpay-h1-revenue-rises-10-to-rs-2408-crore-net-loss-narrows-24/articleshow/136401031.cms",
+      "isBreaking": false,
+      "tags": [
+        "Business",
+        "Markets",
+        "Corporate",
+        "The Economic Times"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-ed3d8123d4eb",
       "category": "India Politics",
       "language": "ta",
@@ -2826,6 +3554,31 @@
         "Parliament",
         "Governance",
         "Al Jazeera"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-36dbf8357c4a",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "RJD MP Went With INDIA Bloc To Convince MK Stalin, Tore Bill, Then Voted 'Aye'",
+      "source": "NDTV",
+      "publishedAt": "2026-12-03T04:31:40.000Z",
+      "threeLineSummary": [
+        "RJD MP Went With INDIA Bloc To Convince MK Stalin, Tore Bill, Then Voted 'Aye' (reported directly by NDTV).",
+        "RJD leaders, however, have continued to insist that their MPs voted against the delimitation bill",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by NDTV, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.ndtv.com/india-news/delimitation-vote-rjd-cross-voting-lalu-yadav-mp-abhay-kushwaha-went-with-india-bloc-to-convince-mk-stalin-tore-bill-then-voted-aye-12410309#publisher=newsstand",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "NDTV"
       ],
       "aiGenerated": false
     },
@@ -3105,31 +3858,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-88a086803098",
-      "category": "India Politics",
-      "language": "ta",
-      "headline": "மிசா பாரதி உட்பட 3 ஆர்ஜேடி எம்.பி.க்கள் ஆதரவாக வாக்களித்தது அம்பலம்",
-      "source": "Hindu Tamil Thisai",
-      "publishedAt": "2026-12-03T04:21:29.435Z",
-      "threeLineSummary": [
-        "மிசா பாரதி உட்பட 3 ஆர்ஜேடி எம்.பி.க்கள் ஆதரவாக வாக்களித்தது அம்பலம் — Hindu Tamil Thisai நேரடி செய்தி.",
-        "Hindu Tamil Thisai (hindutamil.in) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "Hindu Tamil Thisai வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://www.hindutamil.in/news/india/3-rjd-mps-including-misa-bharti-voted-in-favour-names-of-mps-who-voted-by-switching-sides",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Hindu Tamil Thisai"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-7bde8037e2eb",
       "category": "Economy",
       "language": "ta",
@@ -3255,31 +3983,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-4995f82befd7",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "BJP MLA’s son allegedly shoots dead RTI activist in front of wedding guests in Bidar",
-      "source": "The News Minute",
-      "publishedAt": "2026-12-03T04:17:07.377Z",
-      "threeLineSummary": [
-        "BJP MLA’s son allegedly shoots dead RTI activist in front of wedding guests in Bidar (reported directly by The News Minute).",
-        "Published directly on The News Minute (thenewsminute.com) under the India Politics desk.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by The News Minute, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.thenewsminute.com/karnataka/bjp-mlas-son-allegedly-shoots-dead-rti-activist-in-front-of-wedding-guests-in-bidar",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "The News Minute"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-25c0b7999a77",
       "category": "Geopolitics",
       "language": "en",
@@ -3375,31 +4078,6 @@
         "Technology",
         "AI",
         "Digital",
-        "NDTV"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-b675a7a09993",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "Lalu Yadav MP Went With INDIA Bloc To Convince MK Stalin, Tore BIll, Then Voted 'Aye'",
-      "source": "NDTV",
-      "publishedAt": "2026-12-03T04:14:24.000Z",
-      "threeLineSummary": [
-        "Lalu Yadav MP Went With INDIA Bloc To Convince MK Stalin, Tore BIll, Then Voted 'Aye' (reported directly by NDTV).",
-        "RJD leaders, however, have continued to insist that their MPs voted against the delimitation bill",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by NDTV, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.ndtv.com/india-news/delimitation-vote-rjs-cross-voting-lalu-yadav-mp-went-with-india-bloc-to-convince-mk-stalin-tore-bill-then-voted-aye-12410309#publisher=newsstand",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
         "NDTV"
       ],
       "aiGenerated": false
@@ -3501,31 +4179,6 @@
         "Parliament",
         "Governance",
         "Hindu Tamil Thisai"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-8a1969b19733",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "RJD MP who cross-voted in favour of delimitation had urged MK Stalin, Sharad Pawar to oppose it",
-      "source": "Hindustan Times",
-      "publishedAt": "2026-12-03T04:11:02.000Z",
-      "threeLineSummary": [
-        "RJD MP who cross-voted in favour of delimitation had urged MK Stalin, Sharad Pawar to oppose it (reported directly by Hindustan Times).",
-        "RJD's Abhay Kumar Sinha and Surendra Prasad Yadav, who cross-voted in favour of the delimitation bill, tore up copies of the proposed legislation on the floor.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.hindustantimes.com/india-news/rjd-mp-who-cross-voted-in-favour-of-delimitation-had-urged-mk-stalin-sharad-pawar-to-oppose-it-101796268609043.html",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Hindustan Times"
       ],
       "aiGenerated": false
     },
@@ -3701,31 +4354,6 @@
         "Markets",
         "Corporate",
         "Business Standard"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-c0e44679ca33",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "Chandra Shekhar Azad says he voted against Delimitation Bill, seeks correction of records",
-      "source": "The News Minute",
-      "publishedAt": "2026-12-03T04:01:33.510Z",
-      "threeLineSummary": [
-        "Chandra Shekhar Azad says he voted against Delimitation Bill, seeks correction of records (reported directly by The News Minute).",
-        "Published directly on The News Minute (thenewsminute.com) under the India Politics desk.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by The News Minute, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.thenewsminute.com/news/chandra-shekhar-azad-says-he-voted-against-delimitation-bill-seeks-correction-of-records",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "The News Minute"
       ],
       "aiGenerated": false
     },
@@ -4330,31 +4958,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-d78b25df699c",
-      "category": "Economy",
-      "language": "en",
-      "headline": "RBI set to deliver second consecutive rate hike amid inflation concerns",
-      "source": "Business Standard",
-      "publishedAt": "2026-12-03T03:28:44.000Z",
-      "threeLineSummary": [
-        "RBI set to deliver second consecutive rate hike amid inflation concerns (reported directly by Business Standard).",
-        "Of 40 economists surveyed by Bloomberg, 31 expect a quarter-point hike on Friday, while the rest foresee a sharper 50-basis-point increase that could mark the end of the tightening cycle",
-        "Tracked under Prosmack Economy desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Business Standard, this macroeconomic and fiscal update directly affects interest rates, taxation planning, inflation outlook, and enterprise budgets.",
-      "businessOpportunity": "Financial advisory content, compliance enablement, and budget-aligned pricing strategies for corporate and MSME clients.",
-      "politicalOrIndustryImplications": "Impacts borrowing costs, currency movement, consumer purchasing power, and fiscal policy expectations.",
-      "originalUrl": "https://www.business-standard.com/economy/news/rbi-set-to-deliver-second-consecutive-rate-hike-amid-inflation-concerns-126120300115_1.html",
-      "isBreaking": true,
-      "tags": [
-        "Economy",
-        "RBI & Policy",
-        "Macro",
-        "Business Standard"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-8f1396a9389d",
       "category": "India Politics",
       "language": "ta",
@@ -4551,6 +5154,31 @@
         "Markets",
         "Corporate",
         "Livemint"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-f99f5918320c",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "Bihar Congress Cross With RJD Over Delimitation Vote, Alliance On Brink",
+      "source": "NDTV",
+      "publishedAt": "2026-12-03T03:17:32.000Z",
+      "threeLineSummary": [
+        "Bihar Congress Cross With RJD Over Delimitation Vote, Alliance On Brink (reported directly by NDTV).",
+        "The state Congress has lashed out at the RJD over cross-voting and has called on the party leadership to review the nearly three-decade-old alliance.",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by NDTV, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.ndtv.com/india-news/delimitation-vote-cross-voting-misa-bharti-bihar-congress-cross-with-rjd-over-delimitation-vote-alliance-on-brink-12410104#publisher=newsstand",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "NDTV"
       ],
       "aiGenerated": false
     },
@@ -4955,31 +5583,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-4c4e8dde5668",
-      "category": "India Politics",
-      "language": "ta",
-      "headline": "கட்சிகளை உடைத்து தொகுதி மறுவரையறை மசோதாவுக்கு ஆதரவு திரட்டிய பாஜக: மாநிலங்களவையில் கார்கே குற்றச்சாட்டு",
-      "source": "Hindu Tamil Thisai",
-      "publishedAt": "2026-12-03T02:49:25.607Z",
-      "threeLineSummary": [
-        "கட்சிகளை உடைத்து தொகுதி மறுவரையறை மசோதாவுக்கு ஆதரவு திரட்டிய பாஜக: மாநிலங்களவையில் கார்கே குற்றச்சாட்டு — Hindu Tamil Thisai நேரடி செய்தி.",
-        "Hindu Tamil Thisai (hindutamil.in) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "Hindu Tamil Thisai வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://www.hindutamil.in/news/india/bjp-split-parties-to-gather-support-for-constituency-redelineation-bill-mallikarjun-kharge",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Hindu Tamil Thisai"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-f615383a30f6",
       "category": "Geopolitics",
       "language": "en",
@@ -5280,31 +5883,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-e5449b81d682",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "‘Said nothing about delimitation, SC/ST’: Kharge says Modi repeated 2023 speech on women's reservation",
-      "source": "Hindustan Times",
-      "publishedAt": "2026-12-03T02:33:59.000Z",
-      "threeLineSummary": [
-        "‘Said nothing about delimitation, SC/ST’: Kharge says Modi repeated 2023 speech on women's reservation (reported directly by Hindustan Times).",
-        "The Congress president says PM listed welfare schemes but did not explain how the three bills would affect seats, federalism and SC/ST rights.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.hindustantimes.com/india-news/said-nothing-about-delimitation-sc-st-kharge-says-modi-repeated-2023-speech-on-womens-reservation-101796261679119.html",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Hindustan Times"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-17d6d4ae2a1d",
       "category": "Technology",
       "language": "en",
@@ -5401,6 +5979,31 @@
         "Diplomacy",
         "World",
         "Deccan Chronicle"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-4e9faf26c709",
+      "category": "India Politics",
+      "language": "ta",
+      "headline": "மாநிலங்களவையில் பிஜு ஜனதா தளம் ஆதரவு",
+      "source": "Hindu Tamil Thisai",
+      "publishedAt": "2026-12-03T02:28:29.514Z",
+      "threeLineSummary": [
+        "மாநிலங்களவையில் பிஜு ஜனதா தளம் ஆதரவு — Hindu Tamil Thisai நேரடி செய்தி.",
+        "Hindu Tamil Thisai (hindutamil.in) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Hindu Tamil Thisai வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.hindutamil.in/news/india/biju-janata-dal-support-in-rajya-sabha",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Hindu Tamil Thisai"
       ],
       "aiGenerated": false
     },
@@ -6055,31 +6658,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-49aed9cfad10",
-      "category": "India Politics",
-      "language": "ta",
-      "headline": "தொகுதி மறுவரையறை மசோதாவுக்கு ஆதரவு... சரத் பவார் கட்சிக்கு வந்த சிக்கல்!",
-      "source": "News18 Tamil",
-      "publishedAt": "2026-12-03T01:57:29.000Z",
-      "threeLineSummary": [
-        "தொகுதி மறுவரையறை மசோதாவுக்கு ஆதரவு... சரத் பவார் கட்சிக்கு வந்த சிக்கல்! — News18 Tamil நேரடி செய்தி.",
-        "இந்தியா கூட்டணியில் தொடர்வதாகவும் சுப்ரியா சுலே விளக்கமளித்தார். தொகுதி மறுவரையறை மசோதாவுக்கு ஆதரவளித்தது குறித்து கூட்டணி கட்சிகளுடன் விவாதிக்க தயார் எனவும் சுப்ரியே சுலே தெரிவித்தார்.",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "News18 Tamil வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://tamil.news18.com/national/support-for-the-delimitation-bill-trouble-for-sharad-pawar-s-party-nw-mma-2267028.html",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "News18 Tamil"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-a4a537dedd53",
       "category": "Geopolitics",
       "language": "en",
@@ -6326,6 +6904,31 @@
         "Diplomacy",
         "World",
         "Daily Thanthi"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-43b417786134",
+      "category": "Geopolitics",
+      "language": "en",
+      "headline": "Trump may have a new name in mind for Hegseth's job",
+      "source": "The Economic Times",
+      "publishedAt": "2026-12-03T01:19:45.000Z",
+      "threeLineSummary": [
+        "Trump may have a new name in mind for Hegseth's job (reported directly by The Economic Times).",
+        "Published directly on The Economic Times (economictimes.indiatimes.com) under the Geopolitics desk.",
+        "Tracked under Prosmack Geopolitics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The Economic Times, this geopolitical development creates immediate ripple effects for global diplomacy, trade corridors, energy prices, and strategic alliances.",
+      "businessOpportunity": "Cross-border market risk planning, export brand positioning, and international trade compliance advisory.",
+      "politicalOrIndustryImplications": "Affects bilateral treaties, tariffs, foreign institutional flows, defence posture, and global supply-chain stability.",
+      "originalUrl": "https://economictimes.indiatimes.com/news/international/world-news/trump-explores-possible-replacements-for-pete-hegseth-considers-cia-chief-ratcliffe-and-ron-desantis-report/articleshow/136396566.cms",
+      "isBreaking": false,
+      "tags": [
+        "Geopolitics",
+        "Diplomacy",
+        "World",
+        "The Economic Times"
       ],
       "aiGenerated": false
     },
@@ -7630,6 +8233,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-f0d24d9389f6",
+      "category": "Business",
+      "language": "en",
+      "headline": "Woman turns $100 and a vacuum into a $467,000 cleaning business",
+      "source": "Times of India",
+      "publishedAt": "2026-12-02T22:30:00.000Z",
+      "threeLineSummary": [
+        "Woman turns $100 and a vacuum into a $467,000 cleaning business (reported directly by Times of India).",
+        "Published directly on Times of India (timesofindia.indiatimes.com) under the Business desk.",
+        "Tracked under Prosmack Business desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Times of India, this corporate and market movement signals shifting investor appetite, industry consolidation, and competitive positioning.",
+      "businessOpportunity": "Brand repositioning, enterprise B2B outreach, investor communication decks, and go-to-market campaigns for expanding companies.",
+      "politicalOrIndustryImplications": "Signals capital allocation trends, M&A momentum, market-share battles, and margin shifts across corporate sectors.",
+      "originalUrl": "https://timesofindia.indiatimes.com/world/us/after-struggling-to-find-a-job-for-seven-months-an-american-woman-started-a-cleaning-business-with-just-100-and-a-vacuum-from-home-it-went-on-to-generate-467000-in-annual-revenue/articleshow/136376560.cms",
+      "isBreaking": false,
+      "tags": [
+        "Business",
+        "Markets",
+        "Corporate",
+        "Times of India"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-d7c2482f5625",
       "category": "Technology",
       "language": "ta",
@@ -7751,31 +8379,6 @@
         "Tamil Nadu",
         "Governance",
         "Dinamani"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-5fe7e1cdf6ea",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "Delimitation Bills: Women BJP leaders celebrate in Kolkata",
-      "source": "The Hindu",
-      "publishedAt": "2026-12-02T22:08:09.000Z",
-      "threeLineSummary": [
-        "Delimitation Bills: Women BJP leaders celebrate in Kolkata (reported directly by The Hindu).",
-        "State BJP leaders welcome the Bill, thanking Prime Minister Narendra Modi and questioning the Opposition",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by The Hindu, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.thehindu.com/news/national/west-bengal/delimitation-bills-women-bjp-leaders-celebrate-in-kolkata/article71769483.ece",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "The Hindu"
       ],
       "aiGenerated": false
     },
@@ -7905,6 +8508,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-97590899f7d7",
+      "category": "TN Politics",
+      "language": "en",
+      "headline": "An MP who cross-voted had gone to Tamil Nadu to persuade MK Stalin to change mind",
+      "source": "Times of India",
+      "publishedAt": "2026-12-02T21:36:46.000Z",
+      "threeLineSummary": [
+        "An MP who cross-voted had gone to Tamil Nadu to persuade MK Stalin to change mind (reported directly by Times of India).",
+        "Published directly on Times of India (timesofindia.indiatimes.com) under the TN Politics desk.",
+        "Tracked under Prosmack TN Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Times of India, this Tamil Nadu political and governance development shapes state policy direction, party alliances, and public discourse across TN.",
+      "businessOpportunity": "Tamil Nadu public-affairs advisory, bilingual Tamil-English stakeholder communications, and regional policy alignment.",
+      "politicalOrIndustryImplications": "Influences TN alliance equations, Assembly priorities, district-level administration, and upcoming state electoral positioning.",
+      "originalUrl": "https://timesofindia.indiatimes.com/india/an-mp-who-cross-voted-had-gone-to-tamil-nadu-to-persuade-mk-stalin-to-change-mind/articleshow/136391344.cms",
+      "isBreaking": false,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Times of India"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-7cbb49f2e4b7",
       "category": "TN Politics",
       "language": "en",
@@ -7955,31 +8583,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-51f7ffc27f25",
-      "category": "TN Politics",
-      "language": "en",
-      "headline": "TN Share Of Seats Would Have Gone Down To 28, Stalin Says",
-      "source": "Deccan Chronicle",
-      "publishedAt": "2026-12-02T21:27:06.000Z",
-      "threeLineSummary": [
-        "TN Share Of Seats Would Have Gone Down To 28, Stalin Says (reported directly by Deccan Chronicle).",
-        "The old bill did not mention that the number of seats would be increased by 50 percent equally for all states as it had been done now and it would have led to the reduction of constituencies in State to 31 unlike the num",
-        "Tracked under Prosmack TN Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Deccan Chronicle, this Tamil Nadu political and governance development shapes state policy direction, party alliances, and public discourse across TN.",
-      "businessOpportunity": "Tamil Nadu public-affairs advisory, bilingual Tamil-English stakeholder communications, and regional policy alignment.",
-      "politicalOrIndustryImplications": "Influences TN alliance equations, Assembly priorities, district-level administration, and upcoming state electoral positioning.",
-      "originalUrl": "https://www.deccanchronicle.com/southern-states/tamil-nadu/tn-share-of-seats-would-have-gone-down-to-28-stalin-says-2010280",
-      "isBreaking": false,
-      "tags": [
-        "TN Politics",
-        "Tamil Nadu",
-        "Governance",
-        "Deccan Chronicle"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-74f08164d992",
       "category": "Geopolitics",
       "language": "ta",
@@ -8001,31 +8604,6 @@
         "Diplomacy",
         "World",
         "Dinamani"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-b782097f4574",
-      "category": "Geopolitics",
-      "language": "en",
-      "headline": "Lebanon extradites Syrian general to France over 2013 chemical attacks",
-      "source": "Al Jazeera",
-      "publishedAt": "2026-12-02T21:24:49.000Z",
-      "threeLineSummary": [
-        "Lebanon extradites Syrian general to France over 2013 chemical attacks (reported directly by Al Jazeera).",
-        "Lebanon extradited Bassam al-Hassan over alleged complicity in sarin attacks that killed 1,400 people in August 2013.",
-        "Tracked under Prosmack Geopolitics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Al Jazeera, this geopolitical development creates immediate ripple effects for global diplomacy, trade corridors, energy prices, and strategic alliances.",
-      "businessOpportunity": "Cross-border market risk planning, export brand positioning, and international trade compliance advisory.",
-      "politicalOrIndustryImplications": "Affects bilateral treaties, tariffs, foreign institutional flows, defence posture, and global supply-chain stability.",
-      "originalUrl": "https://www.aljazeera.com/news/2026/12/2/lebanon-extradites-syrian-general-to-france-over-2013-chemical-attacks?traffic_source=rss",
-      "isBreaking": false,
-      "tags": [
-        "Geopolitics",
-        "Diplomacy",
-        "World",
-        "Al Jazeera"
       ],
       "aiGenerated": false
     },
@@ -8176,31 +8754,6 @@
         "Parliament",
         "Governance",
         "Dinamani"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-87729978345d",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "It’s good: expelled JD(U) MLA Anant Singh on Lok Sabha clearing delimitation Bills",
-      "source": "The Hindu",
-      "publishedAt": "2026-12-02T21:07:03.000Z",
-      "threeLineSummary": [
-        "It’s good: expelled JD(U) MLA Anant Singh on Lok Sabha clearing delimitation Bills (reported directly by The Hindu).",
-        "An increase in the number of lawmakers ‘would mean more work being done for the people’, the five-term Mokama MLA says",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by The Hindu, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.thehindu.com/news/national/bihar/its-good-expelled-jdu-mla-anant-singh-on-lok-sabha-clearing-delimitation-bills/article71769127.ece",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "The Hindu"
       ],
       "aiGenerated": false
     },
@@ -9255,31 +9808,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-a04451ab7700",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "UP seat-sharing talks: Will SP gain the upper hand over Congress after delimitation vote?",
-      "source": "Hindustan Times",
-      "publishedAt": "2026-12-02T19:03:26.000Z",
-      "threeLineSummary": [
-        "UP seat-sharing talks: Will SP gain the upper hand over Congress after delimitation vote? (reported directly by Hindustan Times).",
-        "While Congress sought a substantial share, the Samajwadi party offered just 26 seats and then unilaterally announced its first list of five candidates.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.hindustantimes.com/india-news/up-seat-sharing-talks-will-sp-gain-the-upper-hand-over-congress-after-delimitation-vote-uttar-pradesh-assembly-elections-2027-news-101796238206848.html",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Hindustan Times"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-e0ec3c42c3c2",
       "category": "India Politics",
       "language": "en",
@@ -9851,31 +10379,6 @@
         "Parliament",
         "Governance",
         "The New Indian Express"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-7ff05ac96a31",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "Delimitation debate: Is Parliament losing its power?",
-      "source": "The Economic Times",
-      "publishedAt": "2026-12-02T17:41:18.000Z",
-      "threeLineSummary": [
-        "Delimitation debate: Is Parliament losing its power? (reported directly by The Economic Times).",
-        "Published directly on The Economic Times (economictimes.indiatimes.com) under the India Politics desk.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by The Economic Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://economictimes.indiatimes.com/opinion/et-commentary/delimitation-debate-is-parliament-losing-its-power/articleshow/136386038.cms",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "The Economic Times"
       ],
       "aiGenerated": false
     },
@@ -11455,6 +11958,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-fea266b41a85",
+      "category": "India Politics",
+      "language": "ta",
+      "headline": "PM Modi Speech | Delimitation | எம்பிக்கள் மனசாட்சிப்படி வாக்களிப்பது எப்படி துரோகமாகும்: PM Modi",
+      "source": "News18 Tamil",
+      "publishedAt": "2026-12-02T14:25:42.000Z",
+      "threeLineSummary": [
+        "PM Modi Speech | Delimitation | எம்பிக்கள் மனசாட்சிப்படி வாக்களிப்பது எப்படி துரோகமாகும்: PM Modi — News18 Tamil நேரடி செய்தி.",
+        "News18 Tamil (tamil.news18.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "News18 Tamil வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://tamil.news18.com/videos/tamil-nadu/pm-modi-speech-delimitation-pm-modi-2266922.html",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "News18 Tamil"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-7065603f13af",
       "category": "India Politics",
       "language": "ta",
@@ -12276,31 +12804,6 @@
         "Diplomacy",
         "World",
         "Hindu Tamil Thisai"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-dd279e2114f1",
-      "category": "India Politics",
-      "language": "ta",
-      "headline": "Delimitation: `சிறையில் இருக்கும் எம்.பி இன்ஜினீயர் ரஷீத் ஆதரவாக வாக்களித்தாரா?' கட்சி சொல்வதென்ன?",
-      "source": "Vikatan",
-      "publishedAt": "2026-12-02T12:16:16.638Z",
-      "threeLineSummary": [
-        "Delimitation: `சிறையில் இருக்கும் எம்.பி இன்ஜினீயர் ரஷீத் ஆதரவாக வாக்களித்தாரா?' கட்சி சொல்வதென்ன? — Vikatan நேரடி செய்தி.",
-        "Vikatan (vikatan.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "Vikatan வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://www.vikatan.com/government-and-politics/who-did-imprisoned-mp-engineer-rashid-vote-for-controversy-and-clarification",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Vikatan"
       ],
       "aiGenerated": false
     },
@@ -13280,31 +13783,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-08820e84632a",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "Cong opposing women's bill to deny Modi credit: FM",
-      "source": "The Economic Times",
-      "publishedAt": "2026-12-02T11:18:43.000Z",
-      "threeLineSummary": [
-        "Cong opposing women's bill to deny Modi credit: FM (reported directly by The Economic Times).",
-        "Published directly on The Economic Times (economictimes.indiatimes.com) under the India Politics desk.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by The Economic Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://economictimes.indiatimes.com/news/politics-and-nation/doesnt-want-modi-to-get-credit-sitharaman-targets-congress-in-rajya-sabha-over-womens-quota/articleshow/136371341.cms",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "The Economic Times"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-fec0af202141",
       "category": "India Politics",
       "language": "en",
@@ -13430,31 +13908,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-1604f53479ac",
-      "category": "TN Politics",
-      "language": "ta",
-      "headline": "தொகுதி மறுவரையறை விவகாரம்: திமுக மீது அமைச்சர் ஆதவ் அர்ஜுனா கடும் தாக்கு",
-      "source": "Daily Thanthi",
-      "publishedAt": "2026-12-02T11:15:18.000Z",
-      "threeLineSummary": [
-        "தொகுதி மறுவரையறை விவகாரம்: திமுக மீது அமைச்சர் ஆதவ் அர்ஜுனா கடும் தாக்கு — Daily Thanthi நேரடி செய்தி.",
-        "சென்னை, தொகுதி மறுவரையறை விவகாரத்தில் கருணாநிதிக்கு இருந்த தெளிவு திமுகவுக்கு இப்போது ஏன் இல்லை? என அமைச்சர் ஆதவ் அர்ஜுனா கேள்வி எழுப்பியுள்ளார். சென்னையில் செய்தியாளர்களுக்கு பேட்டி அளித்த அமைச்சர் ஆதவ் அர்ஜுனா கூறியதாவ",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "Daily Thanthi வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://www.dailythanthi.com/news/tamilnadu/constituency-redelineation-issue-minister-adhav-arjuna-attacks-dmk",
-      "isBreaking": false,
-      "tags": [
-        "TN Politics",
-        "Tamil Nadu",
-        "Governance",
-        "Daily Thanthi"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-9c8fbd6f2f8f",
       "category": "India Politics",
       "language": "en",
@@ -13476,6 +13929,31 @@
         "Parliament",
         "Governance",
         "NDTV"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-2c103949acb4",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "Misha Bharti appears on list of MPs who cross-voted hours after denying support to delimitation",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-02T11:12:36.000Z",
+      "threeLineSummary": [
+        "Misha Bharti appears on list of MPs who cross-voted hours after denying support to delimitation (reported directly by Hindustan Times).",
+        "The cross-voting came as the BJP-led government secured the Lok Sabha's approval for the delimitation bill with 363 votes in favour.",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.hindustantimes.com/india-news/misa-bharti-among-mps-who-cross-voted-on-delimitation-bill-full-list-misha-bharti-101796209733482.html",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Hindustan Times"
       ],
       "aiGenerated": false
     },
@@ -14730,6 +15208,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-600b4a5a89db",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "BJP plans grand celebration after passage of delimitation-linked bills",
+      "source": "Hindustan Times",
+      "publishedAt": "2026-12-02T10:09:50.000Z",
+      "threeLineSummary": [
+        "BJP plans grand celebration after passage of delimitation-linked bills (reported directly by Hindustan Times).",
+        "Women from across Delhi-National Capital Region will gather at the BJP headquarters on Thursday to greet Narendra Modi",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.hindustantimes.com/india-news/bjp-plans-grand-celebration-after-passage-of-delimitation-linked-bills-101796206190474.html",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Hindustan Times"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-9590e38404e6",
       "category": "TN Politics",
       "language": "ta",
@@ -15855,31 +16358,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-31f738a900df",
-      "category": "India Politics",
-      "language": "ta",
-      "headline": "இந்தியா கூட்டணியில் தொடர்கிறோம்.. டி-லிமிடேஷனுக்கு ஆதரவாக வாக்களித்த பின் NCP எம்.பி சுப்ரியா சுலே விளக்கம்..",
-      "source": "News18 Tamil",
-      "publishedAt": "2026-12-02T09:19:24.000Z",
-      "threeLineSummary": [
-        "இந்தியா கூட்டணியில் தொடர்கிறோம்.. டி-லிமிடேஷனுக்கு ஆதரவாக வாக்களித்த பின் NCP எம்.பி சுப்ரியா சுலே விளக்கம்.. — News18 Tamil நேரடி செய்தி.",
-        "தங்கள் கட்சி முன்வைத்த மூன்று முக்கியக் கோரிக்கைகளை ஏற்றுக்கொள்வதாக மத்திய அரசு உறுதி அளித்த பிறகே இந்த மசோதாவிற்கு ஆதரவு அளிக்க முடிவு செய்யப்பட்டதாக சுப்ரியா சுலே தெரிவித்துள்ளார்.",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "News18 Tamil வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://tamil.news18.com/national/i-am-with-india-bloc-dont-know-about-congress-supriya-sule-amid-alliance-speculation-abm-ws-l-2266643.html",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "News18 Tamil"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-f47a0bb6cae0",
       "category": "Technology",
       "language": "en",
@@ -15926,31 +16404,6 @@
         "Markets",
         "Corporate",
         "Times of India"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-0e3c0c3443f7",
-      "category": "TN Politics",
-      "language": "ta",
-      "headline": "தொகுதி மறுவரையறை மசோதாவுக்கு பிஜு ஜனதா தளம் ஆதரவு",
-      "source": "Hindu Tamil Thisai",
-      "publishedAt": "2026-12-02T09:12:25.437Z",
-      "threeLineSummary": [
-        "தொகுதி மறுவரையறை மசோதாவுக்கு பிஜு ஜனதா தளம் ஆதரவு — Hindu Tamil Thisai நேரடி செய்தி.",
-        "Hindu Tamil Thisai (hindutamil.in) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட TN Politics செய்தி.",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "Hindu Tamil Thisai வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://www.hindutamil.in/news/india/biju-janata-dal-president-naveen-patnaik-chaired-a-meeting-with-party-leaders-and-decided-to-support-the-delimitation-bill",
-      "isBreaking": false,
-      "tags": [
-        "TN Politics",
-        "Tamil Nadu",
-        "Governance",
-        "Hindu Tamil Thisai"
       ],
       "aiGenerated": false
     },
@@ -16551,6 +17004,31 @@
         "AI",
         "Digital",
         "Livemint"
+      ],
+      "aiGenerated": false
+    },
+    {
+      "id": "paper-ba8dbe5886ef",
+      "category": "TN Politics",
+      "language": "ta",
+      "headline": "தமிழக நலன்களில் தவெக ஒருபோதும் விட்டுக்கொடுக்காது - அமைச்சர் ஆதவ்",
+      "source": "Maalaimalar",
+      "publishedAt": "2026-12-02T08:28:43.000Z",
+      "threeLineSummary": [
+        "தமிழக நலன்களில் தவெக ஒருபோதும் விட்டுக்கொடுக்காது - அமைச்சர் ஆதவ் — Maalaimalar நேரடி செய்தி.",
+        "ஜெயலலிதா மறைவிற்கு பின் அவர் எதிர்த்தவை அனைத்தும் அமலுக்கு வந்தன என்று அமைச்சர் ஆதவ் அர்ஜுனா கூறினார். சென்னையில் நடைபெறும் தமிழக கேபிள் டிவி ஆபரேட்டர்கள் பொதுநலச் சங்க வெள்ளி விழாவில் அமைச்சர் ஆதவ் அர்ஜுனா பேசியதாவது: *",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Maalaimalar வெளியிட்டுள்ள இந்த நேரடி செய்தி TN Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "TN Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.maalaimalar.com/news/tamilnadu/aadhav-arjuna-says-tvk-will-never-compromise-on-tamil-nadus-interests",
+      "isBreaking": false,
+      "tags": [
+        "TN Politics",
+        "Tamil Nadu",
+        "Governance",
+        "Maalaimalar"
       ],
       "aiGenerated": false
     },
@@ -19905,6 +20383,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-719455527159",
+      "category": "India Politics",
+      "language": "ta",
+      "headline": "Delimitation: லாலு மகள் மிசா பாரதி தொகுதி மறுவரையறை மசோதாவிற்கு ஆதரவாக வாக்களித்தாரா?",
+      "source": "Vikatan",
+      "publishedAt": "2026-12-02T05:31:37.433Z",
+      "threeLineSummary": [
+        "Delimitation: லாலு மகள் மிசா பாரதி தொகுதி மறுவரையறை மசோதாவிற்கு ஆதரவாக வாக்களித்தாரா? — Vikatan நேரடி செய்தி.",
+        "Vikatan (vikatan.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
+        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
+      ],
+      "whyItMatters": "Vikatan வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
+      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
+      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
+      "originalUrl": "https://www.vikatan.com/government-and-politics/did-lalus-daughter-misa-bharti-vote-in-favor-of-delimitation-bill",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "Vikatan"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-effd7d2b537c",
       "category": "TN Politics",
       "language": "ta",
@@ -21351,31 +21854,6 @@
         "Tamil Nadu",
         "Governance",
         "Hindu Tamil Thisai"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-1bcd2f55d70b",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "RJD cross voting controversy puts Congress ties under strain in Bihar",
-      "source": "Hindustan Times",
-      "publishedAt": "2026-12-02T03:10:00.000Z",
-      "threeLineSummary": [
-        "RJD cross voting controversy puts Congress ties under strain in Bihar (reported directly by Hindustan Times).",
-        "The controversy arose after reports claimed that three of RJD’s four Lok Sabha MPs, Misa Bharti, Abhay Kumar Sinha and Surendra Prasad Yadav, had voted in favour of Constitution amendment bill",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by Hindustan Times, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.hindustantimes.com/india-news/rjd-cross-voting-controversy-puts-congress-ties-under-strain-in-bihar-101796180985804.html",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Hindustan Times"
       ],
       "aiGenerated": false
     },
@@ -24805,31 +25283,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-ee1c210f308a",
-      "category": "India Politics",
-      "language": "ta",
-      "headline": "கோரிக்கைகளை வலியுறுத்தி மறியலில் ஈடுபட்ட இந்திய கம்யூனிஸ்ட் கட்சியினா் 120 போ் கைது",
-      "source": "Dinamani",
-      "publishedAt": "2026-12-01T19:51:22.070Z",
-      "threeLineSummary": [
-        "கோரிக்கைகளை வலியுறுத்தி மறியலில் ஈடுபட்ட இந்திய கம்யூனிஸ்ட் கட்சியினா் 120 போ் கைது — Dinamani நேரடி செய்தி.",
-        "Dinamani (dinamani.com) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "Dinamani வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://www.dinamani.com/all-editions/edition-coimbatore/coimbatore/2026/Dec/01/%E0%AE%95%E0%AF%8B%E0%AE%B0%E0%AE%BF%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AF%88%E0%AE%95%E0%AE%B3%E0%AF%88-%E0%AE%B5%E0%AE%B2%E0%AE%BF%E0%AE%AF%E0%AF%81%E0%AE%B1%E0%AF%81%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AE%BF-%E0%AE%AE%E0%AE%B1%E0%AE%BF%E0%AE%AF%E0%AE%B2%E0%AE%BF%E0%AE%B2%E0%AF%8D-%E0%AE%88%E0%AE%9F%E0%AF%81%E0%AE%AA%E0%AE%9F%E0%AF%8D%E0%AE%9F-%E0%AE%87%E0%AE%A8%E0%AF%8D%E0%AE%A4%E0%AE%BF%E0%AE%AF-%E0%AE%95%E0%AE%AE%E0%AF%8D%E0%AE%AF%E0%AF%82%E0%AE%A9%E0%AE%BF%E0%AE%B8%E0%AF%8D%E0%AE%9F%E0%AF%8D-%E0%AE%95%E0%AE%9F%E0%AF%8D%E0%AE%9A%E0%AE%BF%E0%AE%AF%E0%AE%BF%E0%AE%A9%E0%AE%BE%E0%AF%8D-120-%E0%AE%AA%E0%AF%87%E0%AE%BE%E0%AF%8D-%E0%AE%95%E0%AF%88%E0%AE%A4%E0%AF%81",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Dinamani"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-3a2432fe7d31",
       "category": "India Politics",
       "language": "en",
@@ -26880,6 +27333,31 @@
       "aiGenerated": false
     },
     {
+      "id": "paper-11e8f08e18ac",
+      "category": "India Politics",
+      "language": "en",
+      "headline": "TN increase in Lok Sabha seats higher than Karnataka’s after delimitation: DK Shivakumar",
+      "source": "The News Minute",
+      "publishedAt": "2026-12-01T15:16:37.349Z",
+      "threeLineSummary": [
+        "TN increase in Lok Sabha seats higher than Karnataka’s after delimitation: DK Shivakumar (reported directly by The News Minute).",
+        "Published directly on The News Minute (thenewsminute.com) under the India Politics desk.",
+        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
+      ],
+      "whyItMatters": "Reported directly by The News Minute, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
+      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
+      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
+      "originalUrl": "https://www.thenewsminute.com/karnataka/tn-increase-in-lok-sabha-seats-higher-than-karnatakas-after-delimitation-dk-shivakumar",
+      "isBreaking": false,
+      "tags": [
+        "India Politics",
+        "Parliament",
+        "Governance",
+        "The News Minute"
+      ],
+      "aiGenerated": false
+    },
+    {
       "id": "paper-547d370159e8",
       "category": "India Politics",
       "language": "en",
@@ -27280,31 +27758,6 @@
       "aiGenerated": false
     },
     {
-      "id": "paper-0ef22484ec8b",
-      "category": "India Politics",
-      "language": "ta",
-      "headline": "மசோதாவுக்கு ஆதரவாக வாக்களிக்க பாஜக எம்.பி.க்கள் பணம் கொடுத்ததாக காங்கிரஸ் குற்றச்சாட்டு",
-      "source": "Hindu Tamil Thisai",
-      "publishedAt": "2026-12-01T14:17:09.767Z",
-      "threeLineSummary": [
-        "மசோதாவுக்கு ஆதரவாக வாக்களிக்க பாஜக எம்.பி.க்கள் பணம் கொடுத்ததாக காங்கிரஸ் குற்றச்சாட்டு — Hindu Tamil Thisai நேரடி செய்தி.",
-        "Hindu Tamil Thisai (hindutamil.in) இணையதளத்திலிருந்து நேரடியாக சேகரிக்கப்பட்ட India Politics செய்தி.",
-        "தொடர்புடைய துறைகள் மற்றும் முடிவெடுப்பவர்கள் இந்த தகவலை கண்காணித்து வருகின்றனர்."
-      ],
-      "whyItMatters": "Hindu Tamil Thisai வெளியிட்டுள்ள இந்த நேரடி செய்தி India Politics துறையின் தற்போதைய போக்குகளையும் கொள்கை முடிவுகளையும் பிரதிபலிக்கிறது.",
-      "businessOpportunity": "India Politics துறையில் உருவாகும் புதிய தேவைகளுக்கு ஏற்ப பிராண்ட் வியூகம், வாடிக்கையாளர் தொடர்பு மற்றும் சந்தை விரிவாக்க வாய்ப்புகளை பயன்படுத்தலாம்.",
-      "politicalOrIndustryImplications": "தமிழ்நாடு மற்றும் இந்திய அளவில் துறைசார் திட்டமிடல், முதலீடுகள் மற்றும் கொள்கை மாற்றங்களில் தாக்கத்தை ஏற்படுத்தக்கூடும்.",
-      "originalUrl": "https://www.hindutamil.in/news/india/congress-alleges-bjp-mps-offered-money-for-votes-in-favor-of-a-bill",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "Hindu Tamil Thisai"
-      ],
-      "aiGenerated": false
-    },
-    {
       "id": "paper-612befb474c6",
       "category": "TN Politics",
       "language": "ta",
@@ -27426,31 +27879,6 @@
         "Markets",
         "Corporate",
         "Business Standard"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-10d5c1e116fd",
-      "category": "Business",
-      "language": "en",
-      "headline": "Global markets show mixed trends following tech-driven gains on Wall Street; Sensex falls 538 points",
-      "source": "The New Indian Express",
-      "publishedAt": "2026-12-01T13:59:38.000Z",
-      "threeLineSummary": [
-        "Global markets show mixed trends following tech-driven gains on Wall Street; Sensex falls 538 points (reported directly by The New Indian Express).",
-        "World shares were mixed Tuesday after technology stocks drove gains on Wall Street, while US futures edged higher. Oil prices rose more than 1 per cent as attacks resumed in the Strait of Hormuz. In early European tradin",
-        "Tracked under Prosmack Business desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by The New Indian Express, this corporate and market movement signals shifting investor appetite, industry consolidation, and competitive positioning.",
-      "businessOpportunity": "Brand repositioning, enterprise B2B outreach, investor communication decks, and go-to-market campaigns for expanding companies.",
-      "politicalOrIndustryImplications": "Signals capital allocation trends, M&A momentum, market-share battles, and margin shifts across corporate sectors.",
-      "originalUrl": "https://www.newindianexpress.com/business/2026/Dec/01/global-markets-show-mixed-trends-following-tech-driven-gains-on-wall-street-sensex-falls-538-points",
-      "isBreaking": false,
-      "tags": [
-        "Business",
-        "Markets",
-        "Corporate",
-        "The New Indian Express"
       ],
       "aiGenerated": false
     },
@@ -27901,31 +28329,6 @@
         "Parliament",
         "Governance",
         "Hindustan Times"
-      ],
-      "aiGenerated": false
-    },
-    {
-      "id": "paper-391e6ecc8a63",
-      "category": "India Politics",
-      "language": "en",
-      "headline": "'BJP could redraw seats to win seats in TN’: Sasikanth Senthil interview on delimitation",
-      "source": "The News Minute",
-      "publishedAt": "2026-12-01T12:51:21.187Z",
-      "threeLineSummary": [
-        "'BJP could redraw seats to win seats in TN’: Sasikanth Senthil interview on delimitation (reported directly by The News Minute).",
-        "Published directly on The News Minute (thenewsminute.com) under the India Politics desk.",
-        "Tracked under Prosmack India Politics desk for strategic business and policy monitoring."
-      ],
-      "whyItMatters": "Reported directly by The News Minute, this Indian political development shapes national policy direction, parliamentary legislation, and state-centre coordination.",
-      "businessOpportunity": "Public-affairs advisory, strategic communication campaigns, and civic stakeholder engagement programs aligned with national policy shifts.",
-      "politicalOrIndustryImplications": "Influences national alliance alignments, parliamentary debates, constitutional rulings, and state-centre political dynamics.",
-      "originalUrl": "https://www.thenewsminute.com/videos/bjp-could-redraw-seats-to-win-seats-in-tn-sasikanth-senthil-interview-on-delimitation",
-      "isBreaking": false,
-      "tags": [
-        "India Politics",
-        "Parliament",
-        "Governance",
-        "The News Minute"
       ],
       "aiGenerated": false
     },
@@ -29335,6 +29738,6 @@
   "savedArticles": [],
   "dailyBriefings": [],
   "workSchedules": [],
-  "_savedAt": 1796273678368,
+  "_savedAt": 1796275773063,
   "_crmSavedAt": 1796273678368
 }

@@ -17,9 +17,12 @@ import {
   connectGoogleDriveViaRedirect,
   disconnectGoogleDrive,
   DriveAuthSnapshot,
+  DrivePendingSyncState,
   getDriveAuthState,
+  getDriveSyncState,
   getFirebaseProjectId,
   subscribeDriveAuth,
+  subscribeDriveSyncState,
 } from '../lib/googleDrive';
 import {
   classifyDriveAuthError,
@@ -80,6 +83,7 @@ export const GoogleSignInButton: React.FC<{
 
 export const GoogleDriveBar: React.FC<GoogleDriveBarProps> = ({ onToast, compact = false }) => {
   const [driveAuth, setDriveAuth] = useState<DriveAuthSnapshot>(() => getDriveAuthState());
+  const [syncState, setSyncState] = useState<DrivePendingSyncState>(() => getDriveSyncState());
   const [busy, setBusy] = useState(false);
   const [authIssue, setAuthIssue] = useState<DriveAuthErrorDiagnosis | null>(null);
   const [copiedDomain, setCopiedDomain] = useState(false);
@@ -93,7 +97,7 @@ export const GoogleDriveBar: React.FC<GoogleDriveBarProps> = ({ onToast, compact
     });
 
   useEffect(() => {
-    return subscribeDriveAuth((state) => {
+    const unsubAuth = subscribeDriveAuth((state) => {
       setDriveAuth(state);
       if (state.connected) {
         setAuthIssue(null);
@@ -101,6 +105,13 @@ export const GoogleDriveBar: React.FC<GoogleDriveBarProps> = ({ onToast, compact
         setAuthIssue(diagnoseError(state.redirectError));
       }
     });
+    const unsubSync = subscribeDriveSyncState((state) => {
+      setSyncState(state);
+    });
+    return () => {
+      unsubAuth();
+      unsubSync();
+    };
   }, []);
 
   const handleConnect = async () => {
@@ -190,16 +201,37 @@ export const GoogleDriveBar: React.FC<GoogleDriveBarProps> = ({ onToast, compact
               <h2 className="font-display text-xs sm:text-sm font-bold text-neutral-950">
                 Google Drive Project Files
               </h2>
-              {driveAuth.connected && (
+              {driveAuth.connected ? (
                 <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
                   Connected
+                </span>
+              ) : driveAuth.sessionExpired ? (
+                <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                  Reconnect Needed
+                </span>
+              ) : null}
+              {syncState.pendingCount > 0 && !syncState.syncing && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                  {syncState.pendingCount} Queued Locally
                 </span>
               )}
             </div>
             <p className="mt-0.5 text-xs leading-relaxed text-neutral-500 sm:truncate">
               {driveAuth.connected
-                ? `Signed in as ${driveAuth.email || 'Google Account'} · Files save into Employee Name / Date / Project Name folders in Prosmack Drive.`
-                : 'Sign in with Google to organize uploads into Employee Name / Date / Project Name folders in Prosmack Drive and view Drive files in-app.'}
+                ? syncState.syncing
+                  ? `Moving ${syncState.currentIndex}/${syncState.totalCount} local file(s) to Google Drive: ${syncState.currentFileName || '...'}`
+                  : `Signed in as ${driveAuth.email || 'Google Account'} · Files save into Employee Name / Date / Project Name folders in Prosmack Drive.`
+                : driveAuth.sessionExpired && driveAuth.signedInEmail
+                  ? `Google Drive token expired for ${driveAuth.signedInEmail}. Reconnect to upload${
+                      syncState.pendingCount > 0 ? ` and move ${syncState.pendingCount} local file(s) to Drive.` : '.'
+                    }`
+                  : syncState.pendingCount > 0
+                    ? `${syncState.pendingCount} uploaded ${
+                        syncState.pendingCount === 1 ? 'file is' : 'files are'
+                      } saved locally — sign in with Google to move ${
+                        syncState.pendingCount === 1 ? 'it' : 'them'
+                      } to Google Drive automatically.`
+                    : 'Sign in with Google to organize uploads into Employee Name / Date / Project Name folders in Prosmack Drive and view Drive files in-app.'}
             </p>
           </div>
         </div>
@@ -227,10 +259,24 @@ export const GoogleDriveBar: React.FC<GoogleDriveBarProps> = ({ onToast, compact
               </button>
             </>
           ) : (
-            <GoogleSignInButton onClick={handleConnect} disabled={busy} />
+            <GoogleSignInButton
+              onClick={handleConnect}
+              disabled={busy}
+              label={driveAuth.sessionExpired ? 'Reconnect Google Drive' : 'Sign in with Google'}
+            />
           )}
         </div>
       </div>
+
+      {syncState.syncing && (
+        <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-medium text-emerald-900">
+          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-emerald-700" />
+          <span className="truncate">
+            Moving locally uploaded files to Google Drive ({syncState.currentIndex}/{syncState.totalCount}):{' '}
+            <strong className="font-semibold">{syncState.currentFileName}</strong>
+          </span>
+        </div>
+      )}
 
       {authIssue && !driveAuth.connected && (
         <div

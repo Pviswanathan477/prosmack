@@ -28,6 +28,8 @@ import { apiRequest, getAuthToken } from '../lib/api';
 import {
   deleteDriveFile,
   getDriveAccessToken,
+  getDriveAuthState,
+  subscribeDriveAuth,
   uploadFileToProjectDriveFolder,
 } from '../lib/googleDrive';
 import {
@@ -124,6 +126,11 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
   );
 
   const [clockTick, setClockTick] = useState(() => Date.now());
+  const [driveConnected, setDriveConnected] = useState(() => getDriveAuthState().connected);
+
+  useEffect(() => {
+    return subscribeDriveAuth((state) => setDriveConnected(state.connected));
+  }, []);
 
   useEffect(() => {
     const id = window.setInterval(() => setClockTick(Date.now()), 60_000);
@@ -330,8 +337,8 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
         await onRefresh();
         onToast(
           files.length === 1
-            ? `Uploaded "${files[0].name}" locally (${hierarchy.fullPath}). Sign in with Google above to upload to Google Drive.`
-            : `Uploaded ${files.length} files locally (${hierarchy.fullPath}). Sign in with Google above to upload to Google Drive.`
+            ? `Saved "${files[0].name}" locally (${hierarchy.fullPath}). It will move to Google Drive automatically once you sign in with Google.`
+            : `Saved ${files.length} files locally (${hierarchy.fullPath}). They will move to Google Drive automatically once you sign in with Google.`
         );
       }
     } catch (err) {
@@ -865,11 +872,17 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
                                     Upload Multiple Files (No Count or Size Limit)
                                   </p>
                                   <p className="text-[11px] text-neutral-500">
-                                    Images, ZIP, PDF, DOC/DOCX, Excel, Video &amp; all formats · Drive Path:{' '}
+                                    Images, ZIP, PDF, DOC/DOCX, Excel, Video &amp; all formats ·{' '}
+                                    {driveConnected ? 'Google Drive Path:' : 'Queued for Drive Path:'}{' '}
                                     <span className="font-mono text-neutral-700">
                                       {resolveEmployeeDateProjectPath(currentUser.name, task.clientOrProject, task.title).fullPath}
                                     </span>
                                   </p>
+                                  {!driveConnected && (
+                                    <p className="mt-0.5 text-[11px] font-medium text-amber-800">
+                                      Not signed in to Google Drive yet — files save locally first and automatically move to Drive after you sign in above.
+                                    </p>
+                                  )}
                                 </div>
                                 <label className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-900 hover:border-[#E10613] hover:text-[#E10613] transition-colors">
                                   <Upload className="h-3.5 w-3.5" />
@@ -1001,12 +1014,20 @@ export const EmployeeCrmPanel: React.FC<EmployeeCrmPanelProps> = ({
                                           </span>
                                         </>
                                       )}
-                                      {att.storageProvider === 'google_drive' && (
+                                      {att.storageProvider === 'google_drive' ? (
                                         <>
                                           <span>·</span>
                                           <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-700">
                                             <HardDrive className="h-2.5 w-2.5" />
                                             Google Drive
+                                          </span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <span>·</span>
+                                          <span className="inline-flex items-center gap-0.5 font-semibold text-amber-700">
+                                            <HardDrive className="h-2.5 w-2.5" />
+                                            Local · Queued for Drive
                                           </span>
                                         </>
                                       )}

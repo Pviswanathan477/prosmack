@@ -34,11 +34,16 @@ import {
   reclassifyAndFilterArticles,
 } from './server/newspaperCollector.js';
 import {
+  buildClearDriveSessionCookie,
   buildClearSessionCookie,
+  buildDriveSessionCookie,
   buildSessionCookie,
+  DRIVE_SESSION_COOKIE_NAME,
   parseCookieHeader,
+  sealDriveTokenPayload,
   sealWorkspaceCheckpoint,
   SESSION_COOKIE_NAME,
+  unsealDriveTokenPayload,
   unsealWorkspaceCheckpoint,
 } from './server/persistence.js';
 import {
@@ -133,6 +138,31 @@ const unlimitedUpload = multer({
 function isRequestHttps(req: Request): boolean {
   const proto = String(req.headers['x-forwarded-proto'] || '').toLowerCase();
   return Boolean(req.secure || proto === 'https');
+}
+
+function verifySameOriginMutation(req: Request): boolean {
+  if (req.headers.authorization || req.headers['x-prosmack-token'] || req.headers['x-requested-with']) {
+    return true;
+  }
+  const hostHeader = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase();
+  if (!hostHeader) return true;
+  const originHeader = req.headers.origin;
+  if (typeof originHeader === 'string' && originHeader.trim()) {
+    try {
+      return new URL(originHeader).host.toLowerCase() === hostHeader;
+    } catch {
+      return false;
+    }
+  }
+  const refererHeader = req.headers.referer;
+  if (typeof refererHeader === 'string' && refererHeader.trim()) {
+    try {
+      return new URL(refererHeader).host.toLowerCase() === hostHeader;
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 function extractBearer(req: Request): string | undefined {
@@ -360,7 +390,70 @@ export function createApp(): express.Express {
   });
 
   app.post('/api/auth/logout', (req, res) => {
-    res.setHeader('Set-Cookie', buildClearSessionCookie(isRequestHttps(req)));
+    const isHttps = isRequestHttps(req);
+    res.setHeader('Set-Cookie', [
+      buildClearSessionCookie(isHttps),
+      buildClearDriveSessionCookie(isHttps),
+    ]);
+    res.json({ ok: true });
+  });
+
+  app.get('/api/drive/session', requireAuth, (req: AuthedRequest, res) => {
+    const cookies = parseCookieHeader(req.headers.cookie);
+    const rawSealed = cookies[DRIVE_SESSION_COOKIE_NAME];
+    const unsealed = unsealDriveTokenPayload(rawSealed);
+    if (!unsealed || unsealed.userId !== req.session!.userId || unsealed.expiresAt <= Date.now()) {
+      res.json({ connected: false, accessToken: null, email: null, displayName: null, expiresAt: null });
+      return;
+    }
+    res.json({
+      connected: true,
+      accessToken: unsealed.accessToken,
+      email: unsealed.email || null,
+      displayName: unsealed.displayName || null,
+      expiresAt: unsealed.expiresAt,
+    });
+  });
+
+  app.post('/api/drive/session', requireAuth, (req: AuthedRequest, res) => {
+    if (!verifySameOriginMutation(req)) {
+      res.status(403).json({ error: 'Cross-origin Drive session update rejected.' });
+      return;
+    }
+    const body = req.body as {
+      accessToken?: unknown;
+      email?: unknown;
+      displayName?: unknown;
+      expiresInSeconds?: unknown;
+    };
+    const accessToken = typeof body?.accessToken === 'string' ? body.accessToken.trim() : '';
+    if (!accessToken || accessToken.length > 4096 || /\s/.test(accessToken)) {
+      res.status(400).json({ error: 'Valid Google Drive access token is required.' });
+      return;
+    }
+    const rawTtl = Number(body?.expiresInSeconds);
+    const ttlSeconds = Number.isFinite(rawTtl) ? Math.max(60, Math.min(3600, Math.round(rawTtl))) : 3300;
+    const expiresAt = Date.now() + ttlSeconds * 1000;
+    const email = typeof body?.email === 'string' ? body.email.trim().slice(0, 180) : undefined;
+    const displayName = typeof body?.displayName === 'string' ? body.displayName.trim().slice(0, 120) : undefined;
+
+    const sealed = sealDriveTokenPayload({
+      userId: req.session!.userId,
+      accessToken,
+      email,
+      displayName,
+      expiresAt,
+    });
+    res.setHeader('Set-Cookie', buildDriveSessionCookie(sealed, isRequestHttps(req), ttlSeconds));
+    res.json({ connected: true, expiresAt });
+  });
+
+  app.post('/api/drive/session/logout', (req, res) => {
+    if (!verifySameOriginMutation(req)) {
+      res.status(403).json({ error: 'Cross-origin Drive sign-out rejected.' });
+      return;
+    }
+    res.setHeader('Set-Cookie', buildClearDriveSessionCookie(isRequestHttps(req)));
     res.json({ ok: true });
   });
 
@@ -1648,6 +1741,126 @@ export function createApp(): express.Express {
     });
 
     res.status(201).json({ attachments: createdAttachments, task });
+  });
+
+  // Promote a locally stored task attachment into Google Drive storage after Drive sign-in
+  app.post('/api/tasks/:id/attachments/:attachmentId/promote-drive', requireAuth, (req: AuthedRequest, res) => {
+    const db = loadDb();
+    const task = db.tasks.find((t) => t.id === req.params.id);
+    if (!task) {
+      res.status(404).json({ error: 'Task not found.' });
+      return;
+    }
+    if (req.session!.role === UserRole.EMPLOYEE && task.assignedToId !== req.session!.userId) {
+      res.status(403).json({ error: 'You can only move attachments on your own tasks.' });
+      return;
+    }
+
+    const attachment = task.attachments.find((a) => a.id === req.params.attachmentId);
+    if (!attachment) {
+      res.status(404).json({ error: 'Attachment not found.' });
+      return;
+    }
+
+    const body = req.body as {
+      driveFileId?: string;
+      driveFolderId?: string;
+      driveProjectFolder?: string;
+      driveDateFolder?: string;
+      driveParentPath?: string;
+      driveWebViewLink?: string;
+      fileName?: string;
+      mimeType?: string;
+      sizeBytes?: number;
+    };
+
+    if (!isValidDriveId(body?.driveFileId)) {
+      res.status(400).json({ error: 'Invalid Google Drive file ID supplied.' });
+      return;
+    }
+
+    const cleanDriveId = body.driveFileId.trim();
+    const oldStoredName = attachment.storedName;
+    const wasLocal = attachment.storageProvider !== 'google_drive';
+
+    const defaultHierarchy = resolveEmployeeDateProjectPath(
+      attachment.uploadedByName || task.assignedToName || req.session!.name,
+      task.clientOrProject,
+      task.title,
+      new Date(attachment.uploadedAt || Date.now())
+    );
+    const projectFolder = sanitizeDriveFolderName(
+      body.driveProjectFolder || attachment.driveProjectFolder || defaultHierarchy.projectFolder
+    );
+    const dateFolder = sanitizeDriveFolderName(
+      body.driveDateFolder || attachment.driveDateFolder || defaultHierarchy.dateFolder
+    );
+    const rawParentSegments =
+      typeof body.driveParentPath === 'string' && body.driveParentPath.trim()
+        ? body.driveParentPath
+            .split('/')
+            .map((seg) => sanitizeDriveFolderName(seg))
+            .filter(Boolean)
+        : [];
+    const parentPath =
+      rawParentSegments.length > 0
+        ? rawParentSegments.join(' / ')
+        : attachment.driveParentPath || `${defaultHierarchy.employeeFolder} / ${dateFolder} / ${projectFolder}`;
+
+    const validFolderId = isValidDriveId(body.driveFolderId) ? body.driveFolderId.trim() : undefined;
+    const safeLink =
+      typeof body.driveWebViewLink === 'string' && body.driveWebViewLink.startsWith('https://drive.google.com/')
+        ? body.driveWebViewLink.slice(0, 300)
+        : `https://drive.google.com/file/d/${encodeURIComponent(cleanDriveId)}/view`;
+
+    attachment.storageProvider = 'google_drive';
+    attachment.driveFileId = cleanDriveId;
+    attachment.driveFolderId = validFolderId;
+    attachment.driveProjectFolder = projectFolder;
+    attachment.driveDateFolder = dateFolder;
+    attachment.driveParentPath = parentPath;
+    attachment.driveWebViewLink = safeLink;
+    attachment.storedName = `drive-${cleanDriveId}`;
+    if (typeof body.fileName === 'string' && body.fileName.trim()) {
+      attachment.fileName = path.basename(body.fileName.trim()).slice(0, 180);
+    }
+    if (typeof body.mimeType === 'string' && body.mimeType.trim()) {
+      attachment.mimeType = body.mimeType.trim().slice(0, 160);
+    }
+    if (Number.isFinite(Number(body.sizeBytes)) && Number(body.sizeBytes) > 0) {
+      attachment.sizeBytes = Number(body.sizeBytes);
+    }
+
+    if (wasLocal && oldStoredName && !oldStoredName.startsWith('drive-')) {
+      const safeBase = path.basename(oldStoredName);
+      const resolved = path.resolve(UPLOADS_DIR, safeBase);
+      if (resolved.startsWith(UPLOADS_DIR + path.sep) && fs.existsSync(resolved)) {
+        try {
+          fs.unlinkSync(resolved);
+        } catch {
+          // Non-fatal: temporary local file cleanup failure
+        }
+      }
+    }
+
+    task.history.unshift({
+      id: `h-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`,
+      timestamp: new Date().toISOString(),
+      actorName: req.session!.name,
+      actorRole: req.session!.role,
+      action: `Moved to Google Drive: ${attachment.fileName}`,
+      note: parentPath,
+    });
+
+    saveDb(db);
+    appendAudit(
+      req.session!,
+      'LOCAL_FILE_MOVED_TO_DRIVE',
+      `task:${task.id}`,
+      `Moved locally uploaded "${attachment.fileName}" into Google Drive (${parentPath})`
+    );
+    broadcastEvent('task:updated', task);
+    res.json({ attachment, task });
   });
 
   // Delete an attachment record (and remove local disk file)

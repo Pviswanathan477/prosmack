@@ -2,11 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_ROLE_CONTROLS, TaskStatus, UserRole } from '../src/types';
 import {
+  buildClearDriveSessionCookie,
   buildClearSessionCookie,
+  buildDriveSessionCookie,
   buildSessionCookie,
+  DRIVE_SESSION_COOKIE_NAME,
   parseCookieHeader,
+  sealDriveTokenPayload,
   sealWorkspaceCheckpoint,
   SESSION_COOKIE_NAME,
+  unsealDriveTokenPayload,
   unsealWorkspaceCheckpoint,
 } from './persistence';
 import type { ProsmackDatabase } from './store';
@@ -119,4 +124,50 @@ test('HttpOnly session cookie builders and parser handle cookies safely', () => 
 
   const parsed = parseCookieHeader(`theme=light; ${SESSION_COOKIE_NAME}=tok%2E123; other=1`);
   assert.equal(parsed[SESSION_COOKIE_NAME], 'tok.123');
+});
+
+test('sealDriveTokenPayload encrypts Google Drive OAuth token, validates expiry, and builds Partitioned cookies', () => {
+  const secret = 'test-drive-cookie-secret-987654';
+  const futureExpiry = Date.now() + 3000_000;
+  const sealed = sealDriveTokenPayload(
+    {
+      userId: 'emp-99',
+      accessToken: 'ya29.sample-drive-token-xyz',
+      email: 'arun@gmail.com',
+      displayName: 'Arun',
+      expiresAt: futureExpiry,
+    },
+    secret
+  );
+
+  assert.ok(sealed.startsWith('d1.'));
+  assert.equal(sealed.includes('ya29.sample-drive-token-xyz'), false);
+
+  const restored = unsealDriveTokenPayload(sealed, secret);
+  assert.ok(restored);
+  assert.equal(restored?.userId, 'emp-99');
+  assert.equal(restored?.accessToken, 'ya29.sample-drive-token-xyz');
+  assert.equal(restored?.email, 'arun@gmail.com');
+
+  const expiredSealed = sealDriveTokenPayload(
+    {
+      userId: 'emp-99',
+      accessToken: 'ya29.expired-token',
+      expiresAt: Date.now() - 5000,
+    },
+    secret
+  );
+  assert.equal(unsealDriveTokenPayload(expiredSealed, secret), null);
+  assert.equal(unsealDriveTokenPayload(sealed, 'wrong-secret'), null);
+
+  const driveCookie = buildDriveSessionCookie(sealed, true, 3300);
+  assert.match(driveCookie, new RegExp(`^${DRIVE_SESSION_COOKIE_NAME}=`));
+  assert.match(driveCookie, /HttpOnly/);
+  assert.match(driveCookie, /SameSite=None/);
+  assert.match(driveCookie, /Secure/);
+  assert.match(driveCookie, /Partitioned/);
+
+  const clearedDrive = buildClearDriveSessionCookie(true);
+  assert.match(clearedDrive, /Max-Age=0/);
+  assert.match(clearedDrive, /Partitioned/);
 });

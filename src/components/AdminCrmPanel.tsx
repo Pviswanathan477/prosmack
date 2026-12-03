@@ -1552,12 +1552,20 @@ export const AdminCrmPanel: React.FC<AdminCrmPanelProps> = ({
                                             </span>
                                           </>
                                         )}
-                                        {att.storageProvider === 'google_drive' && (
+                                        {att.storageProvider === 'google_drive' ? (
                                           <>
                                             <span>·</span>
                                             <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-700">
                                               <HardDrive className="h-2.5 w-2.5" />
                                               Google Drive
+                                            </span>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <span>·</span>
+                                            <span className="inline-flex items-center gap-0.5 font-semibold text-amber-700">
+                                              <HardDrive className="h-2.5 w-2.5" />
+                                              Local · Queued for Drive
                                             </span>
                                           </>
                                         )}

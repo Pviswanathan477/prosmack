@@ -29,7 +29,16 @@ import {
   subscribeFirebaseUser,
   syncSnapshotToFirestore,
 } from './lib/firebaseDb';
+import {
+  clearDriveMemoryState,
+  getDriveAuthState,
+  restoreDriveSession,
+  setDrivePendingLocalCount,
+  subscribeDriveAuth,
+  syncPendingLocalAttachmentsToDrive,
+} from './lib/googleDrive';
 import { loadSealedCheckpoint, saveSealedCheckpoint } from './lib/workspaceCache';
+import { collectPendingLocalAttachments } from './utils/driveHelpers';
 import {
   AttendanceLog,
   AuditLogEntry,
@@ -55,6 +64,7 @@ export default function App() {
   const lastCloudSyncedSavedAtRef = useRef<number>(-1);
   const hasReconciledCloudRef = useRef<boolean>(false);
   const cloudSyncInFlightRef = useRef<boolean>(false);
+  const [driveConnected, setDriveConnected] = useState<boolean>(() => getDriveAuthState().connected);
 
   // Office CRM state
   const [users, setUsers] = useState<UserAccount[]>([]);
@@ -288,6 +298,50 @@ export default function App() {
   }, [currentUser, loadWorkspaceData]);
 
   useEffect(() => {
+    return subscribeDriveAuth((state) => {
+      setDriveConnected(state.connected);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!currentUser || !token) return;
+    void restoreDriveSession();
+  }, [currentUser, token]);
+
+  const pendingLocalAttachments = useMemo(
+    () => collectPendingLocalAttachments(tasks, currentUser),
+    [tasks, currentUser]
+  );
+
+  useEffect(() => {
+    setDrivePendingLocalCount(pendingLocalAttachments.length);
+  }, [pendingLocalAttachments.length]);
+
+  useEffect(() => {
+    if (!currentUser || !token || !driveConnected || pendingLocalAttachments.length === 0) {
+      return;
+    }
+    let cancelled = false;
+    void syncPendingLocalAttachmentsToDrive(pendingLocalAttachments, loadWorkspaceData).then(
+      (result) => {
+        if (cancelled) return;
+        if (result.movedCount > 0) {
+          showToast(
+            result.movedCount === 1
+              ? 'Moved 1 locally uploaded file into Google Drive storage.'
+              : `Moved ${result.movedCount} locally uploaded files into Google Drive storage.`
+          );
+        } else if (result.errorMessage) {
+          showToast(result.errorMessage, 'error');
+        }
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser, token, driveConnected, pendingLocalAttachments, loadWorkspaceData, showToast]);
+
+  useEffect(() => {
     if (!currentUser || !token) return;
     loadWorkspaceData();
 
@@ -360,6 +414,7 @@ export default function App() {
     });
     hasReconciledCloudRef.current = false;
     lastCloudSyncedSavedAtRef.current = -1;
+    clearDriveMemoryState();
     setAuthToken(null);
     setToken(null);
     setCurrentUser(null);

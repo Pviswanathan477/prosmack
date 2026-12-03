@@ -4,9 +4,19 @@ import { getActiveSessionSecret } from './auth.js';
 import { ProsmackDatabase } from './store.js';
 
 export const SESSION_COOKIE_NAME = 'prosmack_session';
+export const DRIVE_SESSION_COOKIE_NAME = 'prosmack_drive_session';
 const CHECKPOINT_VERSION = 'v1';
+const DRIVE_TOKEN_VERSION = 'd1';
 const MAX_CHECKPOINT_CHARS = 2 * 1024 * 1024; // 2 MB cap on incoming envelope
 const MAX_INFLATED_BYTES = 5 * 1024 * 1024; // 5 MB cap against decompression bombs
+
+export interface SealedDriveSessionPayload {
+  userId: string;
+  accessToken: string;
+  email?: string;
+  displayName?: string;
+  expiresAt: number;
+}
 
 export type PersistedCrmSnapshot = Pick<
   ProsmackDatabase,
@@ -35,6 +45,82 @@ function deriveEncryptionKey(secret?: string): Buffer {
     .createHmac('sha256', 'prosmack-checkpoint-aes256gcm-v1')
     .update(base)
     .digest();
+}
+
+function deriveDriveEncryptionKey(secret?: string): Buffer {
+  const base = secret || getActiveSessionSecret();
+  return crypto
+    .createHmac('sha256', 'prosmack-drive-token-aes256gcm-v1')
+    .update(base)
+    .digest();
+}
+
+export function sealDriveTokenPayload(
+  payload: SealedDriveSessionPayload,
+  secret?: string
+): string {
+  const key = deriveDriveEncryptionKey(secret);
+  const iv = crypto.randomBytes(12);
+  const cleanPayload: SealedDriveSessionPayload = {
+    userId: String(payload.userId),
+    accessToken: String(payload.accessToken),
+    ...(payload.email ? { email: String(payload.email).slice(0, 180) } : {}),
+    ...(payload.displayName ? { displayName: String(payload.displayName).slice(0, 120) } : {}),
+    expiresAt: Number(payload.expiresAt),
+  };
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([
+    cipher.update(Buffer.from(JSON.stringify(cleanPayload), 'utf8')),
+    cipher.final(),
+  ]);
+  const authTag = cipher.getAuthTag();
+  return `${DRIVE_TOKEN_VERSION}.${iv.toString('base64url')}.${authTag.toString('base64url')}.${encrypted.toString('base64url')}`;
+}
+
+export function unsealDriveTokenPayload(
+  sealed: unknown,
+  secret?: string
+): SealedDriveSessionPayload | null {
+  if (typeof sealed !== 'string' || sealed.length < 32 || sealed.length > 8192) {
+    return null;
+  }
+  const parts = sealed.split('.');
+  if (parts.length !== 4 || parts[0] !== DRIVE_TOKEN_VERSION) {
+    return null;
+  }
+  try {
+    const key = deriveDriveEncryptionKey(secret);
+    const iv = Buffer.from(parts[1], 'base64url');
+    const authTag = Buffer.from(parts[2], 'base64url');
+    const ciphertext = Buffer.from(parts[3], 'base64url');
+    if (iv.length !== 12 || authTag.length !== 16 || ciphertext.length === 0) {
+      return null;
+    }
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+    decipher.setAuthTag(authTag);
+    const plaintext = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+    const parsed = JSON.parse(plaintext.toString('utf8')) as Partial<SealedDriveSessionPayload>;
+    if (
+      typeof parsed.userId !== 'string' ||
+      !parsed.userId ||
+      typeof parsed.accessToken !== 'string' ||
+      !parsed.accessToken ||
+      typeof parsed.expiresAt !== 'number' ||
+      !Number.isFinite(parsed.expiresAt) ||
+      parsed.expiresAt <= Date.now()
+    ) {
+      return null;
+    }
+    return {
+      userId: parsed.userId,
+      accessToken: parsed.accessToken,
+      email: typeof parsed.email === 'string' ? parsed.email : undefined,
+      displayName: typeof parsed.displayName === 'string' ? parsed.displayName : undefined,
+      expiresAt: parsed.expiresAt,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function extractCrmSnapshot(db: ProsmackDatabase): PersistedCrmSnapshot {
@@ -155,6 +241,39 @@ export function buildSessionCookie(token: string, isHttps: boolean): string {
 export function buildClearSessionCookie(isHttps: boolean): string {
   const parts = [
     `${SESSION_COOKIE_NAME}=`,
+    'HttpOnly',
+    'Path=/',
+    isHttps ? 'SameSite=None' : 'SameSite=Lax',
+    'Max-Age=0',
+  ];
+  if (isHttps) {
+    parts.push('Secure', 'Partitioned');
+  }
+  return parts.join('; ');
+}
+
+export function buildDriveSessionCookie(
+  sealed: string,
+  isHttps: boolean,
+  maxAgeSeconds = 3300
+): string {
+  const clampedMaxAge = Math.max(60, Math.min(3600, Math.round(maxAgeSeconds)));
+  const parts = [
+    `${DRIVE_SESSION_COOKIE_NAME}=${encodeURIComponent(sealed)}`,
+    'HttpOnly',
+    'Path=/',
+    isHttps ? 'SameSite=None' : 'SameSite=Lax',
+    `Max-Age=${clampedMaxAge}`,
+  ];
+  if (isHttps) {
+    parts.push('Secure', 'Partitioned');
+  }
+  return parts.join('; ');
+}
+
+export function buildClearDriveSessionCookie(isHttps: boolean): string {
+  const parts = [
+    `${DRIVE_SESSION_COOKIE_NAME}=`,
     'HttpOnly',
     'Path=/',
     isHttps ? 'SameSite=None' : 'SameSite=Lax',

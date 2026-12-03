@@ -1,3 +1,5 @@
+import { TaskAttachment, TaskItem, TaskStatus, UserRole } from '../types';
+
 export const PROSMACK_DRIVE_ROOT_FOLDER_ID = '1cYyhui2-Vw1juJCOjVhQeQKtJTLTypP8';
 export const PROSMACK_DRIVE_ROOT_FOLDER_URL =
   'https://drive.google.com/drive/folders/1cYyhui2-Vw1juJCOjVhQeQKtJTLTypP8?usp=sharing';
@@ -245,4 +247,40 @@ export function getFileTypeBadge(fileName: string, mimeType = ''): string {
     default:
       return 'FILE';
   }
+}
+
+export interface PendingDriveMigrationItem {
+  task: TaskItem;
+  attachment: TaskAttachment;
+}
+
+/**
+ * Finds locally uploaded task attachments waiting to be moved into Google Drive
+ * for the signed-in user (own tasks for Employees; all active tasks for Admin/Developer).
+ */
+export function collectPendingLocalAttachments(
+  tasks: TaskItem[],
+  currentUser: { id: string; role: UserRole } | null | undefined
+): PendingDriveMigrationItem[] {
+  if (!currentUser || !Array.isArray(tasks)) return [];
+  const pending: PendingDriveMigrationItem[] = [];
+  for (const task of tasks) {
+    if (!task || task.status === TaskStatus.TRASHED) continue;
+    if (currentUser.role === UserRole.EMPLOYEE && task.assignedToId !== currentUser.id) {
+      continue;
+    }
+    if (!Array.isArray(task.attachments)) continue;
+    for (const attachment of task.attachments) {
+      if (
+        attachment &&
+        attachment.storageProvider !== 'google_drive' &&
+        typeof attachment.storedName === 'string' &&
+        attachment.storedName.trim().length > 0 &&
+        !attachment.storedName.startsWith('drive-')
+      ) {
+        pending.push({ task, attachment });
+      }
+    }
+  }
+  return pending;
 }

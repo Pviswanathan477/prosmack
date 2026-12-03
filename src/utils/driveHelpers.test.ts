@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { TaskStatus, UserRole } from '../types';
 import {
   buildDriveFolderLookupQuery,
   buildGoogleDrivePreviewUrl,
   classifyDocumentViewerKind,
+  collectPendingLocalAttachments,
   escapeDriveQueryString,
   formatDriveDateFolder,
   formatFileSize,
@@ -96,4 +98,112 @@ test('formatFileSize and getFileTypeBadge format arbitrary sizes accurately', ()
   assert.equal(formatFileSize(2.5 * 1024 * 1024 * 1024), '2.5 GB');
   assert.equal(getFileTypeBadge('deliverables.zip'), 'ZIP');
   assert.equal(getFileTypeBadge('report.xlsx'), 'XLSX');
+});
+
+test('collectPendingLocalAttachments selects eligible local uploads per user role and skips Drive or trashed tasks', () => {
+  const baseTask = {
+    description: '',
+    clientOrProject: 'Acme',
+    priority: 'medium' as const,
+    assignedById: 'admin-1',
+    assignedByName: 'Admin',
+    assignedAt: '2026-12-02T00:00:00.000Z',
+    dueDate: '2026-12-05',
+    progressPercent: 50,
+    history: [],
+  };
+
+  const sampleTasks = [
+    {
+      ...baseTask,
+      id: 't1',
+      title: 'Own Task',
+      assignedToId: 'emp-1',
+      assignedToName: 'Arun',
+      status: TaskStatus.IN_PROGRESS,
+      attachments: [
+        {
+          id: 'att-local-1',
+          fileName: 'draft.pdf',
+          storedName: 'abc-123.pdf',
+          mimeType: 'application/pdf',
+          sizeBytes: 1200,
+          uploadedBy: 'emp-1',
+          uploadedByName: 'Arun',
+          uploadedAt: '2026-12-02T10:00:00.000Z',
+          isImage: false,
+          storageProvider: 'local' as const,
+        },
+        {
+          id: 'att-drive-1',
+          fileName: 'synced.png',
+          storedName: 'drive-123456789',
+          mimeType: 'image/png',
+          sizeBytes: 500,
+          uploadedBy: 'emp-1',
+          uploadedByName: 'Arun',
+          uploadedAt: '2026-12-02T10:00:00.000Z',
+          isImage: true,
+          storageProvider: 'google_drive' as const,
+          driveFileId: '123456789',
+        },
+      ],
+    },
+    {
+      ...baseTask,
+      id: 't2',
+      title: 'Other Employee Task',
+      assignedToId: 'emp-2',
+      assignedToName: 'Kavya',
+      status: TaskStatus.SUBMITTED,
+      attachments: [
+        {
+          id: 'att-local-2',
+          fileName: 'deck.pptx',
+          storedName: 'def-456.pptx',
+          mimeType: 'application/vnd.ms-powerpoint',
+          sizeBytes: 2400,
+          uploadedBy: 'emp-2',
+          uploadedByName: 'Kavya',
+          uploadedAt: '2026-12-02T11:00:00.000Z',
+          isImage: false,
+          storageProvider: 'local' as const,
+        },
+      ],
+    },
+    {
+      ...baseTask,
+      id: 't3',
+      title: 'Trashed Task',
+      assignedToId: 'emp-1',
+      assignedToName: 'Arun',
+      status: TaskStatus.TRASHED,
+      attachments: [
+        {
+          id: 'att-local-3',
+          fileName: 'old.txt',
+          storedName: 'ghi-789.txt',
+          mimeType: 'text/plain',
+          sizeBytes: 100,
+          uploadedBy: 'emp-1',
+          uploadedByName: 'Arun',
+          uploadedAt: '2026-12-02T09:00:00.000Z',
+          isImage: false,
+          storageProvider: 'local' as const,
+        },
+      ],
+    },
+  ];
+
+  const empPending = collectPendingLocalAttachments(sampleTasks, { id: 'emp-1', role: UserRole.EMPLOYEE });
+  assert.deepEqual(
+    empPending.map((p) => p.attachment.id),
+    ['att-local-1']
+  );
+
+  const adminPending = collectPendingLocalAttachments(sampleTasks, { id: 'admin-1', role: UserRole.ADMIN });
+  assert.deepEqual(
+    adminPending.map((p) => p.attachment.id),
+    ['att-local-1', 'att-local-2']
+  );
 });
