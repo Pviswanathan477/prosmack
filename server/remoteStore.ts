@@ -1,156 +1,148 @@
-import crypto from 'crypto';
-import zlib from 'zlib';
+import crypto from 'node:crypto';
+import zlib from 'node:zlib';
+import type { RequestHandler } from 'express';
 import { setActiveSessionSecret } from './auth.js';
-import { extractCrmSnapshot } from './persistence.js';
 import {
-  applyRestoredCrmState,
-  getDbSavedAt,
-  loadDb,
-  setDbSaveListener,
+  getDbSavedAt, hydrateParsedDb, loadDb, workspaceTransaction,
+  type ProsmackDatabase, type WorkspaceTransaction,
 } from './store.js';
-
-/**
- * Durable workspace storage for serverless hosts (Vercel).
- *
- * Vercel functions only have a throw-away /tmp disk per instance, so every
- * refresh that lands on a new instance — and every new deployment/commit —
- * would otherwise start from the bundled seed database ("fresh app").
- *
- * When an Upstash Redis / Vercel KV database is connected (env vars
- * KV_REST_API_URL + KV_REST_API_TOKEN, or UPSTASH_REDIS_REST_URL +
- * UPSTASH_REDIS_REST_TOKEN), the CRM workspace is loaded from and saved to
- * Redis on every API request so all instances and deployments share it.
- */
 
 const DATA_KEY = 'prosmack:crm:data';
 const META_KEY = 'prosmack:crm:savedAt';
 const SECRET_KEY = 'prosmack:session-secret';
 
-interface RedisConfig {
-  url: string;
-  token: string;
-}
-
-function getRedisConfig(): RedisConfig | null {
+function getRedisConfig() {
   const url = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').trim();
   const token = (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
-  if (!url || !token) return null;
-  return { url: url.replace(/\/+$/, ''), token };
+  return url && token ? { url: url.replace(/\/+$/, ''), token } : null;
 }
 
 export function isRemoteStoreEnabled(): boolean {
   return getRedisConfig() !== null;
 }
 
-async function redis<T = unknown>(command: (string | number)[]): Promise<T | null> {
+async function redis(command: (string | number)[]): Promise<unknown> {
   const cfg = getRedisConfig();
-  if (!cfg) return null;
+  if (!cfg) throw new Error('Redis is not configured');
   const res = await fetch(cfg.url, {
     method: 'POST',
     headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(command),
+    signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) {
-    throw new Error(`Redis ${command[0]} failed (${res.status})`);
-  }
-  const json = (await res.json()) as { result?: T; error?: string };
-  if (json.error) throw new Error(json.error);
-  return (json.result ?? null) as T | null;
-}
-
-async function redisTransaction(commands: (string | number)[][]): Promise<void> {
-  const cfg = getRedisConfig();
-  if (!cfg) return;
-  const res = await fetch(`${cfg.url}/multi-exec`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(commands),
-  });
-  if (!res.ok) {
-    throw new Error(`Redis transaction failed (${res.status})`);
-  }
+  if (!res.ok) throw new Error(`Redis ${command[0]} failed (${res.status})`);
+  const json = await res.json() as { result?: unknown; error?: string };
+  if (json.error || !('result' in json)) throw new Error(`Redis rejected ${command[0]}`);
+  return json.result;
 }
 
 let secretReady = false;
-let lastSeenRemoteSavedAt = 0;
-let dirty = false;
-let flushChain: Promise<void> = Promise.resolve();
-
-setDbSaveListener(() => {
-  if (isRemoteStoreEnabled()) dirty = true;
-});
-
-/**
- * Keeps one stable session-signing key for every instance and deployment,
- * so logins and checkpoints survive refreshes and new commits.
- */
 async function ensureSharedSessionSecret(): Promise<void> {
-  if (secretReady) return;
-  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16) {
-    secretReady = true;
-    return;
-  }
-  const candidate = crypto.randomBytes(32).toString('hex');
-  await redis(['SET', SECRET_KEY, candidate, 'NX']);
-  const stored = await redis<string>(['GET', SECRET_KEY]);
-  if (typeof stored === 'string' && stored.length >= 32) {
-    setActiveSessionSecret(stored);
-  }
+  if (secretReady || (process.env.SESSION_SECRET?.trim().length ?? 0) >= 16) return;
+  await redis(['SET', SECRET_KEY, crypto.randomBytes(32).toString('hex'), 'NX']);
+  const stored = await redis(['GET', SECRET_KEY]);
+  if (typeof stored !== 'string' || stored.length < 32) throw new Error('Missing shared session key');
+  setActiveSessionSecret(stored);
   secretReady = true;
 }
 
-/** Pulls the latest shared workspace into this instance when another instance changed it. */
-async function pullLatest(): Promise<void> {
-  const rawMeta = await redis<string>(['GET', META_KEY]);
-  const remoteSavedAt = Number(rawMeta || 0);
-  if (!Number.isFinite(remoteSavedAt) || remoteSavedAt <= 0) {
-    // Nothing stored yet: push this instance's workspace on the next change.
+async function openWorkspace(): Promise<WorkspaceTransaction> {
+  await ensureSharedSessionSecret();
+  const pair = await redis(['MGET', META_KEY, DATA_KEY]);
+  if (!Array.isArray(pair) || pair.length !== 2) throw new Error('Invalid Redis response');
+  const [meta, encoded] = pair;
+  if (meta === null && encoded === null) {
+    return { db: structuredClone(loadDb()), version: 0, crmSavedAt: getDbSavedAt(), dirty: false, afterCommit: [] };
+  }
+  const version = Number(meta);
+  if (!Number.isSafeInteger(version) || version <= 0 || typeof encoded !== 'string') {
+    throw new Error('Incomplete stored workspace');
+  }
+  const snapshot = JSON.parse(zlib.inflateSync(Buffer.from(encoded, 'base64')).toString('utf8'));
+  if (snapshot.savedAt !== version || !Array.isArray(snapshot.state?.tasks) || !Array.isArray(snapshot.state?.users)) {
+    throw new Error('Invalid stored workspace');
+  }
+  // Older snapshots contain only CRM collections. Keep bundled newsroom data
+  // for those installations until their first successful write in the new format.
+  const state: ProsmackDatabase = snapshot.state;
+  const db = hydrateParsedDb({
+    ...state,
+    newsArticles: state.newsArticles ?? structuredClone(loadDb().newsArticles),
+    dailyBriefings: state.dailyBriefings ?? structuredClone(loadDb().dailyBriefings),
+  });
+  return { db, version, crmSavedAt: snapshot.crmSavedAt ?? version, dirty: false, afterCommit: [] };
+}
+
+// Compare and publish both keys in a single Redis operation. A stale writer
+// can never replace an assignment already acknowledged by another instance.
+const COMMIT = `
+  local current = redis.call('GET', KEYS[1]) or '0'
+  if current ~= ARGV[1] then return 0 end
+  redis.call('MSET', KEYS[1], ARGV[2], KEYS[2], ARGV[3])
+  return 1
+`;
+class WorkspaceConflict extends Error {}
+
+export async function commitWorkspace(): Promise<void> {
+  const tx = workspaceTransaction.getStore();
+  if (!tx?.dirty) return;
+  const version = Math.max(Date.now(), tx.version + 1, tx.crmSavedAt);
+  const payload = JSON.stringify({ savedAt: version, crmSavedAt: tx.crmSavedAt, state: tx.db });
+  const encoded = zlib.deflateSync(payload).toString('base64');
+  const result = await redis(['EVAL', COMMIT, 2, META_KEY, DATA_KEY, tx.version, version, encoded]);
+  if (result === 0) throw new WorkspaceConflict();
+  if (result !== 1) throw new Error('Redis did not confirm the save');
+  tx.version = version;
+  tx.dirty = false;
+  for (const notify of tx.afterCommit.splice(0)) notify();
+}
+
+export function afterWorkspaceCommit(callback: () => void): void {
+  const tx = workspaceTransaction.getStore();
+  if (tx) tx.afterCommit.push(callback);
+  else callback();
+}
+
+export const sharedWorkspace: RequestHandler = async (req, res, next) => {
+  if (!isRemoteStoreEnabled()) {
+    if (process.env.VERCEL && req.path !== '/auth/status') {
+      res.status(503).json({ error: 'Workspace storage is not connected. Connect Upstash Redis to this Vercel environment and redeploy to resume work.' });
+      return;
+    }
+    next();
     return;
   }
-  if (remoteSavedAt <= lastSeenRemoteSavedAt) return;
-
-  const encoded = await redis<string>(['GET', DATA_KEY]);
-  if (typeof encoded !== 'string' || !encoded) return;
-  const json = zlib.inflateSync(Buffer.from(encoded, 'base64')).toString('utf8');
-  const parsed = JSON.parse(json) as { savedAt: number; state: Parameters<typeof applyRestoredCrmState>[0] };
-  loadDb();
-  applyRestoredCrmState(parsed.state, Math.max(remoteSavedAt, Number(parsed.savedAt) || 0), true, {
-    silent: true,
-  });
-  lastSeenRemoteSavedAt = remoteSavedAt;
-  dirty = false;
-}
-
-async function pushLatest(): Promise<void> {
-  if (!dirty) return;
-  dirty = false;
-  const db = loadDb();
-  const savedAt = Math.max(Date.now(), getDbSavedAt(), lastSeenRemoteSavedAt + 1);
-  const payload = JSON.stringify({ savedAt, state: extractCrmSnapshot(db) });
-  const encoded = zlib.deflateSync(Buffer.from(payload, 'utf8'), { level: 6 }).toString('base64');
   try {
-    await redisTransaction([
-      ['SET', DATA_KEY, encoded],
-      ['SET', META_KEY, String(savedAt)],
-    ]);
-    lastSeenRemoteSavedAt = savedAt;
+    const tx = await openWorkspace();
+    workspaceTransaction.run(tx, () => {
+      const send = res.send.bind(res);
+      res.send = (body) => {
+        res.send = send;
+        if (!tx.dirty || res.statusCode >= 400) return send(body);
+        void commitWorkspace().then(() => send(body)).catch((err) => {
+          console.error('Workspace commit failed:', err);
+          res.removeHeader('Set-Cookie');
+          res.removeHeader('Content-Disposition');
+          const conflict = err instanceof WorkspaceConflict;
+          res.status(conflict ? 409 : 503).json({
+            error: conflict ? 'The workspace changed during this save. Refresh and try again.'
+              : 'Could not confirm your changes were saved. Refresh to check before retrying.',
+          });
+        });
+        return res;
+      };
+      next();
+    });
   } catch (err) {
-    dirty = true;
-    throw err;
+    console.error('Workspace load failed:', err);
+    res.status(503).json({ error: 'Workspace storage is unavailable. Please try again shortly.' });
   }
-}
+};
 
-/** Call before handling an API request. */
-export async function syncBeforeRequest(): Promise<void> {
-  if (!isRemoteStoreEnabled()) return;
-  await flushChain.catch(() => undefined);
-  await ensureSharedSessionSecret();
-  await pullLatest();
-}
-
-/** Call before the API response is sent, so the change is durable even if the instance freezes. */
-export function flushAfterRequest(): Promise<void> {
-  if (!isRemoteStoreEnabled() || !dirty) return Promise.resolve();
-  flushChain = flushChain.catch(() => undefined).then(pushLatest);
-  return flushChain;
+export async function runWorkspaceJob(job: () => void | Promise<void>): Promise<void> {
+  if (!isRemoteStoreEnabled()) return job();
+  await workspaceTransaction.run(await openWorkspace(), async () => {
+    await job();
+    await commitWorkspace();
+  });
 }

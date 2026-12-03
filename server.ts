@@ -55,7 +55,7 @@ import {
   toPublicUser,
   UPLOADS_DIR,
 } from './server/store.js';
-import { flushAfterRequest, isRemoteStoreEnabled, syncBeforeRequest } from './server/remoteStore.js';
+import { afterWorkspaceCommit, commitWorkspace, isRemoteStoreEnabled, runWorkspaceJob, sharedWorkspace } from './server/remoteStore.js';
 import {
   AuditLogEntry,
   NewsCategory,
@@ -253,19 +253,22 @@ function broadcastEvent(
   targetUserId?: string,
   targetUserIds?: string[]
 ): void {
-  const message = JSON.stringify({ type: eventType, payload, timestamp: new Date().toISOString() });
-  for (const client of sockets) {
-    if (client.ws.readyState !== WebSocket.OPEN || !client.session) continue;
-    const isDev = client.session.role === UserRole.DEVELOPER;
-    const inTargetIds = Array.isArray(targetUserIds) && targetUserIds.includes(client.session.userId);
-    if (targetUserId) {
-      if (client.session.userId !== targetUserId && !inTargetIds && !isDev) continue;
-    } else if (targetRoles || targetUserIds) {
-      const roleMatch = targetRoles ? targetRoles.includes(client.session.role) : false;
-      if (!roleMatch && !inTargetIds && !isDev) continue;
+  if (!sockets.size) return;
+  afterWorkspaceCommit(() => {
+    const message = JSON.stringify({ type: eventType, payload, timestamp: new Date().toISOString() });
+    for (const client of sockets) {
+      if (client.ws.readyState !== WebSocket.OPEN || !client.session) continue;
+      const isDev = client.session.role === UserRole.DEVELOPER;
+      const inTargetIds = Array.isArray(targetUserIds) && targetUserIds.includes(client.session.userId);
+      if (targetUserId) {
+        if (client.session.userId !== targetUserId && !inTargetIds && !isDev) continue;
+      } else if (targetRoles || targetUserIds) {
+        const roleMatch = targetRoles ? targetRoles.includes(client.session.role) : false;
+        if (!roleMatch && !inTargetIds && !isDev) continue;
+      }
+      client.ws.send(message);
     }
-    client.ws.send(message);
-  }
+  });
 }
 
 function pushNotification(
@@ -323,33 +326,7 @@ function notifyLeadershipIfEmployeeIdle(
 export function createApp(): express.Express {
   const app = express();
 
-  // Durable shared workspace (Vercel KV / Upstash Redis): load the latest
-  // workspace before every API call and save changes before the response is
-  // sent, so refreshes, other serverless instances and new deployments all
-  // see the same data instead of a fresh app.
-  app.use('/api', async (_req, res, next) => {
-    if (!isRemoteStoreEnabled()) {
-      next();
-      return;
-    }
-    const originalEnd = res.end.bind(res) as (...args: unknown[]) => Response;
-    let ending = false;
-    (res as unknown as { end: (...args: unknown[]) => Response }).end = (...args: unknown[]) => {
-      if (ending) return originalEnd(...args);
-      ending = true;
-      flushAfterRequest()
-        .catch((err) => console.error('Workspace save to remote store failed:', err))
-        .finally(() => originalEnd(...args));
-      return res;
-    };
-    try {
-      await syncBeforeRequest();
-    } catch (err) {
-      console.error('Workspace load from remote store failed:', err);
-    }
-    next();
-  });
-
+  app.use('/api', sharedWorkspace);
   app.use(express.json({ limit: '15mb' }));
 
   // =========================================================================
@@ -2337,6 +2314,7 @@ ${newsSnapshot || 'No newsroom articles yet.'}`;
         },
       });
       appendAudit(req.session!, 'PROSMACK_AI_CHAT', `ai:${scope || 'general'}`, 'Queried Prosmack AI Assistant');
+      await commitWorkspace();
       if (!closed && !res.writableEnded) {
         res.write(`data: ${JSON.stringify({ done: true, model: result.model })}\n\n`);
         res.end();
@@ -3621,14 +3599,12 @@ async function startServer(): Promise<void> {
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`Prosmack server listening on http://localhost:${PORT}`);
     // Sweep all verified newspaper websites shortly after boot, then poll every 60 seconds
-    setTimeout(() => {
-      void runMinuteNewspaperSync();
-      runNoonReportReminderSweep();
-    }, 1500);
-    setInterval(() => {
-      void runMinuteNewspaperSync();
-      runNoonReportReminderSweep();
-    }, 60_000);
+    const sweep = () => {
+      void runWorkspaceJob(runMinuteNewspaperSync).catch(err => console.error('News sync failed:', err));
+      void runWorkspaceJob(runNoonReportReminderSweep).catch(err => console.error('Reminder sync failed:', err));
+    };
+    setTimeout(sweep, 1500);
+    setInterval(sweep, 60_000);
   });
 }
 
