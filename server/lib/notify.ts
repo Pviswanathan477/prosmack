@@ -1,19 +1,33 @@
 import { db, type Sql } from './db.js';
+import { sendPush } from './push.js';
 import { ACTIVE_TASK_STATUSES } from '../../shared/types.js';
 
+/**
+ * Create in-app (bell) notifications and push them to the recipients' devices.
+ * Returns how many users actually received a new notification (dedupe-aware).
+ * `pushUrl` lets a push open somewhere other than the in-app link (e.g. a news article).
+ */
 export async function notify(
   userIds: string[],
-  n: { title: string; body?: string; kind?: string; link?: string | null; dedupeKey?: string },
+  n: { title: string; body?: string; kind?: string; link?: string | null; dedupeKey?: string; pushUrl?: string },
   sql: Sql = db(),
-) {
+): Promise<number> {
   const ids = [...new Set(userIds)].filter(Boolean);
-  if (!ids.length) return;
+  if (!ids.length) return 0;
+  const created: string[] = [];
   for (const uid of ids) {
     const key = n.dedupeKey ? `${n.dedupeKey}:${uid}` : null;
-    await sql`insert into notifications (user_id, title, body, kind, link, dedupe_key)
+    const rows = await sql`insert into notifications (user_id, title, body, kind, link, dedupe_key)
       values (${uid}, ${n.title}, ${n.body ?? ''}, ${n.kind ?? 'info'}, ${n.link ?? null}, ${key})
-      on conflict (dedupe_key) do nothing`;
+      on conflict (dedupe_key) do nothing returning id`;
+    if (rows.length) created.push(uid);
   }
+  if (created.length) {
+    // Push uses its own connection so it never runs inside the caller's transaction.
+    await sendPush(created, { title: n.title, body: n.body, url: n.pushUrl ?? n.link, kind: n.kind, tag: n.dedupeKey })
+      .catch((e) => console.error('[push] failed', (e as Error).message));
+  }
+  return created.length;
 }
 
 /** All active Admins, Developers, Team Leads and Team Managers. */

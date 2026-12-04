@@ -5,6 +5,7 @@ import { useAuth, useUser } from '../lib/auth';
 import { useToast } from '../lib/toast';
 import { Markdown } from '../lib/markdown';
 import { cx, timeAgo } from '../lib/format';
+import { PushSettings } from '../components/PushSettings';
 import { Badge, Button, Card, CardHeader, Empty, Input, Modal, PageHeader, Select, Spinner, Tabs } from '../components/ui';
 import { DESK_LABELS, NEWS_DESKS, type Briefing, type NewsArticle, type NewsDesk, type NewsLang } from '../../shared/types';
 
@@ -185,7 +186,7 @@ export default function Newsroom() {
 
       <div className="mx-auto max-w-3xl">
         {view === 'briefing' && <BriefingPanel lang={lang} />}
-        {view === 'alerts' && <AlertsPanel alerts={alerts} onChange={load} />}
+        {view === 'alerts' && <div className="space-y-4"><AlertsPanel alerts={alerts} onChange={load} /><PushSettings compact /></div>}
         {view === 'library' && <LibraryPanel lib={lib} onChange={loadLibrary} />}
       </div>
 
@@ -225,14 +226,21 @@ function AlertsPanel({ alerts, onChange }: { alerts: { id: string; keyword: stri
   const [kw, setKw] = useState('');
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
-    try { await api('/news/alerts', { body: { keyword: kw } }); setKw(''); toast.success('Alert added', 'You’ll be notified when a headline matches.'); onChange(); }
-    catch (err) { toast.fromError(err); }
+    // Accept several at once: "CM, TVK, DMK"
+    const words = [...new Set(kw.split(/[,;\n]+/).map((w) => w.trim()).filter((w) => w.length >= 2))];
+    if (!words.length) return;
+    const added: string[] = []; let lastErr: unknown = null;
+    for (const w of words) {
+      try { await api('/news/alerts', { body: { keyword: w } }); added.push(w); } catch (err) { lastErr = err; }
+    }
+    if (added.length) { setKw(''); toast.success(`Alert${added.length > 1 ? 's' : ''} added: ${added.join(', ')}`, 'New matching headlines are checked every 15 minutes and sent to your bell and devices.'); onChange(); }
+    if (lastErr) toast.fromError(lastErr);
   };
   return (
     <Card>
-      <CardHeader title="Keyword alerts" subtitle="Matching headlines are flagged and sent to your bell" icon={<Bell className="h-4 w-4" />} />
+      <CardHeader title="Keyword alerts" subtitle="New headlines with these words are pushed to your phone & PC" icon={<Bell className="h-4 w-4" />} />
       <form onSubmit={add} className="flex gap-2 p-4">
-        <Input value={kw} onChange={(e) => setKw(e.target.value)} placeholder="e.g. semiconductor, Chennai, RBI" />
+        <Input value={kw} onChange={(e) => setKw(e.target.value)} placeholder="e.g. CM, TVK, DMK, RBI" aria-label="Keywords (separate with commas)" />
         <Button type="submit" disabled={kw.trim().length < 2} icon={<Plus className="h-4 w-4" />} aria-label="Add alert" />
       </form>
       <div className="flex flex-wrap gap-2 px-4 pb-4">

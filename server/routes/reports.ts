@@ -2,7 +2,7 @@ import { db } from '../lib/db.js';
 import { HttpError, dateStr, int, monthStr, str, uuid, type Router } from '../lib/http.js';
 import { requireFeature } from '../lib/auth.js';
 import { currentMonth, dateIn, hourIn, monthRange, APP_TZ } from '../lib/time.js';
-import { notify } from '../lib/notify.js';
+import { leadershipIds, notify } from '../lib/notify.js';
 
 const REPORT_SELECT = `r.id, r.user_id, u.name as user_name, r.report_date, r.updated_status, r.progress, r.description, r.notes, r.task_ids, r.created_at, r.updated_at`;
 
@@ -16,12 +16,12 @@ export async function checkNoonReminderFor(userId: string): Promise<boolean> {
   const today = dateIn(tz);
   const [has] = await sql`select 1 from reports where user_id = ${userId} and report_date = ${today}`;
   if (has) return false;
-  await notify([userId], {
+  const n = await notify([userId], {
     title: '⏰ 12:00 PM progress report due',
     body: "You haven't submitted today's progress report yet.",
     kind: 'reminder', link: '/crm/reports', dedupeKey: `noon:${today}`,
   });
-  return true;
+  return n > 0;
 }
 
 export async function runNoonReminders(): Promise<number> {
@@ -52,10 +52,20 @@ export function reportRoutes(r: Router) {
     const description = str(ctx.body.description, 'Brief Description', { min: 5, max: 4000 });
     const notes = str(ctx.body.notes, 'Additional Notes', { optional: true, max: 4000 });
     const progress = int(ctx.body.progress, 'Overall Progress', 0, 100);
-    await sql`insert into reports (user_id, report_date, updated_status, progress, description, notes, task_ids)
+    const [saved] = await sql`insert into reports (user_id, report_date, updated_status, progress, description, notes, task_ids)
       values (${u.id}, ${today}, ${status}, ${progress}, ${description}, ${notes}, ${sql.json(taskIds)})
       on conflict (user_id, report_date) do update set updated_status = excluded.updated_status, progress = excluded.progress,
-        description = excluded.description, notes = excluded.notes, task_ids = excluded.task_ids, updated_at = now()`;
+        description = excluded.description, notes = excluded.notes, task_ids = excluded.task_ids, updated_at = now()
+      returning (xmax = 0) as first_submit`;
+    if (saved?.firstSubmit) {
+      // Tell leadership the first time each day an employee files their report.
+      const leaders = (await leadershipIds()).filter((id) => id !== u.id);
+      await notify(leaders, {
+        title: `📝 ${u.name} submitted the 12 PM report`,
+        body: `${progress}% · ${status}`,
+        kind: 'report', link: `/crm/reports?date=${today}`, dedupeKey: `report:${u.id}:${today}`,
+      });
+    }
     // Mark today's reminder as read once submitted.
     await sql`update notifications set read_at = now() where user_id = ${u.id} and dedupe_key = ${`noon:${today}:${u.id}`} and read_at is null`;
     return { ok: true, date: today };

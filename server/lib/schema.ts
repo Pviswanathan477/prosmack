@@ -193,6 +193,28 @@ create table if not exists saved_articles (
   created_at timestamptz not null default now(),
   unique (user_id, article_id)
 );
+
+-- Web Push: one row per browser/device that turned on notifications.
+create table if not exists push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  user_agent text not null default '',
+  created_at timestamptz not null default now(),
+  last_success_at timestamptz
+);
+create index if not exists push_subscriptions_user_idx on push_subscriptions (user_id);
+
+-- Which notification categories a user wants pushed to their devices (in-app bell always gets everything).
+create table if not exists notification_prefs (
+  user_id uuid primary key references users(id) on delete cascade,
+  work boolean not null default true,
+  reports boolean not null default true,
+  news boolean not null default true,
+  updated_at timestamptz not null default now()
+);
 `;
 
 export function defaultFeatures(): FeatureFlags {

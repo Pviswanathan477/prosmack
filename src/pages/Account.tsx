@@ -4,6 +4,7 @@ import { KeyRound, ShieldAlert } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth, useUser } from '../lib/auth';
 import { useToast } from '../lib/toast';
+import { PushSettings } from '../components/PushSettings';
 import { Avatar, Badge, Button, Card, CardHeader, Field, Input, PageHeader } from '../components/ui';
 import { DriveConnectButton, InAppBrowserWarning } from '../components/DriveConnect';
 
@@ -69,6 +70,7 @@ export default function Account() {
             <Button type="submit" loading={busy} disabled={!!mismatch || f.newPassword.length < 6}>Update password</Button>
           </form>
         </Card>
+        <div className="lg:col-span-2"><PushSettings /></div>
       </div>
     </>
   );

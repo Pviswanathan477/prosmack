@@ -1,6 +1,6 @@
 /* Prosmack service worker — app-shell caching only. API responses are never cached
    (they're authenticated & personal); the newsroom keeps its own localStorage fallback. */
-const VERSION = 'psk-v2';
+const VERSION = 'psk-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.png', '/brand/logo.png', '/brand/logo-light.png', '/brand/mark.png', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
@@ -33,4 +33,37 @@ self.addEventListener('fetch', (e) => {
       return res;
     })));
   }
+});
+
+// ── Push notifications (work, 12 PM reports, news keyword alerts) ─────────────
+self.addEventListener('push', (e) => {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch { data = { title: 'Prosmack', body: e.data ? e.data.text() : '' }; }
+  const title = data.title || 'Prosmack';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: data.body || '',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    tag: data.tag || undefined,
+    renotify: !!data.tag,
+    data: { url: data.url || '/' },
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const target = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin);
+  e.waitUntil((async () => {
+    if (target.origin === self.location.origin) {
+      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const w of wins) {
+        if (new URL(w.url).origin === self.location.origin && 'focus' in w) {
+          await w.focus();
+          if ('navigate' in w) { try { await w.navigate(target.href); } catch { /* cross-scope */ } }
+          return;
+        }
+      }
+    }
+    await self.clients.openWindow(target.href);
+  })());
 });
