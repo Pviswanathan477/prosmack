@@ -91,7 +91,7 @@ export function aiRoutes(r: Router) {
     ctx.handled = true;
 
     if (!aiProvider()) {
-      res.end('Prosmack AI is not configured yet. An administrator needs to add ANTHROPIC_API_KEY or GEMINI_API_KEY to the server environment.');
+      res.end('Prosmack AI is not configured yet. An administrator needs to add OPENAI_API_KEY, ANTHROPIC_API_KEY or GEMINI_API_KEY to the server environment.');
       return;
     }
     const context = workspace === 'crm' ? await crmContext(u) : `${await newsContext()}\n\nUser: ${u.name} (${u.role}).`;

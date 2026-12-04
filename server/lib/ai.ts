@@ -2,23 +2,26 @@ import Anthropic from '@anthropic-ai/sdk';
 
 /**
  * Server-side AI gateway. Keys are read ONLY from environment variables and never
- * reach the browser. Anthropic is preferred when both keys are present.
+ * reach the browser. If several keys are set, the order is Anthropic, OpenAI, Gemini.
  */
-export type Provider = 'anthropic' | 'gemini';
+export type Provider = 'anthropic' | 'openai' | 'gemini';
 export interface ChatMsg { role: 'user' | 'assistant'; content: string; }
 
 const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-5';
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+const OPENAI_BASE = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
 
 export function aiProvider(): Provider | null {
   if (process.env.ANTHROPIC_API_KEY) return 'anthropic';
+  if (process.env.OPENAI_API_KEY) return 'openai';
   if (process.env.GEMINI_API_KEY) return 'gemini';
   return null;
 }
 
 export function aiModelName(): string | null {
   const p = aiProvider();
-  return p === 'anthropic' ? ANTHROPIC_MODEL : p === 'gemini' ? GEMINI_MODEL : null;
+  return p === 'anthropic' ? ANTHROPIC_MODEL : p === 'openai' ? OPENAI_MODEL : p === 'gemini' ? GEMINI_MODEL : null;
 }
 
 let anthropic: Anthropic | null = null;
@@ -42,6 +45,45 @@ function anthropicParams(system: string, messages: ChatMsg[], maxTokens: number,
   } as any;
 }
 
+function openaiRequest(system: string, messages: ChatMsg[], maxTokens: number, opts: { stream?: boolean; json?: boolean }) {
+  return fetch(`${OPENAI_BASE}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+    signal: AbortSignal.timeout(55_000),
+    body: JSON.stringify({
+      model: OPENAI_MODEL,
+      messages: [{ role: 'system', content: system }, ...messages],
+      max_completion_tokens: maxTokens,
+      ...(opts.stream ? { stream: true } : {}),
+      ...(opts.json ? { response_format: { type: 'json_object' } } : {}),
+    }),
+  });
+}
+
+async function openaiError(res: Response): Promise<Error> {
+  let detail = '';
+  try { detail = ((await res.json()) as any)?.error?.message ?? ''; } catch { /* ignore */ }
+  return new Error(`OpenAI error ${res.status}${detail ? `: ${detail}` : ''}`);
+}
+
+/** Read an SSE body and yield each `data:` payload (without the prefix). */
+async function* sseData(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
+  const reader = body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let idx;
+    while ((idx = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, idx).trim();
+      buf = buf.slice(idx + 1);
+      if (line.startsWith('data:')) yield line.slice(5).trim();
+    }
+  }
+}
+
 /** Stream plain text deltas. */
 export async function* aiStream(system: string, messages: ChatMsg[], opts: { maxTokens?: number; effort?: Effort } = {}): AsyncGenerator<string> {
   const provider = aiProvider();
@@ -53,6 +95,18 @@ export async function* aiStream(system: string, messages: ChatMsg[], opts: { max
     }
     const final: any = await stream.finalMessage();
     if (final?.stop_reason === 'refusal') yield '\n\n_(The assistant declined to answer this request.)_';
+    return;
+  }
+  if (provider === 'openai') {
+    const res = await openaiRequest(system, messages, opts.maxTokens ?? 8000, { stream: true });
+    if (!res.ok || !res.body) throw await openaiError(res);
+    for await (const data of sseData(res.body)) {
+      if (data === '[DONE]') break;
+      try {
+        const t = JSON.parse(data).choices?.[0]?.delta?.content;
+        if (t) yield t as string;
+      } catch { /* partial line */ }
+    }
     return;
   }
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:streamGenerateContent?alt=sse`, {
@@ -100,6 +154,12 @@ export async function aiText(system: string, prompt: string, opts: { maxTokens?:
     const msg: any = await stream.finalMessage();
     if (msg.stop_reason === 'refusal') throw new Error('AI declined this request');
     return (msg.content as any[]).filter((b) => b.type === 'text').map((b) => b.text).join('');
+  }
+  if (provider === 'openai') {
+    const res = await openaiRequest(system, messages, opts.maxTokens ?? 8000, { json: !!opts.json });
+    if (!res.ok) throw await openaiError(res);
+    const j: any = await res.json();
+    return j.choices?.[0]?.message?.content ?? '';
   }
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
     method: 'POST',
