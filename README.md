@@ -8,7 +8,7 @@ Production-ready full-stack PWA for Vercel: a role-based **Office CRM** (tasks &
 | API | One Vercel Serverless Function (`api/index.ts`) routing every `/api/*` request |
 | Database | **PostgreSQL** (Supabase / Neon / Vercel Postgres) — the single source of truth |
 | Auth | scrypt-salted hashes · HMAC-signed `HttpOnly; SameSite=Lax; Secure` cookies · server-side RBAC |
-| AI | Anthropic Claude (`ANTHROPIC_API_KEY`) or Google Gemini (`GEMINI_API_KEY`), server-side only |
+| AI | OpenAI (`OPENAI_API_KEY`), Anthropic Claude (`ANTHROPIC_API_KEY`) or Google Gemini (`GEMINI_API_KEY`), server-side only |
 
 Nothing is stored in local JSON files. Accounts, passwords, tasks, attendance, schedules, reports, notifications, feature toggles and audit logs all live in Postgres, so they survive refreshes, redeploys and serverless cold starts.
 
@@ -35,7 +35,7 @@ Seeded **only when the `users` table is empty** (first request against a fresh d
    - `DATABASE_URL` *(required)*
    - `SESSION_SECRET` *(required, ≥ 32 chars)* — `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`
    - `CRON_SECRET` *(required for scheduled jobs)*
-   - `ANTHROPIC_API_KEY` **or** `GEMINI_API_KEY` *(optional — rule-based fallbacks are used without one)*
+   - `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` **or** `GEMINI_API_KEY` — any one *(optional — rule-based fallbacks are used without one)*
    - `APP_TIMEZONE` (default `Asia/Kolkata`)
    - `VITE_GOOGLE_CLIENT_ID`, `VITE_DRIVE_ROOT_FOLDER_ID` *(optional — Google Drive)*
 4. **Deploy.** The schema is created automatically on the first API call (idempotent, guarded by an advisory lock). You can also run it ahead of time: `npm run db:migrate` or paste `db/schema.sql` into the SQL editor.

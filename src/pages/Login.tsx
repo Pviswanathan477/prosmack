@@ -29,7 +29,7 @@ export default function Login() {
       <section className="relative hidden overflow-hidden bg-obsidian p-12 text-white lg:flex lg:flex-col">
         <div className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-crimson/25 blur-[120px]" />
         <div className="pointer-events-none absolute inset-0 opacity-[.06]" style={{ backgroundImage: 'linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)', backgroundSize: '48px 48px' }} />
-        <Logo light />
+        <Logo light className="relative h-14" />
         <div className="relative mt-auto max-w-xl">
           <p className="mb-4 text-[11px] font-bold uppercase tracking-[.3em] text-crimson">Office CRM · Intelligence Newsroom</p>
           <h1 className="font-serif text-5xl font-bold leading-[1.05]">Run the office.<br />Read the room.</h1>
@@ -48,7 +48,7 @@ export default function Login() {
       {/* Form */}
       <section className="flex flex-col justify-center px-6 py-10 sm:px-12">
         <div className="mx-auto w-full max-w-sm">
-          <div className="mb-10 lg:hidden"><Logo /></div>
+          <div className="mb-10 lg:hidden"><Logo className="h-12" /></div>
           <p className="text-[11px] font-bold uppercase tracking-[.25em] text-crimson">Welcome back</p>
           <h2 className="mt-2 font-serif text-3xl font-bold text-obsidian">Sign in to Prosmack</h2>
           <p className="mt-2 text-sm text-obsidian/55">One sign-in for Developers, Admins and Employees — you'll be routed to your workspace automatically.</p>

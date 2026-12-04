@@ -49,7 +49,7 @@ export default function DevConsole() {
       <PageHeader eyebrow="Master Controller" title="Developer Console" subtitle="Live feature switches, system health and audit trail." />
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
         <Card className="flex items-center gap-3 p-4"><Database className="h-5 w-5 text-emerald-600" /><div><p className="text-sm font-semibold">PostgreSQL</p><p className="text-xs text-obsidian/50">Connected · persistent</p></div></Card>
-        <Card className="flex items-center gap-3 p-4"><Bot className={ai.provider ? 'h-5 w-5 text-emerald-600' : 'h-5 w-5 text-amber-500'} /><div><p className="text-sm font-semibold">AI: {ai.provider ?? 'not configured'}</p><p className="text-xs text-obsidian/50">{ai.model ?? 'Set ANTHROPIC_API_KEY or GEMINI_API_KEY'}</p></div></Card>
+        <Card className="flex items-center gap-3 p-4"><Bot className={ai.provider ? 'h-5 w-5 text-emerald-600' : 'h-5 w-5 text-amber-500'} /><div><p className="text-sm font-semibold">AI: {ai.provider ?? 'not configured'}</p><p className="text-xs text-obsidian/50">{ai.model ?? 'Set OPENAI_API_KEY, ANTHROPIC_API_KEY or GEMINI_API_KEY'}</p></div></Card>
         <Card className="flex items-center gap-3 p-4"><ShieldCheck className="h-5 w-5 text-emerald-600" /><div><p className="text-sm font-semibold">Sessions</p><p className="text-xs text-obsidian/50">Signed HttpOnly cookies · scrypt</p></div></Card>
       </div>
       <div className="mb-5 grid gap-5 lg:grid-cols-2">

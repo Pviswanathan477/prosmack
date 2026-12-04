@@ -14,19 +14,21 @@ import type { AdminFeature, EmployeeFeature } from '../../shared/types';
 
 interface NavItem { to: string; label: string; icon: typeof Bell; show: boolean; end?: boolean }
 
-export function Logo({ light, compact }: { light?: boolean; compact?: boolean }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-crimson font-serif text-lg font-black text-white shadow-[0_6px_20px_-6px_rgba(225,6,19,.7)]">
-        P<span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-obsidian bg-white" />
+export function Logo({ light, compact, className }: { light?: boolean; compact?: boolean; className?: string }) {
+  if (compact) {
+    return (
+      <div className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-[0_6px_20px_-8px_rgba(225,6,19,.6)]', className)}>
+        <img src="/brand/mark.png" alt="Prosmack" className="h-full w-auto object-contain" />
       </div>
-      {!compact && (
-        <div className="leading-tight">
-          <p className={cx('font-serif text-[17px] font-black tracking-tight', light ? 'text-white' : 'text-obsidian')}>Prosmack</p>
-          <p className={cx('text-[10px] font-semibold uppercase tracking-[.2em]', light ? 'text-white/45' : 'text-obsidian/45')}>CRM · Newsroom</p>
-        </div>
-      )}
-    </div>
+    );
+  }
+  return (
+    <img
+      src={light ? '/brand/logo-light.png' : '/brand/logo.png'}
+      alt="Prosmack — Branding Redefined"
+      className={cx('h-10 w-auto select-none object-contain', className)}
+      draggable={false}
+    />
   );
 }
 
@@ -95,7 +97,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const sidebar = (compact: boolean) => (
     <div className="flex h-full flex-col bg-obsidian">
       <div className={cx('flex h-16 items-center px-4', compact ? 'justify-center' : 'justify-between')}>
-        <Logo light compact={compact} />
+        <Logo light compact={compact} className={compact ? undefined : "h-8"} />
         <IconButton label="Close menu" className="text-white/60 hover:bg-white/10 hover:text-white lg:hidden" onClick={() => setMobileOpen(false)}><X className="h-5 w-5" /></IconButton>
       </div>
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
