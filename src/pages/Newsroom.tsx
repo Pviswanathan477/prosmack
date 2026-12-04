@@ -38,7 +38,9 @@ export default function Newsroom() {
   const [enriching, setEnriching] = useState(false);
   const [lib, setLib] = useState<{ folders: Folder[]; saved: Saved[] }>(() => lsGet(LS.lib, { folders: [], saved: [] }));
   const [saving, setSaving] = useState<NewsArticle | null>(null);
-  const [panel, setPanel] = useState<'briefing' | 'alerts' | 'library'>('briefing');
+  type View = 'news' | 'briefing' | 'alerts' | 'library';
+  const [view, setViewState] = useState<View>(() => lsGet<View>('psk_news_view', 'news'));
+  const setView = (v: View) => { setViewState(v); lsSet('psk_news_view', v); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const t = T[lang];
 
   const load = useCallback(async () => {
@@ -115,11 +117,32 @@ export default function Newsroom() {
 
       {offline && <div className="mb-4 flex items-center gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900"><WifiOff className="h-4 w-4" /> Offline — showing your last saved copy.</div>}
 
-      <div className="mb-5">
-        <Tabs value={desk} onChange={setDesk} items={[{ value: 'all', label: t.all }, ...NEWS_DESKS.map((d) => ({ value: d, label: <>{DESK_LABELS[d][lang]} <span className="opacity-50">{counts[d] ?? 0}</span></> }))]} />
+      {/* View toggle: News · Briefings · Alerts · Research */}
+      <div className="sticky top-16 z-20 -mx-4 mb-4 bg-gallery/90 px-4 py-2 backdrop-blur-md sm:-mx-6 sm:px-6">
+        <div role="tablist" aria-label="Newsroom view" className="grid grid-cols-4 gap-1 rounded-2xl bg-white p-1 shadow-card ring-1 ring-black/[.06] sm:inline-grid sm:min-w-[520px]">
+          {([
+            { v: 'news', label: 'News', icon: Newspaper, count: articles?.length ?? 0 },
+            { v: 'briefing', label: 'Briefings', icon: Sun, count: 0 },
+            { v: 'alerts', label: 'Alerts', icon: Bell, count: alerts.length },
+            { v: 'library', label: 'Research', icon: Bookmark, count: lib.saved.length },
+          ] as const).map(({ v, label, icon: I, count }) => (
+            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}
+              className={cx('flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-semibold transition sm:flex-row sm:gap-2 sm:text-sm',
+                view === v ? 'bg-obsidian text-white shadow-sm' : 'text-obsidian/60 hover:bg-gallery hover:text-obsidian')}>
+              <I className={cx('h-4 w-4', view === v && 'text-crimson')} />
+              <span>{label}</span>
+              {count > 0 && <span className={cx('hidden rounded-full px-1.5 text-[11px] sm:inline', view === v ? 'bg-white/15' : 'bg-gallery')}>{count}</span>}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_380px]">
+      {view === 'news' && (
+        <>
+          <div className="mb-5">
+            <Tabs value={desk} onChange={setDesk} items={[{ value: 'all', label: t.all }, ...NEWS_DESKS.map((d) => ({ value: d, label: <>{DESK_LABELS[d][lang]} <span className="opacity-50">{counts[d] ?? 0}</span></> }))]} />
+          </div>
+          <div className="mx-auto max-w-4xl">
         <div className="space-y-4">
           {enriching && <p className="flex items-center gap-2 text-xs text-obsidian/50"><Sparkles className="h-3.5 w-3.5 animate-pulse text-crimson" /> AI is writing summaries & implications…</p>}
           {!articles ? <Spinner label="Loading the newsroom…" /> : !shown.length ? <Card><Empty icon={<Newspaper className="h-5 w-5" />} title={t.empty} /></Card> : shown.map((a) => {
@@ -156,13 +179,14 @@ export default function Newsroom() {
             );
           })}
         </div>
+          </div>
+        </>
+      )}
 
-        <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start">
-          <Tabs value={panel} onChange={setPanel} items={[{ value: 'briefing', label: 'Briefings' }, { value: 'alerts', label: `Alerts ${alerts.length || ''}` }, { value: 'library', label: `Research ${lib.saved.length || ''}` }]} />
-          {panel === 'briefing' && <BriefingPanel lang={lang} />}
-          {panel === 'alerts' && <AlertsPanel alerts={alerts} onChange={load} />}
-          {panel === 'library' && <LibraryPanel lib={lib} onChange={loadLibrary} />}
-        </aside>
+      <div className="mx-auto max-w-3xl">
+        {view === 'briefing' && <BriefingPanel lang={lang} />}
+        {view === 'alerts' && <AlertsPanel alerts={alerts} onChange={load} />}
+        {view === 'library' && <LibraryPanel lib={lib} onChange={loadLibrary} />}
       </div>
 
       {saving && <SaveModal article={saving} lib={lib} onClose={() => setSaving(null)} onSaved={loadLibrary} />}
@@ -184,7 +208,7 @@ function BriefingPanel({ lang }: { lang: NewsLang }) {
     <Card>
       <CardHeader title={slot === 'morning' ? '7:00 AM Morning Briefing' : '7:00 PM Evening Briefing'} icon={slot === 'morning' ? <Sun className="h-4 w-4 text-amber-500" /> : <Moon className="h-4 w-4" />}
         action={<div className="flex rounded-lg bg-gallery p-0.5">{(['morning', 'evening'] as const).map((s) => <button key={s} onClick={() => setSlot(s)} className={cx('min-h-[36px] rounded-md px-2.5 text-xs font-semibold capitalize', slot === s ? 'bg-white shadow-sm' : 'text-obsidian/50')}>{s}</button>)}</div>} />
-      <div className="max-h-[60vh] overflow-y-auto p-5 text-sm" lang={lang}>
+      <div className="p-5 text-sm sm:p-7" lang={lang}>
         {!data ? <Spinner /> : (
           <>
             {data.note && <p className="mb-3 rounded-xl bg-gallery p-3 text-xs text-obsidian/60">{data.note}</p>}
