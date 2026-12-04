@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { db } from './db.js';
 import { getFeatures } from './auth.js';
 import { notify } from './notify.js';
-import { parseRss, type RawItem } from './news.js';
+import { parseRss, refreshNews, type RawItem } from './news.js';
 
 /**
  * Keyword alerts: for every keyword users follow (e.g. "CM", "TVK", "DMK"), search Google News
@@ -139,5 +139,7 @@ export async function maybeRunKeywordAlerts(minutes = 10): Promise<AlertRunResul
     where news_meta.fetched_at < now() - make_interval(mins => ${minutes})
     returning key`;
   if (!claimed.length) return null;
+  // Keep both newsroom languages fresh so readers never wait on the feeds.
+  await Promise.all((['en', 'ta'] as const).map((l) => refreshNews(l).catch(() => null)));
   return runKeywordAlerts();
 }

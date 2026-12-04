@@ -14,14 +14,13 @@ export async function notify(
 ): Promise<number> {
   const ids = [...new Set(userIds)].filter(Boolean);
   if (!ids.length) return 0;
-  const created: string[] = [];
-  for (const uid of ids) {
-    const key = n.dedupeKey ? `${n.dedupeKey}:${uid}` : null;
-    const rows = await sql`insert into notifications (user_id, title, body, kind, link, dedupe_key)
-      values (${uid}, ${n.title}, ${n.body ?? ''}, ${n.kind ?? 'info'}, ${n.link ?? null}, ${key})
-      on conflict (dedupe_key) do nothing returning id`;
-    if (rows.length) created.push(uid);
-  }
+  // One statement for all recipients (dedupe key is per user: "<key>:<userId>").
+  const rows = await sql`insert into notifications (user_id, title, body, kind, link, dedupe_key)
+    select uid, ${n.title}, ${n.body ?? ''}, ${n.kind ?? 'info'}, ${n.link ?? null},
+      case when ${n.dedupeKey ?? null}::text is null then null else ${n.dedupeKey ?? null}::text || ':' || uid::text end
+    from unnest(${ids as any}::uuid[]) as uid
+    on conflict (dedupe_key) do nothing returning user_id`;
+  const created = rows.map((r: any) => r.userId as string);
   if (created.length) {
     // Push uses its own connection so it never runs inside the caller's transaction.
     await sendPush(created, { title: n.title, body: n.body, url: n.pushUrl ?? n.link, kind: n.kind, tag: n.dedupeKey })

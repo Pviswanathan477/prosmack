@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { db } from './db.js';
 import { hashPassword } from './password.js';
 import { ADMIN_FEATURES, EMPLOYEE_FEATURES, type FeatureFlags } from '../../shared/types.js';
@@ -225,6 +226,9 @@ export function defaultFeatures(): FeatureFlags {
 
 let ready: Promise<void> | null = null;
 
+/** Changes whenever SCHEMA_SQL changes, so the full migration only runs after a schema update. */
+const SCHEMA_VERSION = createHash('sha1').update(SCHEMA_SQL).digest('hex').slice(0, 16);
+
 /**
  * Idempotent migration + first-run seed. Runs once per serverless instance.
  * A transaction-scoped advisory lock serialises concurrent cold starts.
@@ -233,6 +237,11 @@ export function ensureSchema(): Promise<void> {
   if (!ready) {
     ready = (async () => {
       const sql = db();
+      // Fast path for cold starts: one tiny query instead of re-running every CREATE statement.
+      try {
+        const [row] = await sql`select value from settings where key = 'schema_version'`;
+        if (row?.value === SCHEMA_VERSION) return;
+      } catch { /* first run: settings table doesn't exist yet */ }
       await sql.begin(async (tx) => {
         await tx`select pg_advisory_xact_lock(784512309)`;
         await tx.unsafe(SCHEMA_SQL);
@@ -247,6 +256,8 @@ export function ensureSchema(): Promise<void> {
           await tx`insert into audit_logs (action, target, meta) values ('system.seed', 'users', ${tx.json({ accounts: ['dev@prosmack', 'admin@prosmack'] })})`;
         }
         await tx`insert into settings (key, value) values ('features', ${tx.json(defaultFeatures() as any)}) on conflict (key) do nothing`;
+        await tx`insert into settings (key, value) values ('schema_version', ${tx.json(SCHEMA_VERSION)})
+          on conflict (key) do update set value = excluded.value`;
       });
     })().catch((e) => { ready = null; throw e; });
   }

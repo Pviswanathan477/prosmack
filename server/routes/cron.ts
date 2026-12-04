@@ -29,6 +29,7 @@ export function cronRoutes(r: Router) {
   // Keyword news alerts → bell + device push. Call every ~15 minutes (see .github/workflows/alerts.yml).
   r.get('/cron/news-alerts', async (ctx) => {
     assertCron(ctx);
+    await Promise.all((['en', 'ta'] as const).map((l) => refreshNews(l).catch(() => null)));
     const alerts = await runKeywordAlerts();
     await db()`insert into news_meta (key, fetched_at) values ('alerts:last_run', now()) on conflict (key) do update set fetched_at = now()`;
     return { alerts };

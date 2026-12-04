@@ -17,8 +17,15 @@ export function newsRoutes(r: Router) {
     const lang = oneOf(ctx.query.get('lang'), 'lang', LANGS, 'en');
     const desk = ctx.query.get('desk') ? oneOf(ctx.query.get('desk'), 'desk', NEWS_DESKS) : undefined;
     let errors: string[] = [];
-    try { ({ errors } = await refreshNews(lang)); } catch (e) { errors = [(e as Error).message]; }
-    const articles = await listNews(lang, desk);
+    let articles = await listNews(lang, desk);
+    // Only make the reader wait for the feeds when there is nothing to show (or it's very old).
+    // Otherwise the background poll (/notifications/check-reminder) and the 15-min cron keep it fresh.
+    const maxAge = articles.length ? 3 * 60 * 60 * 1000 : 0;
+    try {
+      const r = await refreshNews(lang, false, maxAge || undefined);
+      errors = r.errors;
+      if (r.refreshed) articles = await listNews(lang, desk);
+    } catch (e) { errors = [(e as Error).message]; }
     const sql = db();
     const alerts = await sql`select id, keyword from keyword_alerts where user_id = ${u.id} order by created_at`;
     // Keyword alerts → notifications (deduped per article).

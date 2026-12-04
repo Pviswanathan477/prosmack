@@ -114,11 +114,11 @@ async function fetchDesk(desk: NewsDesk, lang: NewsLang): Promise<RawItem[]> {
 }
 
 /** Refresh RSS for a language if stale; stores heuristic copy (AI enrichment is a separate, bounded call). */
-export async function refreshNews(lang: NewsLang, force = false): Promise<{ refreshed: boolean; errors: string[] }> {
+export async function refreshNews(lang: NewsLang, force = false, maxAgeMs = STALE_MS): Promise<{ refreshed: boolean; errors: string[] }> {
   const sql = db();
   const key = `news:${lang}`;
   const [meta] = await sql`select fetched_at from news_meta where key = ${key}`;
-  if (!force && meta && Date.now() - new Date(meta.fetchedAt).getTime() < STALE_MS) return { refreshed: false, errors: [] };
+  if (!force && meta && Date.now() - new Date(meta.fetchedAt).getTime() < maxAgeMs) return { refreshed: false, errors: [] };
   // Claim the refresh so concurrent instances don't stampede the feeds.
   await sql`insert into news_meta (key, fetched_at) values (${key}, now()) on conflict (key) do update set fetched_at = now()`;
 
@@ -128,17 +128,31 @@ export async function refreshNews(lang: NewsLang, force = false): Promise<{ refr
     catch (e) { errors.push(`${desk}: ${(e as Error).message}`); return { desk, items: [] as RawItem[] }; }
   }));
 
+  // One multi-row insert for all desks (a round trip per story was very slow against a remote database).
+  const rows: Record<string, unknown>[] = [];
+  const ids = new Set<string>();
   for (const { desk, items } of results) {
     const fresh = dedupe(items.filter((i) => inWindow(i.publishedAt)).sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())).slice(0, 25);
     const copy = FALLBACK_COPY[desk];
     for (const it of fresh) {
+      const id = articleId(lang, it.link, it.title);
+      if (ids.has(id)) continue;
+      ids.add(id);
       const breaking = Date.now() - it.publishedAt.getTime() < 3 * 3600_000 && BREAKING_RE.test(it.title);
       const summary = [it.title, it.description && it.description !== it.title ? it.description.slice(0, 220) : `Reported by ${it.source || 'news wire'}.`, `${DESK_LABELS[desk][lang]} · ${dateIn(APP_TZ, it.publishedAt)}`];
-      await sql`insert into news_articles (id, desk, lang, title, link, source, published_at, summary, why_it_matters, business_opportunity, implications, breaking)
-        values (${articleId(lang, it.link, it.title)}, ${desk}, ${lang}, ${it.title.slice(0, 500)}, ${it.link}, ${it.source.slice(0, 120)}, ${it.publishedAt},
-                ${sql.json(summary)}, ${copy.why}, ${copy.opp}, ${copy.impl}, ${breaking})
-        on conflict (id) do nothing`;
+      rows.push({
+        // snake_case keys: they are read by jsonb_to_recordset below, not by the client's camelCase transform.
+        id, desk, lang, title: it.title.slice(0, 500), link: it.link, source: it.source.slice(0, 120), published_at: it.publishedAt.toISOString(),
+        summary: JSON.stringify(summary), why_it_matters: copy.why, business_opportunity: copy.opp, implications: copy.impl, breaking,
+      });
     }
+  }
+  if (rows.length) {
+    await sql`insert into news_articles (id, desk, lang, title, link, source, published_at, summary, why_it_matters, business_opportunity, implications, breaking)
+      select id, desk, lang, title, link, source, published_at, summary::jsonb, why_it_matters, business_opportunity, implications, breaking
+      from jsonb_to_recordset(${sql.json(rows as any)}) as x(id text, desk text, lang text, title text, link text, source text,
+        published_at timestamptz, summary text, why_it_matters text, business_opportunity text, implications text, breaking boolean)
+      on conflict (id) do nothing`;
   }
   // Enforce the 2-day rolling window.
   const { yesterday } = newsWindow();
