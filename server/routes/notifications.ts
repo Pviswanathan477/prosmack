@@ -2,6 +2,7 @@ import { db } from '../lib/db.js';
 import { isUuid, type Router } from '../lib/http.js';
 import { requireUser } from '../lib/auth.js';
 import { checkNoonReminderFor } from './reports.js';
+import { maybeRunKeywordAlerts } from '../lib/alerts.js';
 
 export function notificationRoutes(r: Router) {
   r.get('/notifications', async (ctx) => {
@@ -32,6 +33,8 @@ export function notificationRoutes(r: Router) {
   r.post('/notifications/check-reminder', async (ctx) => {
     const u = requireUser(ctx);
     const created = u.role === 'employee' ? await checkNoonReminderFor(u.id) : false;
+    // While anyone has the app open, keyword alerts also run here (at most once per 10 min overall).
+    await maybeRunKeywordAlerts(10).catch((e) => console.error('[alerts]', (e as Error).message));
     return { created };
   });
 }

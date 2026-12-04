@@ -3,6 +3,7 @@ import { HttpError, oneOf, str, uuid, type Router } from '../lib/http.js';
 import { requireFeature, requireRole } from '../lib/auth.js';
 import { enrichDesk, getBriefing, listNews, refreshNews } from '../lib/news.js';
 import { notify } from '../lib/notify.js';
+import { headlineId, keywordMatcher } from '../lib/alerts.js';
 import { hourIn, dateIn, addDays, APP_TZ } from '../lib/time.js';
 import { audit } from '../lib/audit.js';
 import { NEWS_DESKS } from '../../shared/types.js';
@@ -16,18 +17,28 @@ export function newsRoutes(r: Router) {
     const lang = oneOf(ctx.query.get('lang'), 'lang', LANGS, 'en');
     const desk = ctx.query.get('desk') ? oneOf(ctx.query.get('desk'), 'desk', NEWS_DESKS) : undefined;
     let errors: string[] = [];
-    try { ({ errors } = await refreshNews(lang)); } catch (e) { errors = [(e as Error).message]; }
-    const articles = await listNews(lang, desk);
+    let articles = await listNews(lang, desk);
+    // Only make the reader wait for the feeds when there is nothing to show (or it's very old).
+    // Otherwise the background poll (/notifications/check-reminder) and the 15-min cron keep it fresh.
+    const maxAge = articles.length ? 3 * 60 * 60 * 1000 : 0;
+    try {
+      const r = await refreshNews(lang, false, maxAge || undefined);
+      errors = r.errors;
+      if (r.refreshed) articles = await listNews(lang, desk);
+    } catch (e) { errors = [(e as Error).message]; }
     const sql = db();
     const alerts = await sql`select id, keyword from keyword_alerts where user_id = ${u.id} order by created_at`;
     // Keyword alerts → notifications (deduped per article).
     let sent = 0;
+    const matchers = alerts.map((k: any) => ({ keyword: String(k.keyword), match: keywordMatcher(String(k.keyword)) }));
     for (const a of articles as any[]) {
       if (sent >= 5) break;
-      const hit = alerts.find((k: any) => a.title.toLowerCase().includes(String(k.keyword).toLowerCase()));
+      const hit = matchers.find((m) => m.match(a.title));
       if (!hit) continue;
-      await notify([u.id], { title: `🔔 Alert: “${hit.keyword}”`, body: a.title, kind: 'news', link: '/newsroom', dedupeKey: `kw:${a.id}` });
-      sent++;
+      sent += await notify([u.id], {
+        title: `🔔 ${hit.keyword.toUpperCase()} · News alert`, body: `${a.title}${a.source ? ` — ${a.source}` : ''}`,
+        kind: 'news', link: '/newsroom', pushUrl: a.link, dedupeKey: `kw:${headlineId(a.title)}`,
+      });
     }
     const { today } = { today: dateIn(APP_TZ) };
     return { lang, window: { from: addDays(today, -1), to: today }, articles, alerts, feedErrors: errors.length === NEWS_DESKS.length ? errors : [] };

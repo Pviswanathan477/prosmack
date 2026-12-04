@@ -1,7 +1,9 @@
 import { timingSafeEqual } from 'node:crypto';
+import { db } from '../lib/db.js';
 import { HttpError, oneOf, type Ctx, type Router } from '../lib/http.js';
 import { getBriefing, refreshNews } from '../lib/news.js';
 import { runNoonReminders } from './reports.js';
+import { runKeywordAlerts } from '../lib/alerts.js';
 
 function assertCron(ctx: Ctx) {
   const secret = process.env.CRON_SECRET;
@@ -22,6 +24,15 @@ export function cronRoutes(r: Router) {
       out[lang] = !!(await getBriefing(slot, lang, { generate: true }).catch(() => null));
     }
     return { slot, generated: out };
+  });
+
+  // Keyword news alerts → bell + device push. Call every ~15 minutes (see .github/workflows/alerts.yml).
+  r.get('/cron/news-alerts', async (ctx) => {
+    assertCron(ctx);
+    await Promise.all((['en', 'ta'] as const).map((l) => refreshNews(l).catch(() => null)));
+    const alerts = await runKeywordAlerts();
+    await db()`insert into news_meta (key, fetched_at) values ('alerts:last_run', now()) on conflict (key) do update set fetched_at = now()`;
+    return { alerts };
   });
 
   r.get('/cron/noon-reminders', async (ctx) => {
