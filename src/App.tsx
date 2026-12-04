@@ -13,6 +13,7 @@ const Schedule = lazy(() => import('./pages/Schedule'));
 const Attendance = lazy(() => import('./pages/Attendance'));
 const Reports = lazy(() => import('./pages/Reports'));
 const Analytics = lazy(() => import('./pages/Analytics'));
+const EmployeeAnalytics = lazy(() => import('./pages/EmployeeAnalytics'));
 const Team = lazy(() => import('./pages/Team'));
 const Files = lazy(() => import('./pages/Files'));
 const Newsroom = lazy(() => import('./pages/Newsroom'));
@@ -48,6 +49,8 @@ function Shell() {
           <Route path="/crm/attendance" element={<Attendance />} />
           <Route path="/crm/reports" element={<Reports />} />
           <Route path="/crm/analytics" element={<Analytics />} />
+          <Route path="/crm/analytics/employee" element={<EmployeeAnalytics />} />
+          <Route path="/crm/analytics/employee/:id" element={<EmployeeAnalytics />} />
           <Route path="/crm/team" element={<Team />} />
           <Route path="/crm/files" element={<Files />} />
           <Route path="/newsroom" element={<Newsroom />} />

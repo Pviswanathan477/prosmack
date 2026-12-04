@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { CheckCircle2, ChevronLeft, ChevronRight, Clock, Download, FileCheck2, Hourglass, Timer } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, Clock, Download, FileCheck2, Hourglass, Timer, UserSearch } from 'lucide-react';
 import { api, download } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useAsync } from '../lib/useAsync';
@@ -37,6 +38,7 @@ function ChartTip({ active, payload, label, unit = '' }: any) {
 export default function Analytics() {
   const { can } = useAuth();
   const toast = useToast();
+  const nav = useNavigate();
   const [month, setMonth] = useState(ymd().slice(0, 7));
   const data = useAsync(() => api<any>(`/analytics?month=${month}`), [month]);
   const d = data.data;
@@ -49,11 +51,14 @@ export default function Analytics() {
   return (
     <>
       <PageHeader eyebrow="Office CRM" title="Monthly Analytics" subtitle="Throughput, turnaround, attendance and reporting compliance."
-        actions={can({ admin: 'exports' }) ? <>
+        actions={<>
+          <Link to="/crm/analytics/employee" className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-obsidian px-4 text-sm font-semibold text-white hover:bg-obsidian-800"><UserSearch className="h-4 w-4" />Analyse an employee</Link>
+          {can({ admin: 'exports' }) && <>
           <Button variant="outline" icon={<Download className="h-4 w-4" />} onClick={() => exp('analytics', 'csv')}>Analytics CSV</Button>
           <Button variant="outline" icon={<Download className="h-4 w-4" />} onClick={() => exp('analytics', 'json')}>JSON</Button>
           <Button variant="outline" icon={<Download className="h-4 w-4" />} onClick={() => exp('tasks', 'csv')}>Tasks CSV</Button>
-        </> : undefined} />
+          </>}
+        </>} />
 
       <div className="mb-5 flex items-center gap-2">
         <button onClick={() => setMonth(shiftMonth(month, -1))} className="flex h-11 w-11 items-center justify-center rounded-xl bg-white ring-1 ring-black/10" aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></button>
@@ -103,7 +108,7 @@ export default function Analytics() {
           </div>
 
           <Card>
-            <CardHeader title="Per-employee performance" subtitle="Assigned vs approved this month" />
+            <CardHeader title="Per-employee performance" subtitle="Assigned vs approved this month · select a row for the full individual analysis" />
             {!emps.length ? <Empty title="No employees yet" /> : (
               <div className="h-72 p-3 pr-5">
                 <ResponsiveContainer>
@@ -126,8 +131,9 @@ export default function Analytics() {
                 </thead>
                 <tbody className="divide-y divide-black/[.05]">
                   {emps.map((e: any) => (
-                    <tr key={e.id}>
-                      <td className="whitespace-nowrap px-4 py-3"><p className="font-semibold">{e.name}</p><p className="text-xs text-obsidian/45">{e.designation || e.department || '—'}</p></td>
+                    <tr key={e.id} tabIndex={0} role="link" aria-label={`Analyse ${e.name}`} className="cursor-pointer hover:bg-gallery/70 focus:bg-gallery/70 focus:outline-none"
+                      onClick={() => nav(`/crm/analytics/employee/${e.id}?month=${month}`)} onKeyDown={(ev) => { if (ev.key === 'Enter') nav(`/crm/analytics/employee/${e.id}`); }}>
+                      <td className="whitespace-nowrap px-4 py-3"><p className="font-semibold text-sky-700 underline-offset-2 hover:underline">{e.name}</p><p className="text-xs text-obsidian/45">{e.designation || e.department || '—'}</p></td>
                       <td className="px-4 py-3">{e.assigned}</td><td className="px-4 py-3">{e.approved}</td><td className="px-4 py-3">{e.corrections}</td>
                       <td className="px-4 py-3">{e.active}/3</td><td className="whitespace-nowrap px-4 py-3">{e.avgTurnaroundHours != null ? `${e.avgTurnaroundHours} h` : '—'}</td>
                       <td className="px-4 py-3">{e.attendanceHours}</td><td className="px-4 py-3">{e.daysPresent}</td><td className="px-4 py-3">{e.reports}</td><td className="px-4 py-3">{e.avgReportProgress ?? '—'}</td>
