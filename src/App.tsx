@@ -5,6 +5,7 @@ import { ToastProvider } from './lib/toast';
 import { Layout } from './components/Layout';
 import { Spinner } from './components/ui';
 import { handleDriveRedirect } from './lib/drive';
+import { api } from './lib/api';
 import Login from './pages/Login';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -19,6 +20,7 @@ const Files = lazy(() => import('./pages/Files'));
 const Newsroom = lazy(() => import('./pages/Newsroom'));
 const DevConsole = lazy(() => import('./pages/DevConsole'));
 const Account = lazy(() => import('./pages/Account'));
+const WorkReport = lazy(() => import('./pages/WorkReport'));
 
 // Must run before the router reads the URL (Google OAuth full-page redirect fallback).
 handleDriveRedirect();
@@ -27,6 +29,19 @@ function ForcePasswordChange() {
   const { user } = useAuth();
   const nav = useNavigate();
   useEffect(() => { if (user?.mustChangePassword) nav('/account?first=1', { replace: true }); }, [user?.mustChangePassword, nav]);
+  return null;
+}
+
+/** Employees: check every minute for the 4:30 PM / 5 PM daily work report reminder in their own timezone. */
+function WorkReportReminder() {
+  const { user } = useAuth();
+  useEffect(() => {
+    if (user?.role !== 'employee') return;
+    const tick = () => { api('/work-reports/check-reminder', { body: {} }).catch(() => {}); };
+    tick();
+    const id = setInterval(tick, 60_000);
+    return () => clearInterval(id);
+  }, [user?.id, user?.role]);
   return null;
 }
 
@@ -40,6 +55,7 @@ function Shell() {
   return (
     <Layout>
       <ForcePasswordChange />
+      <WorkReportReminder />
       <Suspense fallback={<Spinner />}>
         <Routes>
           <Route path="/" element={<Navigate to={home} replace />} />
@@ -48,6 +64,7 @@ function Shell() {
           <Route path="/crm/schedule" element={<Schedule />} />
           <Route path="/crm/attendance" element={<Attendance />} />
           <Route path="/crm/reports" element={<Reports />} />
+          <Route path="/crm/work-report" element={<WorkReport />} />
           <Route path="/crm/analytics" element={<Analytics />} />
           <Route path="/crm/analytics/employee" element={<EmployeeAnalytics />} />
           <Route path="/crm/analytics/employee/:id" element={<EmployeeAnalytics />} />

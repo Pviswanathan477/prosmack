@@ -169,10 +169,10 @@ export function todayDDMMYYYY(d = new Date()): string {
 /** Upload into <Root>/<Employee>/<DD-MM-YYYY>/<Project>/ with progress (resumable upload). */
 export async function uploadTaskFile(
   file: File,
-  opts: { employeeName: string; employeeFolderId?: string | null; projectName: string; onProgress?: (pct: number) => void },
+  opts: { employeeName: string; employeeFolderId?: string | null; projectName: string; onProgress?: (pct: number) => void; date?: string },
 ): Promise<DriveItem & { path: string }> {
   const empFolder = opts.employeeFolderId || (await ensureEmployeeFolder(opts.employeeName));
-  const date = todayDDMMYYYY();
+  const date = opts.date || todayDDMMYYYY(); // DD-MM-YYYY folder
   const dateFolder = await ensureFolder(date, empFolder);
   const project = opts.projectName || 'General';
   const projectFolder = await ensureFolder(project, dateFolder);

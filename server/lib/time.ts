@@ -39,3 +39,16 @@ export function ddmmyyyy(ymd: string): string {
   const [y, m, d] = ymd.split('-');
   return `${d}-${m}-${y}`;
 }
+
+/** Minutes since local midnight in a timezone. */
+export function minutesIn(tz: string, date = new Date()): number {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date);
+  const h = Number(p.find((x) => x.type === 'hour')?.value ?? 0);
+  const m = Number(p.find((x) => x.type === 'minute')?.value ?? 0);
+  return h * 60 + m;
+}
+
+/** Day of week for a YYYY-MM-DD date: 0 = Sunday … 6 = Saturday. */
+export function dayOfWeek(ymd: string): number {
+  return new Date(ymd + 'T12:00:00Z').getUTCDay();
+}

@@ -17,6 +17,8 @@ export interface Ctx {
   body: any;
   ip: string;
   user: SessionUser | null;
+  /** Raw request body for binary uploads (Content-Type: application/octet-stream). */
+  raw?: Buffer;
   /** Set when a handler wrote its own response (streams / downloads). */
   handled?: boolean;
 }
@@ -57,6 +59,27 @@ export class Router {
 }
 
 const MAX_BODY = 1_000_000; // 1 MB — files go straight to Google Drive, never through the API.
+
+/** Binary uploads go through the API (Vercel caps request bodies at 4.5 MB). */
+export const MAX_UPLOAD = 4_000_000;
+
+export async function readRaw(req: IncomingMessage & { body?: unknown }, max = MAX_UPLOAD): Promise<Buffer> {
+  if (Buffer.isBuffer(req.body)) {
+    if (req.body.length > max) throw new HttpError(413, `File too large (max ${Math.round(max / 1_000_000)} MB)`);
+    return req.body;
+  }
+  if (typeof req.body === 'string') return Buffer.from(req.body, 'binary');
+  return new Promise<Buffer>((resolve, reject) => {
+    let size = 0;
+    const chunks: Buffer[] = [];
+    req.on('data', (c: Buffer) => {
+      size += c.length;
+      if (size <= max) chunks.push(c); // past the limit: keep draining so the client still gets a clear 413
+    });
+    req.on('end', () => (size > max ? reject(new HttpError(413, `File too large (max ${Math.round(max / 1_000_000)} MB)`)) : resolve(Buffer.concat(chunks))));
+    req.on('error', reject);
+  });
+}
 
 export async function readBody(req: IncomingMessage & { body?: unknown }): Promise<any> {
   if (req.body !== undefined && req.body !== null && typeof req.body !== 'string' && !Buffer.isBuffer(req.body)) return req.body;
@@ -113,10 +136,10 @@ export function sendJson(res: ServerResponse, status: number, data: unknown) {
   res.end(JSON.stringify(data ?? null));
 }
 
-export function sendFile(ctx: Ctx, filename: string, contentType: string, body: string) {
+export function sendFile(ctx: Ctx, filename: string, contentType: string, body: string | Buffer, opts: { inline?: boolean } = {}) {
   ctx.res.statusCode = 200;
   ctx.res.setHeader('Content-Type', contentType);
-  ctx.res.setHeader('Content-Disposition', `attachment; filename="${filename.replace(/[^\w.\-]/g, '_')}"`);
+  ctx.res.setHeader('Content-Disposition', `${opts.inline ? 'inline' : 'attachment'}; filename="${filename.replace(/[^\w.\-]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(filename)}`);
   ctx.res.setHeader('Cache-Control', 'no-store');
   ctx.res.end(body);
   ctx.handled = true;
