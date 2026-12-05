@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Bell, Briefcase, CalendarDays, ChevronsLeft, ChevronsRight, ClipboardList, Clock, FolderOpen, LayoutDashboard, LogOut,
+  Bell, Briefcase, CalendarDays, FileCheck2, ChevronsLeft, ChevronsRight, ClipboardList, Clock, FolderOpen, LayoutDashboard, LogOut,
   Menu, Newspaper, PieChart, Settings2, ShieldCheck, Sparkles, UserCircle2, Users, X,
 } from 'lucide-react';
 import { useAuth, useUser } from '../lib/auth';
@@ -72,6 +72,7 @@ export function Layout({ children }: { children: ReactNode }) {
     { to: '/crm/schedule', label: 'Weekly Schedule', icon: CalendarDays, show: f('schedules', 'schedule') },
     { to: '/crm/attendance', label: 'Attendance', icon: Clock, show: f('attendance', 'attendance') },
     { to: '/crm/reports', label: '12 PM Reports', icon: Briefcase, show: f('reports', 'reports') },
+    { to: '/crm/work-report', label: mgr ? 'Work Reports (5 PM)' : 'Daily Work Report', icon: FileCheck2, show: f('workReports', 'workReports') },
     { to: '/crm/analytics', label: 'Analytics', icon: PieChart, show: mgr && f('analytics') },
     { to: '/crm/team', label: user.role === 'developer' ? 'Accounts' : 'Employees', icon: Users, show: user.role === 'developer' || f('manageEmployees') },
     { to: '/crm/files', label: 'Project Files', icon: FolderOpen, show: f('drive', 'drive') },

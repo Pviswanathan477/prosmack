@@ -193,6 +193,55 @@ create table if not exists saved_articles (
   created_at timestamptz not null default now(),
   unique (user_id, article_id)
 );
+
+-- 5 PM daily work reports (Mon–Sat). One report per employee per day, one item per project.
+create table if not exists work_reports (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  report_date date not null,
+  summary text not null default '',
+  hours numeric(4,1),
+  blockers text not null default '',
+  tomorrow text not null default '',
+  late boolean not null default false,
+  submitted_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, report_date)
+);
+create index if not exists work_reports_date_idx on work_reports (report_date);
+
+create table if not exists work_report_items (
+  id uuid primary key default gen_random_uuid(),
+  report_id uuid not null references work_reports(id) on delete cascade,
+  project text not null,
+  task_id uuid references tasks(id) on delete set null,
+  description text not null default '',
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  feedback text not null default '',
+  reviewed_by uuid references users(id) on delete set null,
+  reviewed_at timestamptz,
+  position integer not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists work_report_items_report_idx on work_report_items (report_id, position);
+
+-- Files wait here (bytea) until the item is approved; then they are moved to Google Drive and the bytes deleted.
+create table if not exists work_report_files (
+  id uuid primary key default gen_random_uuid(),
+  item_id uuid not null references work_report_items(id) on delete cascade,
+  user_id uuid not null references users(id) on delete cascade,
+  name text not null,
+  mime_type text not null default 'application/octet-stream',
+  size integer not null,
+  data bytea,
+  status text not null default 'staged' check (status in ('staged','in_drive')),
+  drive_file_id text,
+  drive_link text,
+  drive_path text,
+  created_at timestamptz not null default now(),
+  moved_at timestamptz
+);
+create index if not exists work_report_files_item_idx on work_report_files (item_id);
 `;
 
 export function defaultFeatures(): FeatureFlags {

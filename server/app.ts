@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { HttpError, Router, clientIp, readBody, sendJson, type Ctx } from './lib/http.js';
+import { HttpError, Router, clientIp, readBody, readRaw, sendJson, type Ctx } from './lib/http.js';
 import { loadSessionUser } from './lib/auth.js';
 import { ensureSchema } from './lib/schema.js';
 import { authRoutes } from './routes/auth.js';
@@ -15,11 +15,12 @@ import { aiRoutes } from './routes/ai.js';
 import { newsRoutes } from './routes/news.js';
 import { cronRoutes } from './routes/cron.js';
 import { employeeAnalyticsRoutes } from './routes/employeeAnalytics.js';
+import { workReportRoutes } from './routes/workReports.js';
 
 const router = new Router();
 router.get('/health', async () => ({ ok: true, time: new Date().toISOString() }));
 for (const register of [authRoutes, userRoutes, settingsRoutes, taskRoutes, scheduleRoutes, attendanceRoutes, reportRoutes,
-  notificationRoutes, analyticsRoutes, aiRoutes, newsRoutes, cronRoutes, employeeAnalyticsRoutes]) register(router);
+  notificationRoutes, analyticsRoutes, aiRoutes, newsRoutes, cronRoutes, employeeAnalyticsRoutes, workReportRoutes]) register(router);
 
 /** Resolve the API path from either the Vercel rewrite (?__path=) or the raw URL. */
 function resolvePath(url: URL): string {
@@ -46,8 +47,12 @@ export async function handle(req: IncomingMessage & { body?: unknown }, res: Ser
       // CSRF defence-in-depth (on top of SameSite=Lax): require a custom header that
       // cross-site forms cannot send without a CORS preflight.
       if (req.headers['x-prosmack'] !== '1') throw new HttpError(403, 'Missing request header');
-      ctx.body = await readBody(req);
-      if (ctx.body === null || typeof ctx.body !== 'object') ctx.body = {};
+      if (String(req.headers['content-type'] || '').startsWith('application/octet-stream')) {
+        ctx.raw = await readRaw(req);
+      } else {
+        ctx.body = await readBody(req);
+        if (ctx.body === null || typeof ctx.body !== 'object') ctx.body = {};
+      }
     }
     if (path !== '/health') {
       await ensureSchema();
