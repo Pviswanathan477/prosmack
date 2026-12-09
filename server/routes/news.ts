@@ -6,6 +6,7 @@ import { notify } from '../lib/notify.js';
 import { hourIn, dateIn, addDays, APP_TZ } from '../lib/time.js';
 import { audit } from '../lib/audit.js';
 import { NEWS_DESKS } from '../../shared/types.js';
+import { NEWS_SOURCES } from '../lib/newsSources.js';
 
 const LANGS = ['en', 'ta'] as const;
 const gate = { admin: 'newsroom', employee: 'newsroom' } as const;
@@ -16,7 +17,8 @@ export function newsRoutes(r: Router) {
     const lang = oneOf(ctx.query.get('lang'), 'lang', LANGS, 'en');
     const desk = ctx.query.get('desk') ? oneOf(ctx.query.get('desk'), 'desk', NEWS_DESKS) : undefined;
     let errors: string[] = [];
-    try { ({ errors } = await refreshNews(lang)); } catch (e) { errors = [(e as Error).message]; }
+    let allFailed = false;
+    try { ({ errors, allFailed = false } = await refreshNews(lang)); } catch (e) { errors = [(e as Error).message]; allFailed = true; }
     const articles = await listNews(lang, desk);
     const sql = db();
     const alerts = await sql`select id, keyword from keyword_alerts where user_id = ${u.id} order by created_at`;
@@ -30,7 +32,7 @@ export function newsRoutes(r: Router) {
       sent++;
     }
     const { today } = { today: dateIn(APP_TZ) };
-    return { lang, window: { from: addDays(today, -1), to: today }, articles, alerts, feedErrors: errors.length === NEWS_DESKS.length ? errors : [] };
+    return { lang, window: { from: addDays(today, -1), to: today }, articles, alerts, feedErrors: allFailed ? errors.slice(0, 10) : [] };
   });
 
   r.post('/news/enrich', async (ctx) => {
@@ -47,6 +49,20 @@ export function newsRoutes(r: Router) {
     const res = await refreshNews(lang, true);
     await audit(ctx, 'news.refresh', lang, { errors: res.errors.length });
     return res;
+  });
+
+  /** Stories per outlet in the current 2-day window, so admins can see which sources are coming through. */
+  r.get('/news/sources', async (ctx) => {
+    requireRole(ctx, 'developer', 'admin');
+    await requireFeature(ctx, gate);
+    const lang = oneOf(ctx.query.get('lang'), 'lang', LANGS, 'en');
+    const { yesterday } = { yesterday: addDays(dateIn(APP_TZ), -1) };
+    const rows = await db()`select source, count(*)::int as count, max(published_at) as latest from news_articles
+      where lang = ${lang} and (published_at at time zone ${APP_TZ})::date >= ${yesterday}::date group by source order by count(*) desc`;
+    const byName = new Map(rows.map((r: any) => [r.source, r]));
+    const outlets = NEWS_SOURCES.filter((s) => s.lang === lang).map((s) => ({ name: s.name, count: (byName.get(s.name) as any)?.count ?? 0, latest: (byName.get(s.name) as any)?.latest ?? null }));
+    const others = rows.filter((r: any) => !NEWS_SOURCES.some((s) => s.name === r.source)).map((r: any) => ({ name: r.source || 'Unknown', count: r.count, latest: r.latest }));
+    return { lang, outlets, others };
   });
 
   r.get('/news/briefing', async (ctx) => {

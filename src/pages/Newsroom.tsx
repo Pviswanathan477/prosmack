@@ -7,6 +7,7 @@ import { Markdown } from '../lib/markdown';
 import { cx, timeAgo } from '../lib/format';
 import { Badge, Button, Card, CardHeader, Empty, Input, Modal, PageHeader, Select, Spinner, Tabs } from '../components/ui';
 import { NewsPdfDialog } from '../components/NewsPdfDialog';
+import { NewsSources } from '../components/NewsSources';
 import { DESK_LABELS, NEWS_DESKS, type Briefing, type NewsArticle, type NewsDesk, type NewsLang } from '../../shared/types';
 
 interface Folder { id: string; name: string }
@@ -40,6 +41,8 @@ export default function Newsroom() {
   const [lib, setLib] = useState<{ folders: Folder[]; saved: Saved[] }>(() => lsGet(LS.lib, { folders: [], saved: [] }));
   const [saving, setSaving] = useState<NewsArticle | null>(null);
   const [pdfOpen, setPdfOpen] = useState(false);
+  const [limit, setLimit] = useState(40);
+  useEffect(() => setLimit(40), [desk, lang]);
   type View = 'news' | 'briefing' | 'alerts' | 'library';
   const [view, setViewState] = useState<View>(() => lsGet<View>('psk_news_view', 'news'));
   const setView = (v: View) => { setViewState(v); lsSet('psk_news_view', v); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -144,13 +147,14 @@ export default function Newsroom() {
 
       {view === 'news' && (
         <>
+          {user.role !== 'employee' && <NewsSources lang={lang} refreshKey={articles?.length ?? 0} />}
           <div className="mb-5">
             <Tabs value={desk} onChange={setDesk} items={[{ value: 'all', label: t.all }, ...NEWS_DESKS.map((d) => ({ value: d, label: <>{DESK_LABELS[d][lang]} <span className="opacity-50">{counts[d] ?? 0}</span></> }))]} />
           </div>
           <div className="mx-auto max-w-4xl">
         <div className="space-y-4">
           {enriching && <p className="flex items-center gap-2 text-xs text-obsidian/50"><Sparkles className="h-3.5 w-3.5 animate-pulse text-crimson" /> AI is writing summaries & implications…</p>}
-          {!articles ? <Spinner label="Loading the newsroom…" /> : !shown.length ? <Card><Empty icon={<Newspaper className="h-5 w-5" />} title={t.empty} /></Card> : shown.map((a) => {
+          {!articles ? <Spinner label="Loading the newsroom…" /> : !shown.length ? <Card><Empty icon={<Newspaper className="h-5 w-5" />} title={t.empty} /></Card> : shown.slice(0, limit).map((a) => {
             const kw = hits(a.title);
             return (
               <Card key={a.id} className={cx('overflow-hidden', a.breaking && 'ring-2 ring-crimson/50')}>
@@ -183,6 +187,11 @@ export default function Newsroom() {
               </Card>
             );
           })}
+          {shown.length > limit && (
+            <div className="flex justify-center pt-2">
+              <Button variant="outline" onClick={() => setLimit((n) => n + 40)}>Show more · {shown.length - limit} left</Button>
+            </div>
+          )}
         </div>
           </div>
         </>
