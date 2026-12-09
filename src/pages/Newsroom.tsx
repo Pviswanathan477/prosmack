@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bell, Bookmark, BookmarkCheck, ExternalLink, FolderPlus, Languages, Lightbulb, Moon, Newspaper, Plus, RefreshCw, Scale, Sparkles, Sun, Trash2, TrendingUp, WifiOff, X, Zap } from 'lucide-react';
+import { Bell, Bookmark, FileDown, BookmarkCheck, ExternalLink, FolderPlus, Languages, Lightbulb, Moon, Newspaper, Plus, RefreshCw, Scale, Sparkles, Sun, Trash2, TrendingUp, WifiOff, X, Zap } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth, useUser } from '../lib/auth';
 import { useToast } from '../lib/toast';
 import { Markdown } from '../lib/markdown';
 import { cx, timeAgo } from '../lib/format';
 import { Badge, Button, Card, CardHeader, Empty, Input, Modal, PageHeader, Select, Spinner, Tabs } from '../components/ui';
+import { NewsPdfDialog } from '../components/NewsPdfDialog';
 import { DESK_LABELS, NEWS_DESKS, type Briefing, type NewsArticle, type NewsDesk, type NewsLang } from '../../shared/types';
 
 interface Folder { id: string; name: string }
@@ -38,6 +39,7 @@ export default function Newsroom() {
   const [enriching, setEnriching] = useState(false);
   const [lib, setLib] = useState<{ folders: Folder[]; saved: Saved[] }>(() => lsGet(LS.lib, { folders: [], saved: [] }));
   const [saving, setSaving] = useState<NewsArticle | null>(null);
+  const [pdfOpen, setPdfOpen] = useState(false);
   type View = 'news' | 'briefing' | 'alerts' | 'library';
   const [view, setViewState] = useState<View>(() => lsGet<View>('psk_news_view', 'news'));
   const setView = (v: View) => { setViewState(v); lsSet('psk_news_view', v); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -112,8 +114,11 @@ export default function Newsroom() {
               </button>
             ))}
           </div>
+          <Button variant="outline" disabled={!articles?.length} icon={<FileDown className="h-4 w-4" />} onClick={() => setPdfOpen(true)}>Download PDF</Button>
           {user.role !== 'employee' && <Button variant="outline" loading={loading} icon={<RefreshCw className="h-4 w-4" />} onClick={refresh}>Refresh</Button>}
         </>} />
+
+      {pdfOpen && <NewsPdfDialog open onClose={() => setPdfOpen(false)} articles={articles ?? []} lang={lang} today={window_?.to ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())} />}
 
       {offline && <div className="mb-4 flex items-center gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900"><WifiOff className="h-4 w-4" /> Offline — showing your last saved copy.</div>}
 
