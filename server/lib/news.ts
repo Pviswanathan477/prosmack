@@ -3,6 +3,7 @@ import { db } from './db.js';
 import { aiJson, aiProvider, aiText } from './ai.js';
 import { addDays, dateIn, APP_TZ } from './time.js';
 import { DESK_LABELS, NEWS_DESKS, type NewsDesk, type NewsLang } from '../../shared/types.js';
+import { NEWS_SOURCES, classifyDesk, siteSearchUrl } from './newsSources.js';
 
 const DESK_QUERIES: Record<NewsDesk, { en: string; ta: string }> = {
   tn_politics: { en: '"Tamil Nadu" politics OR DMK OR AIADMK OR TVK', ta: 'தமிழ்நாடு அரசியல்' },
@@ -35,7 +36,7 @@ const stripTags = (s: string) => s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')
 
 export interface RawItem { title: string; link: string; source: string; publishedAt: Date; description: string; }
 
-export function parseRss(xml: string): RawItem[] {
+export function parseRss(xml: string, splitSourceFromTitle = true): RawItem[] {
   const out: RawItem[] = [];
   for (const m of xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)) {
     const block = m[1];
@@ -46,7 +47,7 @@ export function parseRss(xml: string): RawItem[] {
     let title = stripTags(tag('title'));
     const link = tag('link') || tag('guid');
     let source = stripTags(tag('source'));
-    if (!source) { const i = title.lastIndexOf(' - '); if (i > 0) source = title.slice(i + 3); }
+    if (!source && splitSourceFromTitle) { const i = title.lastIndexOf(' - '); if (i > 0) source = title.slice(i + 3); }
     if (source && title.endsWith(' - ' + source)) title = title.slice(0, -(source.length + 3));
     const pub = new Date(tag('pubDate') || tag('dc:date') || Date.now());
     const description = stripTags(decodeEntities(tag('description')));
@@ -59,7 +60,7 @@ export function parseRss(xml: string): RawItem[] {
 // ── near-duplicate headline removal ─────────────────────────
 function tokens(title: string): Set<string> {
   return new Set(
-    title.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/)
+    title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').split(/\s+/)
       .filter((w) => w.length > 2 && !['the', 'and', 'for', 'with', 'from', 'that', 'this', 'after', 'over', 'says', 'said'].includes(w)),
   );
 }
@@ -103,18 +104,21 @@ function articleId(lang: string, link: string, title: string) {
   return createHash('sha1').update(`${lang}|${title.toLowerCase()}|${link}`).digest('hex').slice(0, 24);
 }
 
-async function fetchDesk(desk: NewsDesk, lang: NewsLang): Promise<RawItem[]> {
+async function fetchFeed(url: string, timeoutMs = 9_000): Promise<RawItem[]> {
+  const google = url.startsWith('https://news.google.com/');
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 12_000);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(feedUrl(desk, lang), { signal: ctrl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ProsmackNewsroom/1.0)' } });
+    const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ProsmackNewsroom/1.0)', Accept: 'application/rss+xml, application/xml, text/xml, */*' } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return parseRss(await res.text());
+    return parseRss(await res.text(), google);
   } finally { clearTimeout(timer); }
 }
 
+const MAX_PER_DESK = 150;
+
 /** Refresh RSS for a language if stale; stores heuristic copy (AI enrichment is a separate, bounded call). */
-export async function refreshNews(lang: NewsLang, force = false): Promise<{ refreshed: boolean; errors: string[] }> {
+export async function refreshNews(lang: NewsLang, force = false): Promise<{ refreshed: boolean; errors: string[]; allFailed?: boolean }> {
   const sql = db();
   const key = `news:${lang}`;
   const [meta] = await sql`select fetched_at from news_meta where key = ${key}`;
@@ -122,28 +126,59 @@ export async function refreshNews(lang: NewsLang, force = false): Promise<{ refr
   // Claim the refresh so concurrent instances don't stampede the feeds.
   await sql`insert into news_meta (key, fetched_at) values (${key}, now()) on conflict (key) do update set fetched_at = now()`;
 
+  // 1) Per-desk topic searches (already labelled with their desk). 2) Every outlet, via a Google News
+  //    site: search and its own RSS, sorted into desks by keyword rules. All fetched in parallel.
+  type Job = { label: string; url: string; desk?: NewsDesk; source?: string; optional?: boolean };
+  const jobs: Job[] = NEWS_DESKS.map((desk) => ({ label: desk, url: feedUrl(desk, lang), desk }));
+  for (const src of NEWS_SOURCES.filter((x) => x.lang === lang)) {
+    if (src.site) jobs.push({ label: src.name, url: siteSearchUrl(src.site, lang), source: src.name });
+    for (const url of src.rss ?? []) jobs.push({ label: `${src.name} RSS`, url, source: src.name, optional: true });
+  }
   const errors: string[] = [];
-  const results = await Promise.all(NEWS_DESKS.map(async (desk) => {
-    try { return { desk, items: await fetchDesk(desk, lang) }; }
-    catch (e) { errors.push(`${desk}: ${(e as Error).message}`); return { desk, items: [] as RawItem[] }; }
+  const results = await Promise.all(jobs.map(async (job) => {
+    try { return { job, items: await fetchFeed(job.url) }; }
+    catch (e) { if (!job.optional) errors.push(`${job.label}: ${(e as Error).message}`); return { job, items: [] as RawItem[] }; }
   }));
 
-  for (const { desk, items } of results) {
-    const fresh = dedupe(items.filter((i) => inWindow(i.publishedAt)).sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())).slice(0, 25);
+  const byDesk = new Map<NewsDesk, RawItem[]>(NEWS_DESKS.map((d) => [d, []]));
+  for (const { job, items } of results) {
+    for (const it of items) {
+      if (!inWindow(it.publishedAt)) continue;
+      if (job.source) it.source = job.source; // outlet feeds: one consistent outlet name
+      const desk = job.desk ?? classifyDesk(it.title, it.description);
+      if (desk) byDesk.get(desk)!.push(it);
+    }
+  }
+
+  const rows: Record<string, unknown>[] = [];
+  const seen = new Set<string>();
+  for (const desk of NEWS_DESKS) {
+    const fresh = dedupe(byDesk.get(desk)!.sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())).slice(0, MAX_PER_DESK);
     const copy = FALLBACK_COPY[desk];
     for (const it of fresh) {
+      const id = articleId(lang, it.link, it.title);
+      if (seen.has(id)) continue;
+      seen.add(id);
       const breaking = Date.now() - it.publishedAt.getTime() < 3 * 3600_000 && BREAKING_RE.test(it.title);
       const summary = [it.title, it.description && it.description !== it.title ? it.description.slice(0, 220) : `Reported by ${it.source || 'news wire'}.`, `${DESK_LABELS[desk][lang]} · ${dateIn(APP_TZ, it.publishedAt)}`];
-      await sql`insert into news_articles (id, desk, lang, title, link, source, published_at, summary, why_it_matters, business_opportunity, implications, breaking)
-        values (${articleId(lang, it.link, it.title)}, ${desk}, ${lang}, ${it.title.slice(0, 500)}, ${it.link}, ${it.source.slice(0, 120)}, ${it.publishedAt},
-                ${sql.json(summary)}, ${copy.why}, ${copy.opp}, ${copy.impl}, ${breaking})
-        on conflict (id) do nothing`;
+      rows.push({ id, desk, lang, title: it.title.slice(0, 500), link: it.link, source: (it.source || '').slice(0, 120), published_at: it.publishedAt.toISOString(),
+        summary, why_it_matters: copy.why, business_opportunity: copy.opp, implications: copy.impl, breaking });
     }
+  }
+  // One round-trip for the whole batch.
+  for (let i = 0; i < rows.length; i += 500) {
+    const chunk = rows.slice(i, i + 500);
+    await sql`insert into news_articles (id, desk, lang, title, link, source, published_at, summary, why_it_matters, business_opportunity, implications, breaking)
+      select id, desk, lang, title, link, source, published_at, summary, why_it_matters, business_opportunity, implications, breaking
+      from jsonb_to_recordset(${sql.json(chunk as any)}) as x(id text, desk text, lang text, title text, link text, source text, published_at timestamptz,
+        summary jsonb, why_it_matters text, business_opportunity text, implications text, breaking boolean)
+      on conflict (id) do nothing`;
   }
   // Enforce the 2-day rolling window.
   const { yesterday } = newsWindow();
   await sql`delete from news_articles where (published_at at time zone ${APP_TZ})::date < ${yesterday}::date`;
-  return { refreshed: true, errors };
+  const required = jobs.filter((j) => !j.optional).length;
+  return { refreshed: true, errors, allFailed: errors.length >= required };
 }
 
 export async function listNews(lang: NewsLang, desk?: NewsDesk) {
@@ -151,7 +186,7 @@ export async function listNews(lang: NewsLang, desk?: NewsDesk) {
   const { yesterday } = newsWindow();
   const rows = await sql`select id, desk, lang, title, link, source, published_at, summary, why_it_matters, business_opportunity, implications, breaking, enriched
     from news_articles where lang = ${lang} and (published_at at time zone ${APP_TZ})::date >= ${yesterday}::date
-    ${desk ? sql`and desk = ${desk}` : sql``} order by breaking desc, published_at desc limit 300`;
+    ${desk ? sql`and desk = ${desk}` : sql``} order by breaking desc, published_at desc limit 1200`;
   // Cross-desk dedupe on read as well (the same story often appears in two desks).
   return dedupe(rows as any[]);
 }
