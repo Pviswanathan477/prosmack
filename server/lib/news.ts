@@ -118,11 +118,11 @@ async function fetchFeed(url: string, timeoutMs = 9_000): Promise<RawItem[]> {
 const MAX_PER_DESK = 150;
 
 /** Refresh RSS for a language if stale; stores heuristic copy (AI enrichment is a separate, bounded call). */
-export async function refreshNews(lang: NewsLang, force = false): Promise<{ refreshed: boolean; errors: string[]; allFailed?: boolean }> {
+export async function refreshNews(lang: NewsLang, force = false, maxAgeMs = STALE_MS): Promise<{ refreshed: boolean; errors: string[]; allFailed?: boolean }> {
   const sql = db();
   const key = `news:${lang}`;
   const [meta] = await sql`select fetched_at from news_meta where key = ${key}`;
-  if (!force && meta && Date.now() - new Date(meta.fetchedAt).getTime() < STALE_MS) return { refreshed: false, errors: [] };
+  if (!force && meta && Date.now() - new Date(meta.fetchedAt).getTime() < maxAgeMs) return { refreshed: false, errors: [] };
   // Claim the refresh so concurrent instances don't stampede the feeds.
   await sql`insert into news_meta (key, fetched_at) values (${key}, now()) on conflict (key) do update set fetched_at = now()`;
 

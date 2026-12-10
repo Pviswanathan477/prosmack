@@ -1,0 +1,28 @@
+# Runs Prosmack's keyword news alerts and 12 PM report reminders every 15 minutes,
+# so phone/PC notifications arrive even when nobody has the app open.
+# Setup: GitHub repo → Settings → Secrets and variables → Actions → New repository secret:
+#   PROSMACK_URL  = https://your-site.vercel.app   (no trailing slash)
+#   CRON_SECRET   = the same value as CRON_SECRET in Vercel
+name: Prosmack alerts
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Keyword news alerts and report reminders
+        env:
+          APP_URL: ${{ secrets.PROSMACK_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::warning::Add the PROSMACK_URL and CRON_SECRET repository secrets to enable scheduled alerts."
+            exit 0
+          fi
+          curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/news-alerts"; echo
+          curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/noon-reminders"; echo
