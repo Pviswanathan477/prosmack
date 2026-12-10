@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Download, ExternalLink, FileArchive, FileText, Globe, Loader2 } from 'lucide-react';
 import { Button, Modal, Tabs } from './ui';
-import { downloadDriveBlob, driveToken } from '../lib/drive';
+import { downloadDriveBlob } from '../lib/drive';
 import { bytes, cx } from '../lib/format';
 
 export interface ViewerFile { name: string; mimeType?: string; driveId?: string; webViewLink?: string; blob?: Blob }
@@ -126,12 +126,11 @@ export function DocViewer({ file, onClose }: { file: ViewerFile | null; onClose:
 
   useEffect(() => {
     setBlob(file?.blob ?? null); setErr(null);
-    setMode(file?.blob ? 'native' : file?.driveId && ['docx', 'xlsx', 'zip'].includes(kind) && driveToken() ? 'native' : 'drive');
+    setMode(file?.blob ? 'native' : file?.driveId && ['docx', 'xlsx', 'zip'].includes(kind) ? 'native' : 'drive');
   }, [file, kind]);
 
   useEffect(() => {
     if (!file?.driveId || mode !== 'native' || blob) return;
-    if (!driveToken()) { setErr('Connect Google Drive to load the file natively.'); return; }
     setLoading(true);
     downloadDriveBlob(file.driveId).then(setBlob).catch((e) => setErr(e.message)).finally(() => setLoading(false));
   }, [file, mode, blob]);

@@ -4,11 +4,11 @@ import { api } from '../lib/api';
 import { useAuth, useUser } from '../lib/auth';
 import { useAsync } from '../lib/useAsync';
 import { useToast } from '../lib/toast';
-import { driveConfigured, ensureEmployeeFolder, isFolder, listFolder, rootFolderId, type DriveItem } from '../lib/drive';
+import { isFolder, listFolder, refreshDriveStatus, type DriveItem } from '../lib/drive';
 import { bytes, fmtDate } from '../lib/format';
-import { Button, Card, CardHeader, Empty, PageHeader } from '../components/ui';
+import { Card, CardHeader, Empty, PageHeader } from '../components/ui';
 import { DocViewer, type ViewerFile } from '../components/DocViewer';
-import { DriveConnectButton, InAppBrowserWarning, useDriveConnected } from '../components/DriveConnect';
+import { DriveConnectButton, DriveNotice, useDriveConnected } from '../components/DriveConnect';
 import type { Task } from '../../shared/types';
 
 export default function Files() {
@@ -23,41 +23,42 @@ export default function Files() {
   const tasks = useAsync(() => (can({ admin: 'tasks', employee: 'tasks' }) ? api<{ tasks: Task[] }>('/tasks?status=') : Promise.resolve({ tasks: [] })), []);
   const attached = useMemo(() => (tasks.data?.tasks ?? []).flatMap((t) => t.files.map((f) => ({ ...f, task: t.title, project: t.project }))), [tasks.data]);
 
-  // Start at the Prosmack root (managers) or the employee's own folder.
+  // Result of the one-time "Connect company Drive" redirect.
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('drive') === 'connected') toast.success('Company Google Drive connected', 'Every upload now goes into the company folder.');
+    else if (p.get('drive_error')) toast.error('Company Drive not connected', p.get('drive_error') ?? undefined);
+    if (p.has('drive') || p.has('drive_error')) { history.replaceState(null, '', window.location.pathname); refreshDriveStatus(); }
+  }, []);
+
+  // Start at the company root (managers) or the employee's own folder inside it.
   useEffect(() => {
     if (!connected) return;
-    (async () => {
-      try {
-        if (user.role === 'employee') {
-          const id = user.driveFolderId || (await ensureEmployeeFolder(user.name));
-          setTrail([{ id, name: user.name }]);
-        } else setTrail([{ id: await rootFolderId(), name: 'Prosmack Projects' }]);
-      } catch (e) { toast.fromError(e, 'Could not open Drive'); }
-    })();
+    setLoading(true);
+    listFolder().then((r) => { setTrail([r.home]); setItems(r.items); })
+      .catch((e) => toast.fromError(e, 'Could not open Drive')).finally(() => setLoading(false));
   }, [connected]);
 
-  const current = trail[trail.length - 1];
-  useEffect(() => {
-    if (!current) return;
+  const open = (next: { id: string; name: string }[]) => {
+    setTrail(next);
     setLoading(true);
-    listFolder(current.id).then(setItems).catch((e) => toast.fromError(e)).finally(() => setLoading(false));
-  }, [current?.id]);
+    listFolder(next[next.length - 1].id).then((r) => setItems(r.items)).catch((e) => toast.fromError(e)).finally(() => setLoading(false));
+  };
 
   return (
     <>
-      <PageHeader eyebrow="Google Drive" title="Project Files" subtitle="Root / Employee / DD-MM-YYYY / Project / File — organised automatically on upload." actions={<DriveConnectButton />} />
-      <div className="mb-5"><InAppBrowserWarning /></div>
+      <PageHeader eyebrow="Google Drive" title="Project Files" subtitle="Company Drive / Employee / DD-MM-YYYY / Project / File — every upload is saved in the company folder." actions={<DriveConnectButton />} />
+      {!connected && <div className="mb-5"><DriveNotice /></div>}
       <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
         <Card>
-          {!driveConfigured() ? <Empty icon={<HardDrive className="h-5 w-5" />} title="Google Drive isn't configured" message="Set VITE_GOOGLE_CLIENT_ID in the Vercel environment to enable Drive." />
-            : !connected ? <Empty icon={<HardDrive className="h-5 w-5" />} title="Connect Google Drive" message="Sign in with Google to browse and upload project files. Your Google token stays in this browser tab." action={<DriveConnectButton />} />
+          {!connected ? <Empty icon={<HardDrive className="h-5 w-5" />} title="Company Drive not connected" message={user.role === 'employee' ? 'Files will appear here once an Admin connects the company Drive.' : 'Connect the company Google Drive once to browse and save project files.'} action={<DriveConnectButton />} />
               : (
                 <>
                   <div className="no-scrollbar flex items-center gap-1 overflow-x-auto border-b border-black/[.06] px-3 py-2">
                     {trail.map((c, i) => (
                       <div key={c.id} className="flex items-center gap-1">
                         {i > 0 && <ChevronRight className="h-4 w-4 shrink-0 text-obsidian/30" />}
-                        <button onClick={() => setTrail(trail.slice(0, i + 1))} className="flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm font-medium hover:bg-gallery">
+                        <button onClick={() => open(trail.slice(0, i + 1))} className="flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm font-medium hover:bg-gallery">
                           {i === 0 && <Home className="h-4 w-4" />}{c.name}
                         </button>
                       </div>
@@ -69,7 +70,7 @@ export default function Files() {
                         <ul className="grid gap-2 p-3 sm:grid-cols-2 xl:grid-cols-3">
                           {items.map((it) => (
                             <li key={it.id}>
-                              <button onClick={() => (isFolder(it.mimeType) ? setTrail([...trail, { id: it.id, name: it.name }]) : setViewer({ name: it.name, mimeType: it.mimeType, driveId: it.id, webViewLink: it.webViewLink }))}
+                              <button onClick={() => (isFolder(it.mimeType) ? open([...trail, { id: it.id, name: it.name }]) : setViewer({ name: it.name, mimeType: it.mimeType, driveId: it.id, webViewLink: it.webViewLink }))}
                                 className="flex min-h-[60px] w-full items-center gap-3 rounded-xl border border-black/[.06] p-3 text-left transition hover:border-obsidian/20 hover:bg-gallery">
                                 {isFolder(it.mimeType) ? <Folder className="h-5 w-5 shrink-0 fill-amber-100 text-amber-500" /> : <File className="h-5 w-5 shrink-0 text-obsidian/40" />}
                                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{it.name}</p><p className="text-[11px] text-obsidian/45">{isFolder(it.mimeType) ? 'Folder' : bytes(Number(it.size))} · {fmtDate(it.modifiedTime)}</p></div>
@@ -104,7 +105,6 @@ export default function Files() {
               </ul>
             )}
           </Card>
-          {!connected && driveConfigured() && <Button variant="ghost" className="w-full" onClick={() => toast.info('Tip', 'On phones, sign-in opens Google in the same tab and returns you here.')}>Having trouble signing in?</Button>}
         </div>
       </div>
       <DocViewer file={viewer} onClose={() => setViewer(null)} />

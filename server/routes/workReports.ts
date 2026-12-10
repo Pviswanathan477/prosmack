@@ -6,12 +6,14 @@ import { audit } from '../lib/audit.js';
 import { leadershipIds, notify } from '../lib/notify.js';
 import { APP_TZ, currentMonth, dateIn, dayOfWeek, minutesIn, monthRange } from '../lib/time.js';
 import { ACTIVE_TASK_STATUSES } from '../../shared/types.js';
+import { driveStatus, projectFolder, uploadBuffer } from '../lib/googleDrive.js';
+import { ddmmyyyy } from '../lib/time.js';
 
 /**
  * 5 PM daily work reports (Monday–Saturday).
  * Employees write what they did (text) per project and attach files. Files are kept in the
  * database ("staged") and are NOT sent to Google Drive until an Admin approves that project item.
- * After approval the reviewer's browser moves them into Drive
+ * After approval the server moves them into the company Google Drive
  * (<Root>/<Employee>/<DD-MM-YYYY>/<Project>/<file>) and the stored bytes are deleted.
  */
 export const DUE_MINUTES = 17 * 60; // 5:00 PM local
@@ -68,6 +70,34 @@ async function loadFile(fileId: string) {
   if (!f) throw new HttpError(404, 'File not found');
   return f as any;
 }
+/**
+ * Upload an approved item's held files to <Root>/<Employee>/<DD-MM-YYYY>/<Project>/ in the company
+ * Drive, then delete the stored bytes. Files that fail stay held so they can be retried.
+ */
+async function moveItemFiles(it: any): Promise<{ moved: number; staged: number; error?: string }> {
+  const sql = db();
+  const staged = await sql`select id, name, mime_type from work_report_files where item_id = ${it.id} and status = 'staged' order by created_at`;
+  if (!staged.length) return { moved: 0, staged: 0 };
+  const st = await driveStatus();
+  if (!st.connected) return { moved: 0, staged: staged.length, error: 'Company Google Drive is not connected yet — files stay held until it is.' };
+  let moved = 0;
+  try {
+    const owner = { id: it.userId, name: it.employeeName, driveFolderId: it.driveFolderId };
+    const folder = await projectFolder(owner, ddmmyyyy(String(it.reportDate).slice(0, 10)), it.project);
+    for (const f of staged as any[]) {
+      const [row] = await sql`select data from work_report_files where id = ${f.id} and status = 'staged'`;
+      if (!row?.data) continue;
+      const up = await uploadBuffer({ name: f.name, mimeType: f.mimeType, data: row.data as Buffer, parentId: folder.folderId });
+      await sql`update work_report_files set status = 'in_drive', data = null, drive_file_id = ${up.id},
+        drive_link = ${up.webViewLink ?? null}, drive_path = ${`${folder.path}/${f.name}`}, moved_at = now() where id = ${f.id}`;
+      moved++;
+    }
+    return { moved, staged: staged.length };
+  } catch (e) {
+    return { moved, staged: staged.length, error: (e as Error).message };
+  }
+}
+
 async function canReview(ctx: Ctx) {
   const u = ctx.user!;
   if (u.role === 'developer') return true;
@@ -300,25 +330,16 @@ export function workReportRoutes(r: Router) {
       body: action === 'approve' ? `Your ${it.reportDate} work on ${it.project} was approved.` : feedback,
       kind: 'review', link: '/crm/work-report',
     });
-    const files = await sql.unsafe(`select ${FILE_COLS} from work_report_files where item_id = $1 order by created_at`, [it.id]);
-    return {
-      item: { id: it.id, status: action === 'approve' ? 'approved' : 'rejected', project: it.project, reportDate: it.reportDate },
-      employee: { id: it.userId, name: it.employeeName, driveFolderId: it.driveFolderId },
-      files,
-    };
+    let drive: { moved: number; staged: number; error?: string } | null = null;
+    if (action === 'approve') drive = await moveItemFiles({ ...it, status: 'approved' });
+    return { item: { id: it.id, status: action === 'approve' ? 'approved' : 'rejected', project: it.project, reportDate: it.reportDate }, drive };
   });
 
-  // After approval the reviewer's browser uploads each staged file to Drive, then reports it here.
-  r.post('/work-reports/files/:id/moved', async (ctx) => {
+  // Retry moving an approved item's held files into the company Drive.
+  r.post('/work-reports/items/:id/move-to-drive', async (ctx) => {
     await requireFeature(ctx, { admin: 'workReports' });
-    const f = await loadFile(uuid(ctx.params.id, 'id'));
-    if (f.itemStatus !== 'approved') throw new HttpError(409, 'Files can only go to Google Drive after the project item is approved');
-    const driveFileId = str(ctx.body.driveFileId, 'driveFileId', { max: 200 });
-    const driveLink = str(ctx.body.driveLink, 'driveLink', { optional: true, max: 500 });
-    const drivePath = str(ctx.body.drivePath, 'drivePath', { optional: true, max: 500 });
-    if (driveLink && !/^https:\/\/(drive|docs)\.google\.com\//.test(driveLink)) throw new HttpError(400, 'Invalid Drive link');
-    await db()`update work_report_files set status = 'in_drive', data = null, drive_file_id = ${driveFileId},
-      drive_link = ${driveLink || null}, drive_path = ${drivePath || null}, moved_at = now() where id = ${f.id}`;
-    return { ok: true };
+    const it = await loadItem(uuid(ctx.params.id, 'id'));
+    if (it.status !== 'approved') throw new HttpError(409, 'Files can only go to Google Drive after the project item is approved');
+    return await moveItemFiles(it);
   });
 }

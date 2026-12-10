@@ -37,17 +37,20 @@ Seeded **only when the `users` table is empty** (first request against a fresh d
    - `CRON_SECRET` *(required for scheduled jobs)*
    - `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` **or** `GEMINI_API_KEY` — any one *(optional — rule-based fallbacks are used without one)*
    - `APP_TIMEZONE` (default `Asia/Kolkata`)
-   - `VITE_GOOGLE_CLIENT_ID`, `VITE_DRIVE_ROOT_FOLDER_ID` *(optional — Google Drive)*
+   - `VITE_GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`, optional `DRIVE_ROOT_FOLDER_ID` *(company Google Drive)*
 4. **Deploy.** The schema is created automatically on the first API call (idempotent, guarded by an advisory lock). You can also run it ahead of time: `npm run db:migrate` or paste `db/schema.sql` into the SQL editor.
 
-### Google Drive setup
+### Company Google Drive setup
+Every file, from every employee, is saved in **one company folder**, whatever Google account (if any) the employee uses. The server holds the connection; employees never sign in to Google.
+
 1. Google Cloud Console → enable **Google Drive API**.
 2. *APIs & Services → Credentials → OAuth client ID → Web application*.
-3. **Authorized JavaScript origins:** `https://<your-domain>` (and `http://localhost:5173` for dev).
-4. **Authorized redirect URIs:** `https://<your-domain>/drive-callback` (used by the mobile full-page fallback).
-5. Put the client ID in `VITE_GOOGLE_CLIENT_ID` and redeploy.
+3. **Authorized redirect URIs:** `https://<your-domain>/api/drive/oauth/callback` (and `http://localhost:5173/api/drive/oauth/callback` for dev).
+4. *OAuth consent screen* → **Publish app** ("In production"). In "Testing" Google expires the connection after 7 days.
+5. Set `VITE_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in Vercel and redeploy. The company folder defaults to `1t2G_Tz5AV2nOzlz0T8MiED6SVwndhOMj`; override with `DRIVE_ROOT_FOLDER_ID`.
+6. Sign in as Admin → **Project Files → Connect company Drive** and choose the Google account that owns the folder (or has Editor access).
 
-Uploads are organised as `Prosmack Projects / <Employee> / <DD-MM-YYYY> / <Project> / <file>`. When an Admin creates an employee while Drive is connected, the employee's folder is created automatically. The Google access token stays in the browser tab's `sessionStorage` and never reaches the API. `vercel.json` sets `Cross-Origin-Opener-Policy: same-origin-allow-popups` so the sign-in popup can report back; in-app browsers (WhatsApp, Instagram, Facebook) get a warning to open the page in Chrome or Safari.
+Uploads are organised as `<Company folder> / <Employee> / <DD-MM-YYYY> / <Project> / <file>`. The refresh token is stored AES-256-GCM encrypted (key derived from `SESSION_SECRET`) and the access token never reaches a browser. The browser gets a one-file upload link and sends the bytes straight to Google, falling back to < 4 MB chunks through the API. Approved 5 PM work-report files are moved into Drive by the server.
 
 ### Scheduled jobs (Vercel Cron, `vercel.json`)
 | Path | UTC | Purpose |

@@ -6,7 +6,7 @@ import { useAuth, useUser } from '../lib/auth';
 import { useToast } from '../lib/toast';
 import { PushSettings } from '../components/PushSettings';
 import { Avatar, Badge, Button, Card, CardHeader, Field, Input, PageHeader } from '../components/ui';
-import { DriveConnectButton, InAppBrowserWarning } from '../components/DriveConnect';
+import { DriveConnectButton } from '../components/DriveConnect';
 
 export default function Account() {
   const user = useUser();
@@ -56,7 +56,6 @@ export default function Account() {
           {can({ admin: 'drive', employee: 'drive' }) && (
             <div className="mt-6 space-y-3 border-t border-black/[.06] pt-5">
               <p className="text-xs font-bold uppercase tracking-wider text-obsidian/50">Google Drive</p>
-              <InAppBrowserWarning />
               <DriveConnectButton />
             </div>
           )}

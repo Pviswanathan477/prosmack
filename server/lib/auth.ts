@@ -45,11 +45,11 @@ export function decodeSession(token: string | undefined): SessionPayload | null 
   } catch { return null; }
 }
 
-function cookieAttrs(ctx: Ctx, maxAge: number): string {
+export function cookieAttrs(ctx: Ctx, maxAge: number): string {
   return [`Path=/`, `HttpOnly`, `SameSite=Lax`, `Max-Age=${maxAge}`, isHttps(ctx.req) ? 'Secure' : ''].filter(Boolean).join('; ');
 }
 
-function appendCookie(res: ServerResponse, cookie: string) {
+export function appendCookie(res: ServerResponse, cookie: string) {
   const prev = res.getHeader('Set-Cookie');
   const list = Array.isArray(prev) ? prev : prev ? [String(prev)] : [];
   res.setHeader('Set-Cookie', [...list, cookie]);

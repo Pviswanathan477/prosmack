@@ -4,7 +4,6 @@ import { AuthProvider, useAuth } from './lib/auth';
 import { ToastProvider } from './lib/toast';
 import { Layout } from './components/Layout';
 import { Spinner } from './components/ui';
-import { handleDriveRedirect } from './lib/drive';
 import { api } from './lib/api';
 import Login from './pages/Login';
 
@@ -21,9 +20,6 @@ const Newsroom = lazy(() => import('./pages/Newsroom'));
 const DevConsole = lazy(() => import('./pages/DevConsole'));
 const Account = lazy(() => import('./pages/Account'));
 const WorkReport = lazy(() => import('./pages/WorkReport'));
-
-// Must run before the router reads the URL (Google OAuth full-page redirect fallback).
-handleDriveRedirect();
 
 function ForcePasswordChange() {
   const { user } = useAuth();
