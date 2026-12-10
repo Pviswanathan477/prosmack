@@ -18,6 +18,7 @@ import { driveRoutes } from './routes/drive.js';
 import { employeeAnalyticsRoutes } from './routes/employeeAnalytics.js';
 import { workReportRoutes } from './routes/workReports.js';
 import { pushRoutes } from './routes/push.js';
+import { APP_BUILD } from './lib/build.js';
 
 const router = new Router();
 router.get('/health', async () => ({ ok: true, time: new Date().toISOString() }));
@@ -39,6 +40,8 @@ export async function handle(req: IncomingMessage & { body?: unknown }, res: Ser
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
   const ctx: Ctx = { req, res, method, path, params: {}, query: url.searchParams, body: {}, ip: clientIp(req), user: null };
+  // Lets open tabs / installed apps notice a new deploy and offer a reload.
+  if (APP_BUILD) res.setHeader('X-App-Build', APP_BUILD);
   try {
     const m = router.match(method, path);
     if (!m) throw new HttpError(404, 'Not found');

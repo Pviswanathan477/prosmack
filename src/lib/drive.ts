@@ -6,7 +6,7 @@
  * The browser asks the server for a one-file upload link, then sends the bytes straight to
  * Google (or, if that is blocked, through the server in < 4 MB chunks).
  */
-import { api } from './api';
+import { APP_BUILD, api } from './api';
 
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
 const CHUNK = 15 * 256 * 1024; // 3.75 MB: a multiple of 256 KB and under the API's 4 MB body limit
@@ -70,7 +70,7 @@ function directPut(url: string, file: File, onProgress?: (pct: number) => void):
 async function chunkPut(uploadId: string, start: number, body: Blob | null) {
   const res = await fetch(`/api/drive/uploads/${uploadId}/chunk`, {
     method: 'PUT', credentials: 'same-origin',
-    headers: { 'X-Prosmack': '1', 'Content-Type': 'application/octet-stream', 'X-Range-Start': String(start) },
+    headers: { 'X-Prosmack': '1', 'X-App-Build': APP_BUILD, 'Content-Type': 'application/octet-stream', 'X-Range-Start': String(start) },
     body: body ?? new Blob([]),
   });
   const j = await res.json().catch(() => ({}));
