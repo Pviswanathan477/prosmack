@@ -8,6 +8,7 @@ import { Markdown } from '../lib/markdown';
 import { cx, fmtTime, minutesToHM, ymd } from '../lib/format';
 import { Badge, Button, Card, CardHeader, Modal, PageHeader, Select, Spinner } from '../components/ui';
 import { ShiftCard } from '../components/ShiftCard';
+import { ShiftControls } from '../components/ShiftControls';
 import type { AttendanceRecord } from '../../shared/types';
 
 const MODE_TONE = { office: 'dark', remote: 'blue', field: 'amber' } as const;
@@ -112,6 +113,7 @@ export default function Attendance() {
 
         <div className="space-y-5">
           <ShiftCard onChange={data.reload} />
+          {mgr && <ShiftControls onChange={data.reload} />}
           {insights && (
             <Card>
               <CardHeader title="AI attendance insights" icon={<Sparkles className="h-4 w-4 text-crimson" />} />
@@ -135,7 +137,7 @@ export default function Attendance() {
             <li key={r.id} className="flex items-center gap-3 py-3">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">{r.userName}</p>
-                <p className="text-xs text-obsidian/55">{fmtTime(r.loginAt)} → {r.logoffAt ? fmtTime(r.logoffAt) : 'on shift'}</p>
+                <p className="text-xs text-obsidian/55">{fmtTime(r.loginAt)} → {r.logoffAt ? fmtTime(r.logoffAt) : 'on shift'}{r.closedBy === 'auto' ? ' · auto-ended' : r.closedBy === 'admin' ? ' · ended by Admin' : ''}</p>
               </div>
               <Badge tone={MODE_TONE[r.mode]}>{r.mode}</Badge>
               <span className="w-16 text-right text-sm font-semibold">{minutesToHM(r.durationMinutes)}</span>
