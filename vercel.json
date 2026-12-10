@@ -16,7 +16,8 @@
     { "path": "/api/cron/noon-reminders", "schedule": "30 6 * * *" },
     { "path": "/api/cron/briefing?slot=evening", "schedule": "30 13 * * *" },
     { "path": "/api/cron/work-report-reminders?at=1630", "schedule": "0 11 * * 1-6" },
-    { "path": "/api/cron/work-report-reminders?at=1700", "schedule": "30 11 * * 1-6" }
+    { "path": "/api/cron/work-report-reminders?at=1700", "schedule": "30 11 * * 1-6" },
+    { "path": "/api/cron/shift-auto-off", "schedule": "31 12 * * *" }
   ],
   "headers": [
     {

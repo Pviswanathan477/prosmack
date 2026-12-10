@@ -96,6 +96,8 @@ create table if not exists attendance (
 );
 create index if not exists attendance_user_date_idx on attendance (user_id, work_date);
 create unique index if not exists attendance_one_open_shift on attendance (user_id) where logoff_at is null;
+-- How a shift ended: null = employee logged off, 'auto' = daily cut-off, 'admin' = ended by an Admin.
+alter table attendance add column if not exists closed_by text;
 
 create table if not exists reports (
   id uuid primary key default gen_random_uuid(),

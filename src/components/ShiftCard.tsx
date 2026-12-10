@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Building2, Home, LogIn, LogOut, MapPin, Timer } from 'lucide-react';
+import { Building2, Clock, Home, Lock, LogIn, LogOut, MapPin, Timer } from 'lucide-react';
 import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
 import { cx, fmtTime, minutesToHM } from '../lib/format';
@@ -14,13 +14,19 @@ const MODES: { v: ShiftMode; label: string; icon: typeof Home }[] = [
 
 export function ShiftCard({ onChange }: { onChange?: () => void }) {
   const toast = useToast();
-  const [state, setState] = useState<{ open: { mode: ShiftMode; loginAt: string } | null; todayMinutes: number } | null>(null);
+  const [state, setState] = useState<{ open: { mode: ShiftMode; loginAt: string } | null; todayMinutes: number;
+    controls?: { autoOff: boolean; cutoffLabel: string; loginBlocked: string | null } } | null>(null);
   const [mode, setMode] = useState<ShiftMode>('office');
   const [busy, setBusy] = useState(false);
   const [, tick] = useState(0);
 
   const load = () => api('/attendance/current').then(setState).catch(() => setState({ open: null, todayMinutes: 0 }));
-  useEffect(() => { void load(); const id = setInterval(() => tick((t) => t + 1), 30_000); return () => clearInterval(id); }, []);
+  useEffect(() => {
+    void load();
+    const id = setInterval(() => tick((t) => t + 1), 30_000);
+    const poll = setInterval(() => { if (document.visibilityState === 'visible') void load(); }, 120_000);
+    return () => { clearInterval(id); clearInterval(poll); };
+  }, []);
 
   const act = async (kind: 'login' | 'logoff') => {
     setBusy(true);
@@ -28,7 +34,7 @@ export function ShiftCard({ onChange }: { onChange?: () => void }) {
       const r = await api<any>(`/attendance/${kind}`, { body: kind === 'login' ? { mode } : {} });
       toast.success(kind === 'login' ? `Shift started (${mode})` : `Shift ended · ${minutesToHM(r.durationMinutes)}`);
       await load(); onChange?.();
-    } catch (e) { toast.fromError(e, 'Shift update failed'); } finally { setBusy(false); }
+    } catch (e) { toast.fromError(e, 'Shift update failed'); await load(); } finally { setBusy(false); }
   };
 
   const live = state?.open ? Math.max(0, Math.floor((Date.now() - new Date(state.open.loginAt).getTime()) / 60000)) : 0;
@@ -49,6 +55,12 @@ export function ShiftCard({ onChange }: { onChange?: () => void }) {
           <div className="space-y-3">
             <p className="text-sm text-obsidian/60">Logged in at <b className="text-obsidian">{fmtTime(state.open.loginAt)}</b> · <span className="capitalize">{state.open.mode}</span> · {minutesToHM(live)} elapsed</p>
             <Button variant="dark" className="w-full" loading={busy} icon={<LogOut className="h-4 w-4" />} onClick={() => act('logoff')}>Shift Logoff</Button>
+            {state.controls?.autoOff && <p className="flex items-center gap-1.5 text-xs text-obsidian/50"><Clock className="h-3.5 w-3.5" /> Ends automatically at {state.controls.cutoffLabel}</p>}
+          </div>
+        ) : state?.controls?.loginBlocked ? (
+          <div className="flex items-start gap-3 rounded-xl bg-gallery p-4 text-sm text-obsidian/70">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-obsidian/50" />
+            <p>{state.controls.loginBlocked}</p>
           </div>
         ) : (
           <div className="space-y-3">

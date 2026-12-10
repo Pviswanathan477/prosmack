@@ -116,6 +116,15 @@ export interface AttendanceRecord {
   loginAt: string;
   logoffAt: string | null;
   durationMinutes: number | null;
+  /** null = employee logged off; 'auto' = daily cut-off; 'admin' = ended by an Admin. */
+  closedBy?: 'auto' | 'admin' | null;
+}
+
+export interface ShiftControls {
+  loginEnabled: boolean;
+  autoOff: boolean;
+  cutoff: string; // HH:MM, 24-hour, each user's timezone
+  cutoffLabel: string;
 }
 
 export interface DailyReport {

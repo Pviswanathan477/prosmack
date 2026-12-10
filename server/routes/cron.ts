@@ -4,6 +4,7 @@ import { HttpError, oneOf, type Ctx, type Router } from '../lib/http.js';
 import { getBriefing, refreshNews } from '../lib/news.js';
 import { runNoonReminders } from './reports.js';
 import { runKeywordAlerts } from '../lib/alerts.js';
+import { autoCloseShifts } from '../lib/shifts.js';
 
 function assertCron(ctx: Ctx) {
   const secret = process.env.CRON_SECRET;
@@ -38,5 +39,11 @@ export function cronRoutes(r: Router) {
   r.get('/cron/noon-reminders', async (ctx) => {
     assertCron(ctx);
     return { sent: await runNoonReminders() };
+  });
+
+  // Daily shift auto-off (default 6 PM). Request paths also close due shifts lazily.
+  r.get('/cron/shift-auto-off', async (ctx) => {
+    assertCron(ctx);
+    return { closed: await autoCloseShifts() };
   });
 }
