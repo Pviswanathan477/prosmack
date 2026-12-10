@@ -1,7 +1,7 @@
 /* Prosmack service worker — app-shell caching only. API responses are never cached
    (they're authenticated & personal); the newsroom keeps its own localStorage fallback. */
-const VERSION = 'psk-v3';
-const SHELL = ['/', '/manifest.webmanifest', '/favicon.png', '/brand/logo.png', '/brand/logo-light.png', '/brand/mark.png', '/icons/icon-192.png'];
+const VERSION = 'psk-v4';
+const SHELL = ['/', '/manifest.webmanifest', '/favicon.png', '/brand/logo.png', '/brand/logo-light.png', '/brand/mark.png', '/icons/icon-192.png', '/icons/notification-192.png', '/icons/badge-96.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -42,8 +42,8 @@ self.addEventListener('push', (e) => {
   const title = data.title || 'Prosmack';
   e.waitUntil(self.registration.showNotification(title, {
     body: data.body || '',
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-192.png',
+    icon: '/icons/notification-192.png',
+    badge: '/icons/badge-96.png',
     tag: data.tag || undefined,
     renotify: !!data.tag,
     data: { url: data.url || '/' },
