@@ -1,3 +1,4 @@
+import { APP_BUILD } from './api';
 /** Client helpers for the 5 PM daily work report. */
 export interface WRFile {
   id: string; itemId: string; name: string; mimeType: string; size: number; status: 'staged' | 'in_drive';
@@ -19,6 +20,7 @@ export function uploadReportFile(itemId: string, file: File, onProgress?: (pct: 
     xhr.open('POST', `/api/work-reports/items/${itemId}/files`);
     xhr.withCredentials = true;
     xhr.setRequestHeader('X-Prosmack', '1');
+    xhr.setRequestHeader('X-App-Build', APP_BUILD);
     xhr.setRequestHeader('Content-Type', 'application/octet-stream');
     xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
     xhr.setRequestHeader('X-File-Type', file.type || 'application/octet-stream');

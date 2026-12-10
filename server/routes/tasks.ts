@@ -233,8 +233,12 @@ export function taskRoutes(r: Router) {
       uploadedBy: u.name,
       uploadedAt: new Date().toISOString(),
     };
+    // A tab opened before the company-Drive update still uploads to the employee's own Drive.
+    if (!ctx.req.headers['x-app-build']) {
+      throw new HttpError(409, 'Prosmack has been updated. Refresh the page (or close and reopen the app), then upload the file again.', 'APP_OUTDATED');
+    }
     // Only files that live in the company Drive folder can be attached.
-    if (!(await isWithin(file.id, rootFolderId()))) throw new HttpError(400, 'That file is not in the company Google Drive folder');
+    if (!(await isWithin(file.id, rootFolderId()))) throw new HttpError(400, 'That file is not in the company Google Drive folder. Refresh the page and upload it again.');
     const sql = db();
     await sql`update tasks set files = files || ${sql.json([file] as any)}::jsonb, updated_at = now() where id = ${t.id}`;
     await event(sql, t.id, u.id, 'file', file.name);
