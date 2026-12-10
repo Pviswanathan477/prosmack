@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bell, Bookmark, FileDown, BookmarkCheck, ExternalLink, FolderPlus, Languages, Lightbulb, Moon, Newspaper, Plus, RefreshCw, Scale, Sparkles, Sun, Trash2, TrendingUp, WifiOff, X, Zap } from 'lucide-react';
+import { Bell, Bookmark, Landmark, FileDown, BookmarkCheck, ExternalLink, FolderPlus, Languages, Lightbulb, Moon, Newspaper, Plus, RefreshCw, Scale, Sparkles, Sun, Trash2, TrendingUp, WifiOff, X, Zap } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth, useUser } from '../lib/auth';
 import { useToast } from '../lib/toast';
 import { Markdown } from '../lib/markdown';
 import { cx, timeAgo } from '../lib/format';
+import { PushSettings } from '../components/PushSettings';
 import { Badge, Button, Card, CardHeader, Empty, Input, Modal, PageHeader, Select, Spinner, Tabs } from '../components/ui';
 import { NewsPdfDialog } from '../components/NewsPdfDialog';
 import { NewsSources } from '../components/NewsSources';
-import { DESK_LABELS, NEWS_DESKS, type Briefing, type NewsArticle, type NewsDesk, type NewsLang } from '../../shared/types';
+import { DESK_LABELS, GENRE_DESKS, NEWS_DESKS, type Briefing, type NewsArticle, type NewsDesk, type NewsLang } from '../../shared/types';
 
 interface Folder { id: string; name: string }
 interface Saved { id: string; folderId: string | null; articleId: string; article: Partial<NewsArticle>; note: string; offline?: boolean }
@@ -31,7 +32,7 @@ export default function Newsroom() {
   const { ai } = useAuth();
   const toast = useToast();
   const [lang, setLang] = useState<NewsLang>(() => lsGet<NewsLang>('psk_news_lang', 'en'));
-  const [desk, setDesk] = useState<NewsDesk | 'all'>('all');
+  const [desk, setDesk] = useState<NewsDesk | 'all' | 'breaking'>('all');
   const [articles, setArticles] = useState<NewsArticle[] | null>(null);
   const [alerts, setAlerts] = useState<{ id: string; keyword: string }[]>([]);
   const [window_, setWindow] = useState<{ from: string; to: string } | null>(null);
@@ -40,13 +41,13 @@ export default function Newsroom() {
   const [enriching, setEnriching] = useState(false);
   const [lib, setLib] = useState<{ folders: Folder[]; saved: Saved[] }>(() => lsGet(LS.lib, { folders: [], saved: [] }));
   const [saving, setSaving] = useState<NewsArticle | null>(null);
-  const [pdfOpen, setPdfOpen] = useState(false);
+  const [pdfOpen, setPdfOpen] = useState<false | 'news' | 'breaking' | 'govt' | 'brief'>(false);
   const [limit, setLimit] = useState(40);
-  useEffect(() => setLimit(40), [desk, lang]);
-  type View = 'news' | 'briefing' | 'alerts' | 'library';
+  type View = 'news' | 'govt' | 'briefing' | 'alerts' | 'library';
   const [view, setViewState] = useState<View>(() => lsGet<View>('psk_news_view', 'news'));
   const setView = (v: View) => { setViewState(v); lsSet('psk_news_view', v); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const t = T[lang];
+  useEffect(() => setLimit(40), [desk, lang, view]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -84,7 +85,8 @@ export default function Newsroom() {
   // AI enrichment for the visible desk(s), in small bounded batches.
   useEffect(() => {
     if (!articles || !ai.provider || offline) return;
-    const desks = (desk === 'all' ? NEWS_DESKS : [desk]).filter((d) => articles.some((a) => a.desk === d && !a.enriched)).slice(0, desk === 'all' ? 6 : 1);
+    const want: NewsDesk[] = view === 'govt' ? ['tn_govt'] : desk === 'all' || desk === 'breaking' ? [...GENRE_DESKS] : [desk];
+    const desks = want.filter((d) => articles.some((a) => a.desk === d && !a.enriched)).slice(0, 6);
     if (!desks.length) return;
     let alive = true;
     setEnriching(true);
@@ -92,10 +94,12 @@ export default function Newsroom() {
       .then(async (res) => { if (alive && res.some((r) => r.enriched > 0)) await load(); })
       .finally(() => alive && setEnriching(false));
     return () => { alive = false; };
-  }, [desk, lang, articles?.length, ai.provider]);
+  }, [desk, view, lang, articles?.length, ai.provider]);
 
-  const shown = useMemo(() => (articles ?? []).filter((a) => desk === 'all' || a.desk === desk), [articles, desk]);
+  const shown = useMemo(() => (articles ?? []).filter((a) => view === 'govt' ? a.desk === 'tn_govt'
+    : a.desk !== 'tn_govt' && (desk === 'all' || (desk === 'breaking' ? a.breaking : a.desk === desk))), [articles, desk, view]);
   const counts = useMemo(() => Object.fromEntries(NEWS_DESKS.map((d) => [d, (articles ?? []).filter((a) => a.desk === d).length])), [articles]);
+  const breakingCount = useMemo(() => (articles ?? []).filter((a) => a.breaking && a.desk !== 'tn_govt').length, [articles]);
   const savedIds = new Set(lib.saved.map((s) => s.articleId));
   const hits = (title: string) => alerts.filter((a) => title.toLowerCase().includes(a.keyword.toLowerCase()));
 
@@ -117,19 +121,20 @@ export default function Newsroom() {
               </button>
             ))}
           </div>
-          <Button variant="outline" disabled={!articles?.length} icon={<FileDown className="h-4 w-4" />} onClick={() => setPdfOpen(true)}>Download PDF</Button>
+          <Button variant="outline" icon={<FileDown className="h-4 w-4" />} onClick={() => setPdfOpen(view === 'govt' ? 'govt' : view === 'briefing' ? 'brief' : desk === 'breaking' ? 'breaking' : 'news')}>Download PDF</Button>
           {user.role !== 'employee' && <Button variant="outline" loading={loading} icon={<RefreshCw className="h-4 w-4" />} onClick={refresh}>Refresh</Button>}
         </>} />
 
-      {pdfOpen && <NewsPdfDialog open onClose={() => setPdfOpen(false)} articles={articles ?? []} lang={lang} today={window_?.to ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())} />}
+      {pdfOpen && <NewsPdfDialog open initialKind={pdfOpen} onClose={() => setPdfOpen(false)} articles={articles ?? []} lang={lang} today={window_?.to ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())} />}
 
       {offline && <div className="mb-4 flex items-center gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900"><WifiOff className="h-4 w-4" /> Offline — showing your last saved copy.</div>}
 
       {/* View toggle: News · Briefings · Alerts · Research */}
       <div className="sticky top-16 z-20 -mx-4 mb-4 bg-gallery/90 px-4 py-2 backdrop-blur-md sm:-mx-6 sm:px-6">
-        <div role="tablist" aria-label="Newsroom view" className="grid grid-cols-4 gap-1 rounded-2xl bg-white p-1 shadow-card ring-1 ring-black/[.06] sm:inline-grid sm:min-w-[520px]">
+        <div role="tablist" aria-label="Newsroom view" className="grid grid-cols-5 gap-1 rounded-2xl bg-white p-1 shadow-card ring-1 ring-black/[.06] sm:inline-grid sm:min-w-[640px]">
           {([
-            { v: 'news', label: 'News', icon: Newspaper, count: articles?.length ?? 0 },
+            { v: 'news', label: 'News', icon: Newspaper, count: (articles ?? []).filter((a) => a.desk !== 'tn_govt').length },
+            { v: 'govt', label: 'TN Govt', icon: Landmark, count: counts.tn_govt ?? 0 },
             { v: 'briefing', label: 'Briefings', icon: Sun, count: 0 },
             { v: 'alerts', label: 'Alerts', icon: Bell, count: alerts.length },
             { v: 'library', label: 'Research', icon: Bookmark, count: lib.saved.length },
@@ -145,16 +150,31 @@ export default function Newsroom() {
         </div>
       </div>
 
-      {view === 'news' && (
+      {(view === 'news' || view === 'govt') && (
         <>
-          {user.role !== 'employee' && <NewsSources lang={lang} refreshKey={articles?.length ?? 0} />}
-          <div className="mb-5">
-            <Tabs value={desk} onChange={setDesk} items={[{ value: 'all', label: t.all }, ...NEWS_DESKS.map((d) => ({ value: d, label: <>{DESK_LABELS[d][lang]} <span className="opacity-50">{counts[d] ?? 0}</span></> }))]} />
-          </div>
+          {view === 'news' && user.role !== 'employee' && <NewsSources lang={lang} refreshKey={articles?.length ?? 0} />}
+          {view === 'news' ? (
+            <div className="mb-5">
+              <Tabs value={desk} onChange={setDesk} items={[
+                { value: 'all', label: t.all },
+                { value: 'breaking', label: <span className="inline-flex items-center gap-1"><Zap className="h-3.5 w-3.5 text-crimson" />{t.breaking} <span className="opacity-50">{breakingCount}</span></span> },
+                ...GENRE_DESKS.map((d) => ({ value: d, label: <>{DESK_LABELS[d][lang]} <span className="opacity-50">{counts[d] ?? 0}</span></> })),
+              ]} />
+            </div>
+          ) : (
+            <Card className="mx-auto mb-5 flex max-w-4xl flex-wrap items-center gap-3 p-4">
+              <Landmark className="h-5 w-5 shrink-0 text-crimson" />
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{lang === 'ta' ? 'தமிழ்நாடு அரசு — அரசாணைகள், செய்தி வெளியீடுகள், அறிவிப்புகள்' : 'Tamil Nadu Government — GOs, TNDIPR press releases & announcements'}</p>
+                <p className="text-xs text-obsidian/55">{lang === 'ta' ? 'இன்று மற்றும் நேற்று வெளியான அரசு அறிவிப்புகள்.' : 'Official orders, schemes, inaugurations, recruitment and relief announcements from today and yesterday.'}</p>
+              </div>
+              <div className="w-full sm:w-auto"><Button size="sm" variant="outline" className="w-full" icon={<FileDown className="h-4 w-4" />} onClick={() => setPdfOpen('govt')}>Download</Button></div>
+            </Card>
+          )}
           <div className="mx-auto max-w-4xl">
         <div className="space-y-4">
           {enriching && <p className="flex items-center gap-2 text-xs text-obsidian/50"><Sparkles className="h-3.5 w-3.5 animate-pulse text-crimson" /> AI is writing summaries & implications…</p>}
-          {!articles ? <Spinner label="Loading the newsroom…" /> : !shown.length ? <Card><Empty icon={<Newspaper className="h-5 w-5" />} title={t.empty} /></Card> : shown.slice(0, limit).map((a) => {
+          {!articles ? <Spinner label="Loading the newsroom…" /> : !shown.length ? <Card><Empty icon={<Newspaper className="h-5 w-5" />} title={desk === 'breaking' && view === 'news' ? (lang === 'ta' ? 'இன்று பிரேக்கிங் செய்திகள் இல்லை.' : 'No breaking news today.') : t.empty} /></Card> : shown.slice(0, limit).map((a) => {
             const kw = hits(a.title);
             return (
               <Card key={a.id} className={cx('overflow-hidden', a.breaking && 'ring-2 ring-crimson/50')}>
@@ -166,18 +186,18 @@ export default function Newsroom() {
                     <span className="text-obsidian/50">{a.source} · {timeAgo(a.publishedAt)}</span>
                   </div>
                   <a href={a.link} target="_blank" rel="noopener noreferrer" className="mt-3 block font-serif text-xl font-bold leading-snug hover:text-crimson" lang={lang}>{a.title}</a>
-                  <ul className="mt-3 space-y-1 text-sm text-obsidian/75" lang={lang}>
+                  {a.summary.length > 0 && <ul className="mt-3 space-y-1 text-sm text-obsidian/75" lang={lang}>
                     {a.summary.slice(0, 3).map((s, i) => <li key={i} className="flex gap-2"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-crimson" />{s}</li>)}
-                  </ul>
+                  </ul>}
                 </div>
-                <div className="grid gap-px bg-black/[.05] sm:grid-cols-3" lang={lang}>
+                {(a.whyItMatters || a.businessOpportunity || a.implications) && <div className="grid gap-px bg-black/[.05] sm:grid-cols-3" lang={lang}>
                   {[{ i: Lightbulb, h: t.why, v: a.whyItMatters }, { i: TrendingUp, h: t.opp, v: a.businessOpportunity }, { i: Scale, h: t.impl, v: a.implications }].map(({ i: I, h, v }) => (
                     <div key={h} className="bg-gallery/60 p-4">
                       <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-obsidian/50"><I className="h-3.5 w-3.5 text-crimson" />{h}</p>
                       <p className="mt-1.5 text-[13px] leading-relaxed text-obsidian/75">{v}</p>
                     </div>
                   ))}
-                </div>
+                </div>}
                 <div className="flex items-center justify-between gap-2 px-3 py-2">
                   <a href={a.link} target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-obsidian/70 hover:text-crimson"><ExternalLink className="h-4 w-4" />{t.source}</a>
                   <button onClick={() => setSaving(a)} className="flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-sm font-semibold hover:bg-gallery">
@@ -199,7 +219,7 @@ export default function Newsroom() {
 
       <div className="mx-auto max-w-3xl">
         {view === 'briefing' && <BriefingPanel lang={lang} />}
-        {view === 'alerts' && <AlertsPanel alerts={alerts} onChange={load} />}
+        {view === 'alerts' && <div className="space-y-4"><AlertsPanel alerts={alerts} onChange={load} lang={lang} /><PushSettings compact /></div>}
         {view === 'library' && <LibraryPanel lib={lib} onChange={loadLibrary} />}
       </div>
 
@@ -234,31 +254,54 @@ function BriefingPanel({ lang }: { lang: NewsLang }) {
   );
 }
 
-function AlertsPanel({ alerts, onChange }: { alerts: { id: string; keyword: string }[]; onChange: () => void }) {
+interface AlertMatch { id: string; keyword: string; terms: string[]; total: number; articles: { id: string; lang: NewsLang; title: string; link: string; source: string; publishedAt: string }[] }
+
+function AlertsPanel({ alerts, onChange, lang }: { alerts: { id: string; keyword: string }[]; onChange: () => void; lang: NewsLang }) {
   const toast = useToast();
   const [kw, setKw] = useState('');
+  const [matches, setMatches] = useState<AlertMatch[] | null>(null);
+  const loadMatches = useCallback(() => { api<{ matches: AlertMatch[] }>('/news/alerts/matches').then((r) => setMatches(r.matches)).catch(() => setMatches([])); }, []);
+  useEffect(() => { loadMatches(); }, [loadMatches, alerts.length]);
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
-    try { await api('/news/alerts', { body: { keyword: kw } }); setKw(''); toast.success('Alert added', 'You’ll be notified when a headline matches.'); onChange(); }
+    try { await api('/news/alerts', { body: { keyword: kw } }); setKw(''); toast.success('Alert added', 'You’ll be notified when a headline matches — in English or Tamil.'); onChange(); }
     catch (err) { toast.fromError(err); }
   };
+  const remove = async (id: string) => { await api(`/news/alerts/${id}`, { method: 'DELETE' }).catch(() => {}); onChange(); };
   return (
-    <Card>
-      <CardHeader title="Keyword alerts" subtitle="Matching headlines are flagged and sent to your bell" icon={<Bell className="h-4 w-4" />} />
-      <form onSubmit={add} className="flex gap-2 p-4">
-        <Input value={kw} onChange={(e) => setKw(e.target.value)} placeholder="e.g. semiconductor, Chennai, RBI" />
-        <Button type="submit" disabled={kw.trim().length < 2} icon={<Plus className="h-4 w-4" />} aria-label="Add alert" />
-      </form>
-      <div className="flex flex-wrap gap-2 px-4 pb-4">
-        {!alerts.length && <p className="text-sm text-obsidian/45">No alerts yet.</p>}
-        {alerts.map((a) => (
-          <span key={a.id} className="inline-flex items-center gap-1 rounded-full bg-gallery py-1 pl-3 pr-1 text-sm font-medium">
-            {a.keyword}
-            <button onClick={async () => { await api(`/news/alerts/${a.id}`, { method: 'DELETE' }).catch(() => {}); onChange(); }} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-black/5" aria-label={`Remove ${a.keyword}`}><X className="h-3.5 w-3.5" /></button>
-          </span>
-        ))}
-      </div>
-    </Card>
+    <div className="space-y-4">
+      <Card>
+        <CardHeader title="Keyword alerts" subtitle="Checked every few minutes across all outlets, in English and Tamil. Matches go to your bell and, if turned on below, to this device." icon={<Bell className="h-4 w-4" />} />
+        <form onSubmit={add} className="flex gap-2 p-4">
+          <Input value={kw} onChange={(e) => setKw(e.target.value)} placeholder="e.g. CM, TVK, DMK, RBI, Chennai" />
+          <Button type="submit" disabled={kw.trim().length < 2} icon={<Plus className="h-4 w-4" />} aria-label="Add alert" />
+        </form>
+        {!alerts.length && <p className="px-4 pb-4 text-sm text-obsidian/45">No alerts yet. Add a keyword above.</p>}
+      </Card>
+      {alerts.map((a) => {
+        const m = matches?.find((x) => x.id === a.id);
+        return (
+          <Card key={a.id}>
+            <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+              <Badge tone="amber"><Bell className="h-3 w-3" />{a.keyword}</Badge>
+              {m && m.terms.length > 1 && <span className="text-xs text-obsidian/50">also matches {m.terms.slice(1, 5).join(', ')}</span>}
+              <span className="ml-auto text-xs text-obsidian/50">{m ? `${m.total} in 2 days` : '…'}</span>
+              <button onClick={() => remove(a.id)} className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-black/5" aria-label={`Remove ${a.keyword}`}><X className="h-4 w-4" /></button>
+            </div>
+            {m && (m.articles.length ? (
+              <ul className="divide-y divide-black/[.05] border-t border-black/[.06]">
+                {m.articles.slice(0, 6).map((n) => (
+                  <li key={n.id} className="px-4 py-2.5">
+                    <a href={n.link} target="_blank" rel="noopener noreferrer" lang={n.lang} className="line-clamp-2 text-sm font-semibold hover:text-crimson">{n.title}</a>
+                    <p className="mt-0.5 text-[11px] text-obsidian/45">{n.source} · {timeAgo(n.publishedAt)} · {n.lang === 'ta' ? 'தமிழ்' : 'English'}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="border-t border-black/[.06] px-4 py-3 text-sm text-obsidian/45">{lang === 'ta' ? 'இதுவரை பொருந்தும் செய்திகள் இல்லை.' : 'No matching headlines yet — you’ll be notified as soon as one appears.'}</p>)}
+          </Card>
+        );
+      })}
+    </div>
   );
 }
 

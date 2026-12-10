@@ -1,3 +1,4 @@
+import { currentSubscription, syncPushSubscription } from './push';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api } from './api';
 import type { AdminFeature, EmployeeFeature, FeatureFlags, PublicUser } from '../../shared/types';
@@ -40,7 +41,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('prosmack:unauthorized', onUnauth);
   }, []);
 
+  // Re-link this device's notification subscription to whoever is signed in.
+  useEffect(() => { if (user?.id) void syncPushSubscription(); }, [user?.id]);
+
   const logout = useCallback(async () => {
+    // Stop pushes for this account on this device (they may contain work details), keep browser permission.
+    const sub = await currentSubscription().catch(() => null);
+    if (sub) await api('/push/unsubscribe', { body: { endpoint: sub.endpoint } }).catch(() => {});
     await api('/auth/logout', { method: 'POST', body: {} }).catch(() => {});
     setUser(null);
   }, []);
