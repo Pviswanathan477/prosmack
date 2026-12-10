@@ -142,7 +142,9 @@ export interface AppNotification {
   createdAt: string;
 }
 
-export const NEWS_DESKS = ['tn_politics', 'india_politics', 'geopolitics', 'business', 'economy', 'technology'] as const;
+export const NEWS_DESKS = ['tn_politics', 'india_politics', 'geopolitics', 'business', 'economy', 'technology', 'tn_govt'] as const;
+/** The genre desks shown in the main News view (TN Govt has its own section). */
+export const GENRE_DESKS = ['tn_politics', 'india_politics', 'geopolitics', 'business', 'economy', 'technology'] as const;
 export type NewsDesk = (typeof NEWS_DESKS)[number];
 export const DESK_LABELS: Record<NewsDesk, { en: string; ta: string }> = {
   tn_politics: { en: 'TN Politics', ta: 'தமிழக அரசியல்' },
@@ -151,6 +153,7 @@ export const DESK_LABELS: Record<NewsDesk, { en: string; ta: string }> = {
   business: { en: 'Business', ta: 'வணிகம்' },
   economy: { en: 'Economy', ta: 'பொருளாதாரம்' },
   technology: { en: 'Technology', ta: 'தொழில்நுட்பம்' },
+  tn_govt: { en: 'TN Govt · GOs & Announcements', ta: 'அரசு அறிவிப்புகள் · அரசாணைகள்' },
 };
 export type NewsLang = 'en' | 'ta';
 

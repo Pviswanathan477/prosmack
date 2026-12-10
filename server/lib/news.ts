@@ -4,21 +4,31 @@ import { aiJson, aiProvider, aiText } from './ai.js';
 import { addDays, dateIn, APP_TZ } from './time.js';
 import { DESK_LABELS, NEWS_DESKS, type NewsDesk, type NewsLang } from '../../shared/types.js';
 import { NEWS_SOURCES, classifyDesk, siteSearchUrl } from './newsSources.js';
+import { cleanSummary, cleanTitle, isNotNews } from './newsClean.js';
 
-const DESK_QUERIES: Record<NewsDesk, { en: string; ta: string }> = {
-  tn_politics: { en: '"Tamil Nadu" politics OR DMK OR AIADMK OR TVK', ta: 'தமிழ்நாடு அரசியல்' },
-  india_politics: { en: 'India politics Parliament OR BJP OR Congress', ta: 'இந்திய அரசியல் நாடாளுமன்றம்' },
-  geopolitics: { en: 'geopolitics OR diplomacy OR "foreign policy"', ta: 'உலக அரசியல் சர்வதேச' },
-  business: { en: 'India business companies OR markets OR startups', ta: 'வணிகம் நிறுவனங்கள் பங்குச்சந்தை' },
-  economy: { en: 'Indian economy GDP OR inflation OR RBI', ta: 'பொருளாதாரம் ரிசர்வ் வங்கி' },
-  technology: { en: 'technology AI OR semiconductors OR startups India', ta: 'தொழில்நுட்பம் செயற்கை நுண்ணறிவு' },
+const DESK_QUERIES: Record<NewsDesk, { en: string[]; ta: string[] }> = {
+  tn_politics: { en: ['"Tamil Nadu" politics OR DMK OR AIADMK OR TVK'], ta: ['தமிழ்நாடு அரசியல்', 'திமுக OR அதிமுக OR தவெக'] },
+  india_politics: { en: ['India politics Parliament OR BJP OR Congress'], ta: ['இந்திய அரசியல் நாடாளுமன்றம்'] },
+  geopolitics: { en: ['geopolitics OR diplomacy OR "foreign policy"'], ta: ['உலக அரசியல் சர்வதேச'] },
+  business: { en: ['India business companies OR markets OR startups'], ta: ['வணிகம் நிறுவனங்கள் பங்குச்சந்தை'] },
+  economy: { en: ['Indian economy GDP OR inflation OR RBI'], ta: ['பொருளாதாரம் ரிசர்வ் வங்கி'] },
+  technology: { en: ['technology AI OR semiconductors OR startups India'], ta: ['தொழில்நுட்பம் செயற்கை நுண்ணறிவு'] },
+  // TNDIPR press releases, Government Orders and official announcements.
+  tn_govt: {
+    en: ['TNDIPR OR "Tamil Nadu government order" OR "G.O. issued" Tamil Nadu', '"Tamil Nadu government" announces OR launches OR scheme', '"Tamil Nadu" "press release" government OR minister', 'TNPSC OR "Tamil Nadu" recruitment notification'],
+    ta: ['அரசாணை வெளியீடு', '"செய்தி வெளியீடு" தமிழ்நாடு அரசு', 'தமிழக அரசு அறிவிப்பு', 'முதல்வர் தொடங்கி வைத்தார் OR அடிக்கல் நாட்டினார்', 'டிஎன்பிஎஸ்சி அறிவிப்பு OR அரசுப் பணி'],
+  },
 };
 
 const STALE_MS = 30 * 60 * 1000;
 const BREAKING_RE = /\b(breaking|live|just in|urgent|alert|flash)\b|பிரேக்கிங்|அவசர|லைவ்/i;
 
-export function feedUrl(desk: NewsDesk, lang: NewsLang): string {
-  const q = encodeURIComponent(`${DESK_QUERIES[desk][lang]} when:2d`);
+export function feedUrls(desk: NewsDesk, lang: NewsLang): string[] {
+  return DESK_QUERIES[desk][lang].map((q) => feedUrl(q, lang));
+}
+
+export function feedUrl(query: string, lang: NewsLang): string {
+  const q = encodeURIComponent(`${query} when:2d`);
   return lang === 'ta'
     ? `https://news.google.com/rss/search?q=${q}&hl=ta&gl=IN&ceid=IN:ta`
     : `https://news.google.com/rss/search?q=${q}&hl=en-IN&gl=IN&ceid=IN:en`;
@@ -98,6 +108,7 @@ const FALLBACK_COPY: Record<NewsDesk, { why: string; opp: string; impl: string }
   business: { why: 'Corporate moves signal sector momentum and competitive pressure.', opp: 'Identify partnership, vendor or client prospects among the companies named.', impl: 'May reshape market share and pricing in the sector.' },
   economy: { why: 'Macro indicators drive interest rates, consumer demand and investment.', opp: 'Time pricing, hiring and capital decisions against the trend.', impl: 'Policy responses from RBI/Government may follow.' },
   technology: { why: 'Technology shifts change how products are built, sold and regulated.', opp: 'Evaluate tools and services you can adopt or resell early.', impl: 'Regulators and incumbents may respond; watch standards and policy.' },
+  tn_govt: { why: 'Official orders and announcements set what departments will fund, enforce and implement next.', opp: 'Track schemes, tenders and outreach campaigns that need agencies, vendors or communication support.', impl: 'Departments and districts will act on this; expect follow-up notifications and deadlines.' },
 };
 
 function articleId(lang: string, link: string, title: string) {
@@ -129,10 +140,10 @@ export async function refreshNews(lang: NewsLang, force = false, maxAgeMs = STAL
   // 1) Per-desk topic searches (already labelled with their desk). 2) Every outlet, via a Google News
   //    site: search and its own RSS, sorted into desks by keyword rules. All fetched in parallel.
   type Job = { label: string; url: string; desk?: NewsDesk; source?: string; optional?: boolean };
-  const jobs: Job[] = NEWS_DESKS.map((desk) => ({ label: desk, url: feedUrl(desk, lang), desk }));
+  const jobs: Job[] = NEWS_DESKS.flatMap((desk) => feedUrls(desk, lang).map((url) => ({ label: desk, url, desk })));
   for (const src of NEWS_SOURCES.filter((x) => x.lang === lang)) {
-    if (src.site) jobs.push({ label: src.name, url: siteSearchUrl(src.site, lang), source: src.name });
-    for (const url of src.rss ?? []) jobs.push({ label: `${src.name} RSS`, url, source: src.name, optional: true });
+    if (src.site) jobs.push({ label: src.name, url: siteSearchUrl(src.site, lang), source: src.name, desk: src.desk, optional: src.optional });
+    for (const url of src.rss ?? []) jobs.push({ label: `${src.name} RSS`, url, source: src.name, desk: src.desk, optional: true });
   }
   const errors: string[] = [];
   const results = await Promise.all(jobs.map(async (job) => {
@@ -143,8 +154,11 @@ export async function refreshNews(lang: NewsLang, force = false, maxAgeMs = STAL
   const byDesk = new Map<NewsDesk, RawItem[]>(NEWS_DESKS.map((d) => [d, []]));
   for (const { job, items } of results) {
     for (const it of items) {
-      if (!inWindow(it.publishedAt)) continue;
+      if (!inWindow(it.publishedAt) || isNotNews(it.title)) continue;
       if (job.source) it.source = job.source; // outlet feeds: one consistent outlet name
+      // Breaking is judged on the raw headline (cleaning removes the "BREAKING" tag itself).
+      (it as RawItem & { rawTitle?: string }).rawTitle = it.title;
+      it.title = cleanTitle(it.title, lang, it.source);
       const desk = job.desk ?? classifyDesk(it.title, it.description);
       if (desk) byDesk.get(desk)!.push(it);
     }
@@ -159,8 +173,9 @@ export async function refreshNews(lang: NewsLang, force = false, maxAgeMs = STAL
       const id = articleId(lang, it.link, it.title);
       if (seen.has(id)) continue;
       seen.add(id);
-      const breaking = Date.now() - it.publishedAt.getTime() < 3 * 3600_000 && BREAKING_RE.test(it.title);
-      const summary = [it.title, it.description && it.description !== it.title ? it.description.slice(0, 220) : `Reported by ${it.source || 'news wire'}.`, `${DESK_LABELS[desk][lang]} · ${dateIn(APP_TZ, it.publishedAt)}`];
+      const raw = (it as RawItem & { rawTitle?: string }).rawTitle ?? it.title;
+      const breaking = Date.now() - it.publishedAt.getTime() < 3 * 3600_000 && BREAKING_RE.test(raw);
+      const summary = cleanSummary([it.description?.slice(0, 260) ?? ''], it.title, raw);
       rows.push({ id, desk, lang, title: it.title.slice(0, 500), link: it.link, source: (it.source || '').slice(0, 120), published_at: it.publishedAt.toISOString(),
         summary, why_it_matters: copy.why, business_opportunity: copy.opp, implications: copy.impl, breaking });
     }
@@ -184,11 +199,20 @@ export async function refreshNews(lang: NewsLang, force = false, maxAgeMs = STAL
 export async function listNews(lang: NewsLang, desk?: NewsDesk) {
   const sql = db();
   const { yesterday } = newsWindow();
-  const rows = await sql`select id, desk, lang, title, link, source, published_at, summary, why_it_matters, business_opportunity, implications, breaking, enriched
+  const { today } = newsWindow();
+  // "Breaking" only counts on the day it was published, so yesterday's breaking stories drop out of the top.
+  const rows = await sql`select id, desk, lang, title, link, source, published_at, summary, why_it_matters, business_opportunity, implications,
+      (breaking and (published_at at time zone ${APP_TZ})::date = ${today}::date) as breaking, enriched
     from news_articles where lang = ${lang} and (published_at at time zone ${APP_TZ})::date >= ${yesterday}::date
-    ${desk ? sql`and desk = ${desk}` : sql``} order by breaking desc, published_at desc limit 1200`;
+    ${desk ? sql`and desk = ${desk}` : sql``}
+    order by (breaking and (published_at at time zone ${APP_TZ})::date = ${today}::date) desc, published_at desc limit 1200`;
+  // Clean on read too, so stories stored before the cleaner existed are tidied without a re-fetch.
+  const cleaned = (rows as any[]).filter((r) => !isNotNews(r.title)).map((r) => {
+    const title = cleanTitle(r.title, lang, r.source);
+    return { ...r, title, summary: cleanSummary(r.summary, title, r.title) };
+  });
   // Cross-desk dedupe on read as well (the same story often appears in two desks).
-  return dedupe(rows as any[]);
+  return dedupe(cleaned);
 }
 
 interface Enrichment { i: number; summary: string[]; whyItMatters: string; businessOpportunity: string; implications: string; breaking: boolean; }
@@ -248,7 +272,7 @@ export async function getBriefing(slot: 'morning' | 'evening', lang: NewsLang, o
     content = await aiText(
       'You are the chief editor of the Prosmack Intelligence Newsroom. Write crisp, factual executive briefings in Markdown.',
       `Write the ${label} for ${date} in ${lang === 'ta' ? 'Tamil' : 'English'}.
-Structure: a 2-sentence overview, then a "##" section per desk (TN Politics, India Politics, Geopolitics, Business, Economy, Technology) with 2–4 bullets each, then "## What to watch" with 3 bullets and "## Opportunities" with 3 bullets. Only use the headlines provided.
+Structure: a 2-sentence overview, then a "##" section per desk (TN Politics, India Politics, Geopolitics, Business, Economy, Technology, TN Govt announcements & GOs) with 2–4 bullets each, then "## What to watch" with 3 bullets and "## Opportunities" with 3 bullets. Only use the headlines provided.
 
 Headlines:
 ${list}`,

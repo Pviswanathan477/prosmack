@@ -3,6 +3,7 @@ import { db } from './db.js';
 import { getFeatures } from './auth.js';
 import { notify } from './notify.js';
 import { parseRss, refreshNews, type RawItem } from './news.js';
+import { cleanTitle, isNotNews } from './newsClean.js';
 
 /**
  * Keyword alerts: for every keyword users follow (e.g. "CM", "TVK", "DMK"), search Google News
@@ -16,19 +17,68 @@ const FRESH_MS = 24 * 60 * 60 * 1000;
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Whole-word match for Latin keywords ("CM" ≠ "CMS"); substring match for Tamil and other scripts. */
-export function keywordMatcher(keyword: string): (text: string) => boolean {
+/**
+ * Common Tamil Nadu keywords ↔ their Tamil / spelled-out forms, so an alert for "CM" also fires on
+ * "முதல்வர்" and "Chief Minister", and "DMK" on "திமுக" (but not "அதிமுக").
+ */
+const ALIASES: Record<string, string[]> = {
+  cm: ['chief minister', 'முதல்வர்', 'முதலமைச்சர்', 'stalin', 'ஸ்டாலின்'],
+  'chief minister': ['cm', 'முதல்வர்', 'முதலமைச்சர்'],
+  dmk: ['!திமுக', 'dravida munnetra kazhagam'],
+  aiadmk: ['அதிமுக', 'admk'],
+  admk: ['அதிமுக', 'aiadmk'],
+  tvk: ['தவெக', 'tamilaga vettri kazhagam', 'தமிழக வெற்றிக் கழக'],
+  vijay: ['விஜய்'],
+  stalin: ['ஸ்டாலின்'],
+  udhayanidhi: ['உதயநிதி'],
+  eps: ['எடப்பாடி', 'பழனிசாமி', 'palaniswami', 'edappadi'],
+  edappadi: ['எடப்பாடி', 'eps'],
+  bjp: ['பாஜக', 'பா.ஜ.க'],
+  congress: ['காங்கிரஸ்'],
+  annamalai: ['அண்ணாமலை'],
+  seeman: ['சீமான்'],
+  ntk: ['நாம் தமிழர்', 'seeman', 'சீமான்'],
+  pmk: ['பாமக'],
+  vck: ['விசிக', 'திருமாவளவன்', 'thirumavalavan'],
+  modi: ['மோடி'],
+  'prime minister': ['பிரதமர்', 'pm modi'],
+  rbi: ['ரிசர்வ் வங்கி'],
+  isro: ['இஸ்ரோ'],
+  governor: ['ஆளுநர்'],
+  tndipr: ['செய்தி வெளியீடு'],
+  'g.o.': ['அரசாணை', 'government order'],
+  go: ['அரசாணை', 'government order', 'g.o.'],
+};
+const TAMIL = /[\u0B80-\u0BFF]/;
+
+/** All terms an alert keyword should match (itself + known aliases). */
+export function alertTerms(keyword: string): string[] {
   const k = keyword.trim().toLowerCase();
-  if (!k) return () => false;
-  if (/^[\x20-\x7e]+$/.test(k)) {
-    const re = new RegExp(`(^|[^a-z0-9])${escapeRe(k)}(?=$|[^a-z0-9])`, 'i');
-    return (t) => re.test(t);
-  }
-  return (t) => t.toLowerCase().includes(k);
+  return [k, ...(ALIASES[k] ?? [])];
 }
 
+function termMatcher(term: string): (text: string) => boolean {
+  // "!x" = Tamil term that must not be preceded by அ (திமுக vs அதிமுக).
+  if (term.startsWith('!')) { const re = new RegExp(`(?<!அ)${escapeRe(term.slice(1))}`, 'u'); return (t) => re.test(t); }
+  if (/^[\x20-\x7e]+$/.test(term)) {
+    const re = new RegExp(`(^|[^a-z0-9])${escapeRe(term)}(?=$|[^a-z0-9])`, 'i');
+    return (t) => re.test(t);
+  }
+  return (t) => t.toLowerCase().includes(term);
+}
+
+/** Whole-word match for Latin keywords ("CM" ≠ "CMS"); substring match for Tamil; plus known aliases. */
+export function keywordMatcher(keyword: string): (text: string) => boolean {
+  if (!keyword.trim()) return () => false;
+  const ms = alertTerms(keyword).map(termMatcher);
+  return (t) => ms.some((m) => m(t));
+}
+
+/** Google News search for a keyword; the Tamil feed searches the keyword's Tamil form when there is one. */
 export function keywordFeedUrl(keyword: string, lang: 'en' | 'ta'): string {
-  const q = encodeURIComponent(`"${keyword}" when:1d`);
+  const terms = alertTerms(keyword).map((t) => t.replace(/^!/, ''));
+  const pick = lang === 'ta' ? (terms.find((t) => TAMIL.test(t)) ?? keyword) : keyword;
+  const q = encodeURIComponent(`"${pick}" when:1d`);
   return lang === 'ta'
     ? `https://news.google.com/rss/search?q=${q}&hl=ta&gl=IN&ceid=IN:ta`
     : `https://news.google.com/rss/search?q=${q}&hl=en-IN&gl=IN&ceid=IN:en`;
@@ -82,6 +132,11 @@ export async function runKeywordAlerts(opts: { fetcher?: (url: string) => Promis
     catch { errors++; return { kw, items: [] as RawItem[] }; }
   });
 
+  // Also scan everything already in the newsroom (all outlets, both languages) from the last day.
+  const stored = await sql`select title, link, source, published_at from news_articles where published_at > now() - interval '1 day'`;
+  const storedItems: RawItem[] = (stored as any[]).filter((a) => !isNotNews(a.title)).map((a) => ({ title: a.title, link: a.link, source: a.source, publishedAt: new Date(a.publishedAt), description: '' }));
+  for (const kw of unique) results.push({ kw, items: storedItems });
+
   // Fresh, de-duplicated headlines per keyword (newest first).
   const now = Date.now();
   const byKeyword = new Map<string, RawItem[]>();
@@ -115,7 +170,7 @@ export async function runKeywordAlerts(opts: { fetcher?: (url: string) => Promis
     for (const it of list) {
       const used = perUser.get(r.userId) ?? 0;
       if (used >= MAX_PUSHES_PER_USER_PER_RUN) break;
-      const title = it.title.replace(/\s+-\s+[^-]+$/, '');
+      const title = cleanTitle(it.title, TAMIL.test(it.title) ? 'ta' : 'en', it.source);
       const n = await notify([r.userId], {
         title: `🔔 ${String(r.keyword).toUpperCase()} · News alert`,
         body: `${title}${it.source ? ` — ${it.source}` : ''}`,

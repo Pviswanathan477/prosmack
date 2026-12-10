@@ -10,9 +10,15 @@ import type { NewsDesk, NewsLang } from '../../shared/types.js';
  * Stories from these mixed feeds are sorted into the app's six desks by `classifyDesk`; anything that fits
  * none of them (cinema, sports, crime…) is left out, because the newsroom only covers those genres.
  */
-export interface NewsSource { name: string; lang: NewsLang; site?: string; rss?: string[] }
+export interface NewsSource { name: string; lang: NewsLang; site?: string; rss?: string[]; /** Force every story into this desk. */ desk?: NewsDesk; /** Failures aren't reported as feed errors. */ optional?: boolean }
 
 export const NEWS_SOURCES: NewsSource[] = [
+  // Official Tamil Nadu government sources → TN Govt desk (Google News only indexes some of these; see Sources panel).
+  { name: 'TNDIPR', lang: 'ta', site: 'tndipr.gov.in', desk: 'tn_govt', optional: true },
+  { name: 'TNDIPR', lang: 'en', site: 'tndipr.gov.in', desk: 'tn_govt', optional: true },
+  { name: 'TN Govt Portal', lang: 'ta', site: 'tn.gov.in', desk: 'tn_govt', optional: true },
+  { name: 'TN Govt Portal', lang: 'en', site: 'tn.gov.in', desk: 'tn_govt', optional: true },
+  { name: 'PIB Chennai', lang: 'en', site: 'pib.gov.in', optional: true },
   // Tamil
   { name: 'Vikatan', lang: 'ta', site: 'vikatan.com', rss: ['https://www.vikatan.com/stories.rss'] },
   { name: 'Daily Thanthi', lang: 'ta', site: 'dailythanthi.com', rss: ['https://www.dailythanthi.com/stories.rss'] },
@@ -58,6 +64,12 @@ export function siteSearchUrl(site: string, lang: NewsLang): string {
 // Each hit scores 1 (2 for strong terms marked with !). The highest-scoring desk wins; no hit → not in any genre.
 type Rules = { ta: string[]; en: string[] };
 const RULES: Record<NewsDesk, Rules> = {
+  tn_govt: {
+    ta: ['!அரசாணை', '!செய்தி வெளியீடு', '!செய்திக் குறிப்பு', '!அரசு அறிவிப்பு', '!அரசு உத்தரவு', '!அறிவிப்பு வெளியீடு', '!அரசிதழ்', '!டிஎன்பிஎஸ்சி', '!ஒப்பந்தப்புள்ளி', '!அடிக்கல் நாட்டி', '!தொடங்கி வைத்தார்', '!திறந்து வைத்தார்', '!விண்ணப்பிக்கலாம்', '!உரிமைத் தொகை', '!நிவாரண நிதி', '!நிவாரணத் தொகை',
+      'திட்டம் தொடக்கம்', 'புதிய திட்டம்', 'அரசுப் பணி', 'ஆட்சேர்ப்பு', 'காலிப்பணியிட', 'கலந்தாய்வு', 'மானியம்', 'உதவித்தொகை', 'நலத்திட்ட உதவி', 'பணி நியமன ஆணை', 'இடமாற்றம்', 'ஐஏஎஸ் அதிகாரிகள்'],
+    en: ['!G.O.', '!GO issued', '!government order', '!TNDIPR', '!press release', '!TNPSC', '!gazette', '!tender', '!foundation stone', '!inaugurated', '!inaugurates', '!ex gratia', '!relief fund', '!solatium', '!recruitment notification', '!applications invited',
+      'scheme', 'launches scheme', 'announces', 'sanctioned', 'allocated', 'IAS officers transferred', 'transferred', 'subsidy', 'scholarship', 'welfare assistance', 'appointment orders', 'notification'],
+  },
   tn_politics: {
     ta: ['!திமுக', '!அதிமுக', '!தவெக', '!ஸ்டாலின்', '!உதயநிதி', '!எடப்பாடி', '!பழனிசாமி', '!அண்ணாமலை', '!சீமான்', '!நாம் தமிழர்', '!பாமக', '!அன்புமணி', '!ராமதாஸ்', '!விசிக', '!திருமாவளவன்', '!தேமுதிக', '!பிரேமலதா', '!ஓபிஎஸ்', '!பன்னீர்செல்வம்', '!டிடிவி', '!அமமுக', '!நயினார்',
       'தவெக தலைவர் விஜய்', 'முதல்வர்', 'முதலமைச்சர்', 'தமிழக அரசு', 'தமிழ்நாடு அரசு', 'சட்டப்பேரவை', 'சட்டமன்ற', 'ஆளுநர்', 'அமைச்சர்', 'மாவட்ட ஆட்சியர்', 'மாநகராட்சி', 'மேயர்', 'கூட்டணி', 'தேர்தல்', 'சட்டமன்றத் தேர்தல்', 'அரசியல்', 'தொகுதி', 'மக்கள் நலத் திட்ட', 'அரசாணை'],
@@ -87,21 +99,23 @@ const RULES: Record<NewsDesk, Rules> = {
 };
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** An official act (GO, press release, inauguration) outweighs the politician named in it. */
+const strongWeight = (desk: NewsDesk) => (desk === 'tn_govt' ? 3 : 2);
 interface Compiled { desk: NewsDesk; re: RegExp; weight: number }
 const COMPILED: Compiled[] = (Object.keys(RULES) as NewsDesk[]).flatMap((desk) => [
   ...RULES[desk].ta.map((t) => {
     const strong = t.startsWith('!');
-    return { desk, re: new RegExp(escapeRe(strong ? t.slice(1) : t), 'u'), weight: strong ? 2 : 1 };
+    return { desk, re: new RegExp(escapeRe(strong ? t.slice(1) : t), 'u'), weight: strong ? strongWeight(desk) : 1 };
   }),
   ...RULES[desk].en.map((t) => {
     const strong = t.startsWith('!');
     const word = strong ? t.slice(1) : t;
     // Short all-caps acronyms (US, UN, AI, EV…) are matched case-sensitively so "us"/"ai" in prose don't count.
     const flags = /^[A-Z0-9]{2,3}$/.test(word) ? 'u' : 'iu';
-    return { desk, re: new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(word)}(?![\\p{L}\\p{N}])`, flags), weight: strong ? 2 : 1 };
+    return { desk, re: new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(word)}(?![\\p{L}\\p{N}])`, flags), weight: strong ? strongWeight(desk) : 1 };
   }),
 ]);
-const PRIORITY: NewsDesk[] = ['tn_politics', 'india_politics', 'economy', 'business', 'technology', 'geopolitics'];
+const PRIORITY: NewsDesk[] = ['tn_govt', 'tn_politics', 'india_politics', 'economy', 'business', 'technology', 'geopolitics'];
 
 /** Best-fitting desk for a headline (+ optional description), or null if it fits none of the genres. */
 export function classifyDesk(title: string, description = ''): NewsDesk | null {
