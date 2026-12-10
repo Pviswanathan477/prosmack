@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { isWithin, rootFolderId } from '../lib/googleDrive.js';
 import { db, type Sql } from '../lib/db.js';
 import { HttpError, dateStr, int, oneOf, str, uuid, type Ctx, type Router } from '../lib/http.js';
 import { requireFeature, type SessionUser } from '../lib/auth.js';
@@ -232,6 +233,8 @@ export function taskRoutes(r: Router) {
       uploadedBy: u.name,
       uploadedAt: new Date().toISOString(),
     };
+    // Only files that live in the company Drive folder can be attached.
+    if (!(await isWithin(file.id, rootFolderId()))) throw new HttpError(400, 'That file is not in the company Google Drive folder');
     const sql = db();
     await sql`update tasks set files = files || ${sql.json([file] as any)}::jsonb, updated_at = now() where id = ${t.id}`;
     await event(sql, t.id, u.id, 'file', file.name);

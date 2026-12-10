@@ -6,10 +6,10 @@ import { useAuth, useUser } from '../lib/auth';
 import { useAsync } from '../lib/useAsync';
 import { useToast } from '../lib/toast';
 import { bytes, cx, fmtDate, fmtDateTime } from '../lib/format';
-import { driveConfigured, uploadTaskFile } from '../lib/drive';
+import { uploadTaskFile } from '../lib/drive';
 import { Avatar, Badge, Button, Card, Drawer, Empty, ErrorNote, Field, Input, Modal, PageHeader, Progress, Select, Spinner, StatusBadge, Tabs, Textarea } from '../components/ui';
 import { DocViewer, type ViewerFile } from '../components/DocViewer';
-import { DriveConnectButton, InAppBrowserWarning, useDriveConnected } from '../components/DriveConnect';
+import { DriveConnectButton, DriveNotice, useDriveConnected } from '../components/DriveConnect';
 import { MAX_ACTIVE_PROJECTS, type Task, type TaskFile } from '../../shared/types';
 
 type Filter = 'active' | 'submitted' | 'correction' | 'approved' | 'trashed' | '';
@@ -234,14 +234,11 @@ function TaskDrawer({ id, onClose, onChanged, dir }: { id: string | null; onClos
 
   const onFiles = async (files: FileList | null) => {
     if (!files?.length || !t) return;
-    const emp = mgr ? dir.find((d) => d.id === t.assigneeId) : null;
     for (const file of Array.from(files)) {
       setUpload({ name: file.name, pct: 0 });
       try {
         const item = await uploadTaskFile(file, {
-          employeeName: t.assigneeName ?? user.name,
-          employeeFolderId: mgr ? emp?.driveFolderId : user.driveFolderId,
-          projectName: t.project || t.title,
+          taskId: t.id,
           onProgress: (pct) => setUpload({ name: file.name, pct }),
         });
         const f: TaskFile = { id: item.id, name: item.name, mimeType: item.mimeType, size: item.size ? Number(item.size) : file.size, webViewLink: item.webViewLink, path: item.path };
@@ -297,9 +294,7 @@ function TaskDrawer({ id, onClose, onChanged, dir }: { id: string | null; onClos
                 <p className="text-xs font-bold uppercase tracking-wider text-obsidian/50">Project files</p>
                 <DriveConnectButton compact />
               </div>
-              <InAppBrowserWarning />
-              {!driveConfigured() && !t.files.length && <p className="text-sm text-obsidian/45">Google Drive isn't configured yet (VITE_GOOGLE_CLIENT_ID).</p>}
-              {driveConfigured() && !driveOn && <p className="mb-2 text-xs text-obsidian/45">Sign in with Google to upload files for this task.</p>}
+              {!driveOn && <div className="mb-2"><DriveNotice /></div>}
               <ul className="space-y-2">
                 {t.files.map((f) => (
                   <li key={f.id} className="flex items-center gap-3 rounded-xl border border-black/[.06] p-2.5">
@@ -317,7 +312,7 @@ function TaskDrawer({ id, onClose, onChanged, dir }: { id: string | null; onClos
                   <input type="file" multiple className="hidden" onChange={(e) => { void onFiles(e.target.files); e.target.value = ''; }} />
                 </label>
               )}
-              {driveOn && <p className="mt-1.5 text-[11px] text-obsidian/40">Saved to: Prosmack Projects / {t.assigneeName} / DD-MM-YYYY / {t.project || t.title}</p>}
+              {driveOn && <p className="mt-1.5 text-[11px] text-obsidian/40">Saved to the company Drive: {t.assigneeName} / DD-MM-YYYY / {t.project || t.title}</p>}
             </div>
           )}
 

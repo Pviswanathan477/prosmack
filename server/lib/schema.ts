@@ -85,6 +85,20 @@ create table if not exists schedules (
 );
 create index if not exists schedules_user_week_idx on schedules (user_id, week_start);
 
+-- Resumable uploads into the company Google Drive (the upload URL is never trusted from the client).
+create table if not exists drive_uploads (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  upload_url text not null,
+  size bigint not null,
+  name text not null,
+  path text not null,
+  task_id uuid,
+  file_id text,
+  created_at timestamptz not null default now()
+);
+create index if not exists drive_uploads_created_idx on drive_uploads (created_at);
+
 create table if not exists attendance (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references users(id) on delete cascade,

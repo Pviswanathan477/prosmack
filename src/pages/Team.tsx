@@ -4,10 +4,9 @@ import { api } from '../lib/api';
 import { useAuth, useUser } from '../lib/auth';
 import { useAsync } from '../lib/useAsync';
 import { useToast } from '../lib/toast';
-import { ensureEmployeeFolder, isDriveConnected } from '../lib/drive';
 import { fmtDate } from '../lib/format';
 import { Avatar, Badge, Button, Card, Empty, ErrorNote, Field, Input, Modal, PageHeader, Select, Spinner, Tabs } from '../components/ui';
-import { DriveConnectButton } from '../components/DriveConnect';
+import { DriveConnectButton, useDriveConnected } from '../components/DriveConnect';
 import type { PublicUser } from '../../shared/types';
 
 const TZ = ['Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Europe/London', 'America/New_York', 'America/Los_Angeles', 'Australia/Sydney', 'UTC'];
@@ -15,6 +14,7 @@ const TEAM_ROLE_LABEL = { member: 'Member', team_lead: 'Team Lead', team_manager
 
 export default function Team() {
   const me = useUser();
+  const driveOn = useDriveConnected();
   const { can } = useAuth();
   const toast = useToast();
   const isDev = me.role === 'developer';
@@ -37,8 +37,7 @@ export default function Team() {
     try { await fn(); toast.success(msg); void list.reload(); } catch (e) { toast.fromError(e); }
   };
   const createFolder = (u: PublicUser) => act(async () => {
-    const id = await ensureEmployeeFolder(u.name);
-    await api(`/users/${u.id}`, { method: 'PATCH', body: { driveFolderId: id } });
+    await api(`/drive/employee-folder/${u.id}`, { body: {} });
   }, 'Drive folder ready');
 
   return (
@@ -81,7 +80,7 @@ export default function Team() {
                         <div className="absolute right-0 z-40 mt-1 w-56 rounded-2xl border border-black/5 bg-white p-1.5 shadow-xl animate-in">
                           <MenuItem icon={Pencil} onClick={() => { setMenu(null); setEditing(u); }}>Edit details</MenuItem>
                           <MenuItem icon={KeyRound} onClick={() => { setMenu(null); setResetting(u); }}>Reset password</MenuItem>
-                          {u.role === 'employee' && isDriveConnected() && <MenuItem icon={FolderPlus} onClick={() => createFolder(u)}>{u.driveFolderId ? 'Re-link Drive folder' : 'Create Drive folder'}</MenuItem>}
+                          {u.role === 'employee' && driveOn && <MenuItem icon={FolderPlus} onClick={() => createFolder(u)}>{u.driveFolderId ? 'Re-link Drive folder' : 'Create Drive folder'}</MenuItem>}
                           {u.status === 'active'
                             ? <MenuItem icon={Ban} onClick={() => act(() => api(`/users/${u.id}`, { method: 'PATCH', body: { status: 'suspended' } }), `${u.name} suspended`)}>Suspend</MenuItem>
                             : <MenuItem icon={CheckCircle2} onClick={() => act(() => api(`/users/${u.id}`, { method: 'PATCH', body: { status: 'active' } }), `${u.name} reactivated`)}>Reactivate</MenuItem>}
@@ -108,6 +107,7 @@ function MenuItem({ icon: I, children, onClick, danger }: { icon: typeof Pencil;
 
 function UserModal({ user, isDev, onClose, onSaved }: { user: PublicUser | null; isDev: boolean; onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
+  const driveOn = useDriveConnected();
   const [f, setF] = useState({
     name: user?.name ?? '', loginId: user?.loginId ?? '', email: user?.email ?? '', password: '', role: user?.role ?? 'employee',
     department: user?.department ?? '', designation: user?.designation ?? '', teamRole: user?.teamRole ?? 'member', timezone: user?.timezone ?? 'Asia/Kolkata', mustChangePassword: true,
@@ -125,11 +125,10 @@ function UserModal({ user, isDev, onClose, onSaved }: { user: PublicUser | null;
       } else {
         const r = await api<{ user: PublicUser }>('/users', { body: f });
         toast.success('Account created', `Login ID: ${r.user.loginId}`);
-        if (r.user.role === 'employee' && isDriveConnected()) {
+        if (r.user.role === 'employee' && driveOn) {
           try {
-            const id = await ensureEmployeeFolder(r.user.name);
-            await api(`/users/${r.user.id}`, { method: 'PATCH', body: { driveFolderId: id } });
-            toast.info('Drive folder created', `Prosmack Projects / ${r.user.name}`);
+            await api(`/drive/employee-folder/${r.user.id}`, { body: {} });
+            toast.info('Drive folder created', `Company Drive / ${r.user.name}`);
           } catch (e) { toast.fromError(e, 'Drive folder not created'); }
         }
       }

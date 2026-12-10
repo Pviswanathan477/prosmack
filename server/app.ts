@@ -14,6 +14,7 @@ import { analyticsRoutes } from './routes/analytics.js';
 import { aiRoutes } from './routes/ai.js';
 import { newsRoutes } from './routes/news.js';
 import { cronRoutes } from './routes/cron.js';
+import { driveRoutes } from './routes/drive.js';
 import { employeeAnalyticsRoutes } from './routes/employeeAnalytics.js';
 import { workReportRoutes } from './routes/workReports.js';
 import { pushRoutes } from './routes/push.js';
@@ -21,7 +22,7 @@ import { pushRoutes } from './routes/push.js';
 const router = new Router();
 router.get('/health', async () => ({ ok: true, time: new Date().toISOString() }));
 for (const register of [authRoutes, userRoutes, settingsRoutes, taskRoutes, scheduleRoutes, attendanceRoutes, reportRoutes,
-  notificationRoutes, analyticsRoutes, aiRoutes, newsRoutes, cronRoutes, employeeAnalyticsRoutes, workReportRoutes, pushRoutes]) register(router);
+  notificationRoutes, analyticsRoutes, aiRoutes, newsRoutes, cronRoutes, employeeAnalyticsRoutes, workReportRoutes, pushRoutes, driveRoutes]) register(router);
 
 /** Resolve the API path from either the Vercel rewrite (?__path=) or the raw URL. */
 function resolvePath(url: URL): string {

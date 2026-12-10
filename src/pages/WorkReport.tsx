@@ -9,11 +9,10 @@ import { useUser } from '../lib/auth';
 import { useAsync } from '../lib/useAsync';
 import { useToast } from '../lib/toast';
 import { addDays, bytes, cx, fmtDate, fmtDateTime, ymd } from '../lib/format';
-import { driveConfigured, uploadTaskFile } from '../lib/drive';
-import { ddmmyyyy, fetchStagedBlob, uploadReportFile, type WorkReport as Report, type WRFile, type WRItem } from '../lib/workReports';
+import { fetchStagedBlob, uploadReportFile, type WorkReport as Report, type WRFile, type WRItem } from '../lib/workReports';
 import { Avatar, Badge, Button, Card, CardHeader, Empty, ErrorNote, Field, Input, PageHeader, Spinner, Tabs, Textarea } from '../components/ui';
 import { DocViewer, type ViewerFile } from '../components/DocViewer';
-import { DriveConnectButton, InAppBrowserWarning, useDriveConnected } from '../components/DriveConnect';
+import { DriveConnectButton, DriveNotice, useDriveConnected } from '../components/DriveConnect';
 
 const ITEM_TONE = { pending: 'amber', approved: 'green', rejected: 'red' } as const;
 const ITEM_LABEL = { pending: 'Waiting for approval', approved: 'Approved', rejected: 'Changes requested' } as const;
@@ -303,41 +302,27 @@ function ReviewerView() {
     missing: (d?.rows ?? []).filter((r: any) => r.state === 'missing').length,
   }), [d]);
 
-  /** Upload an approved item's held files into Drive: <Root>/<Employee>/<DD-MM-YYYY>/<Project>/<file>. */
-  const moveToDrive = async (employee: { name: string; driveFolderId: string | null }, item: { id: string; project: string }, reportDate: string, files: WRFile[]) => {
-    const staged = files.filter((f) => f.status === 'staged');
-    if (!staged.length) return 0;
-    let moved = 0;
-    for (const [n, f] of staged.entries()) {
-      setMoving(`${item.id}:${n + 1}/${staged.length} ${f.name}`);
-      const blob = await fetchStagedBlob(f.id);
-      const up = await uploadTaskFile(new File([blob], f.name, { type: f.mimeType }), {
-        employeeName: employee.name, employeeFolderId: employee.driveFolderId, projectName: item.project, date: ddmmyyyy(reportDate),
-      });
-      await api(`/work-reports/files/${f.id}/moved`, { body: { driveFileId: up.id, driveLink: up.webViewLink ?? '', drivePath: up.path } });
-      moved++;
-    }
-    return moved;
+  type DriveResult = { moved: number; staged: number; error?: string } | null;
+  const driveToast = (d: DriveResult, prefix: string) => {
+    if (!d || !d.staged) { toast.success(prefix); return; }
+    if (d.error) toast.error(`${prefix} — ${d.moved}/${d.staged} file${d.staged === 1 ? '' : 's'} saved to Drive`, d.error);
+    else toast.success(prefix, `${d.moved} file${d.moved === 1 ? '' : 's'} saved to the company Google Drive.`);
   };
 
-  const approve = async (row: any, item: WRItem) => {
-    const staged = item.files.filter((f) => f.status === 'staged').length;
-    if (staged && driveConfigured() && !driveOn) { toast.error('Connect Google Drive first', 'Approved files are saved to Drive from your browser.'); return; }
+  // The server saves approved files into the company Drive: <Root>/<Employee>/<DD-MM-YYYY>/<Project>/<file>.
+  const approve = async (_row: any, item: WRItem) => {
     setBusyItem(item.id);
+    setMoving(item.files.some((f) => f.status === 'staged') ? item.id : null);
     try {
-      await api(`/work-reports/items/${item.id}/review`, { body: { action: 'approve' } });
-      if (staged && driveConfigured()) {
-        const n = await moveToDrive(row.employee, item, row.report.reportDate, item.files);
-        toast.success('Approved', `${n} file${n === 1 ? '' : 's'} saved to Google Drive.`);
-      } else toast.success('Approved', staged ? 'Files stay held until Google Drive is configured.' : undefined);
-    } catch (e) { toast.fromError(e, 'Approved, but some files did not reach Drive — use “Move to Drive” to retry'); }
+      const r = await api<{ drive: DriveResult }>(`/work-reports/items/${item.id}/review`, { body: { action: 'approve' } });
+      driveToast(r.drive, 'Approved');
+    } catch (e) { toast.fromError(e); }
     finally { setBusyItem(null); setMoving(null); data.reload(); }
   };
 
-  const retryMove = async (row: any, item: WRItem) => {
-    if (!driveOn) { toast.error('Connect Google Drive first'); return; }
-    setBusyItem(item.id);
-    try { const n = await moveToDrive(row.employee, item, row.report.reportDate, item.files); toast.success(`${n} file${n === 1 ? '' : 's'} saved to Google Drive`); }
+  const retryMove = async (_row: any, item: WRItem) => {
+    setBusyItem(item.id); setMoving(item.id);
+    try { driveToast(await api<DriveResult>(`/work-reports/items/${item.id}/move-to-drive`, { body: {} }), 'Done'); }
     catch (e) { toast.fromError(e); } finally { setBusyItem(null); setMoving(null); data.reload(); }
   };
 
@@ -357,7 +342,7 @@ function ReviewerView() {
         {date !== today && <Button variant="ghost" size="sm" onClick={() => setDate(today)}>Today</Button>}
         <div className="ml-auto"><DriveConnectButton compact /></div>
       </div>
-      <InAppBrowserWarning />
+      {!driveOn && <div className="mb-4"><DriveNotice /></div>}
 
       {data.error ? <ErrorNote error={data.error} onRetry={data.reload} /> : !d ? <Spinner /> : (
         <div className="space-y-4">
@@ -420,15 +405,15 @@ function ReviewerView() {
                         <p className="mt-1.5 whitespace-pre-wrap text-sm text-obsidian/75">{item.description}</p>
                         {item.feedback && <p className="mt-2 text-xs text-obsidian/60"><b>Feedback:</b> {item.feedback}</p>}
                         {!!item.files.length && <div className="mt-3 space-y-1.5">{item.files.map((f) => <FileRow key={f.id} f={f} onView={() => viewer.open(f)} onSave={() => viewer.save(f)} />)}</div>}
-                        {busy && moving?.startsWith(item.id) && <p className="mt-2 flex items-center gap-2 text-xs text-obsidian/60"><CloudUpload className="h-3.5 w-3.5 animate-pulse text-crimson" />Saving to Drive {moving.split(':')[1]}</p>}
+                        {busy && moving?.startsWith(item.id) && <p className="mt-2 flex items-center gap-2 text-xs text-obsidian/60"><CloudUpload className="h-3.5 w-3.5 animate-pulse text-crimson" />Saving files to the company Drive…</p>}
                         <div className="mt-3 flex flex-wrap gap-2">
                           {item.status !== 'approved' && (
                             <Button size="sm" loading={busy} icon={<CheckCircle2 className="h-4 w-4" />} onClick={() => approve(row, item)}>
-                              {staged && driveConfigured() ? `Approve & save ${staged} file${staged === 1 ? '' : 's'} to Drive` : 'Approve'}
+                              {staged && driveOn ? `Approve & save ${staged} file${staged === 1 ? '' : 's'} to Drive` : 'Approve'}
                             </Button>
                           )}
                           {item.status === 'pending' && rejecting !== item.id && <Button size="sm" variant="outline" icon={<RotateCcw className="h-4 w-4" />} onClick={() => { setRejecting(item.id); setFeedback(''); }}>Request changes</Button>}
-                          {item.status === 'approved' && staged > 0 && driveConfigured() && <Button size="sm" variant="outline" loading={busy} icon={<CloudUpload className="h-4 w-4" />} onClick={() => retryMove(row, item)}>Move {staged} held file{staged === 1 ? '' : 's'} to Drive</Button>}
+                          {item.status === 'approved' && staged > 0 && driveOn && <Button size="sm" variant="outline" loading={busy} icon={<CloudUpload className="h-4 w-4" />} onClick={() => retryMove(row, item)}>Move {staged} held file{staged === 1 ? '' : 's'} to Drive</Button>}
                         </div>
                         {rejecting === item.id && (
                           <div className="mt-3 space-y-2">
