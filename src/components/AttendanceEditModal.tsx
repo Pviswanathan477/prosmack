@@ -32,13 +32,15 @@ export function AttendanceEditModal({ record, day, people, defaultUserId, onClos
   onSaved: () => void;
 }) {
   const toast = useToast();
-  const open = !!record && !record.logoffAt;
+  // Adding a shift for today: they're usually still working, so start with the shift open.
+  const isToday = (record ? ymd(new Date(record.loginAt)) : day) === ymd();
+  const open = record ? !record.logoffAt : true;
   const [f, setF] = useState({
     userId: record?.userId ?? defaultUserId ?? '',
     mode: (record?.mode ?? 'office') as ShiftMode,
     date: record ? ymd(new Date(record.loginAt)) : day,
     inTime: record ? hhmm(record.loginAt) : '09:30',
-    outTime: record?.logoffAt ? hhmm(record.logoffAt) : record ? '' : '18:00',
+    outTime: record?.logoffAt ? hhmm(record.logoffAt) : record || isToday ? '' : '18:00',
   });
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
@@ -49,6 +51,11 @@ export function AttendanceEditModal({ record, day, people, defaultUserId, onClos
     if (!f.outTime && !open) return toast.error('Enter the out time');
     const loginAt = toIso(f.date, f.inTime);
     const logoffAt = f.outTime ? toIso(f.date, f.outTime, loginAt) : null;
+    const fmt = (d: Date) => d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    if (loginAt.getTime() > Date.now()) return toast.error(`In time ${fmt(loginAt)} hasn't happened yet`);
+    if (logoffAt && logoffAt.getTime() > Date.now()) {
+      return toast.error(`Out time ${fmt(logoffAt)} hasn't happened yet`, 'Leave Out time empty to keep the shift open. It closes when they log off or at the daily cut-off.');
+    }
     setBusy(true);
     try {
       const body = { mode: f.mode, loginAt: loginAt.toISOString(), logoffAt: logoffAt ? logoffAt.toISOString() : null };
@@ -76,7 +83,7 @@ export function AttendanceEditModal({ record, day, people, defaultUserId, onClos
           <Select value={f.mode} onChange={set('mode')}>{MODES.map((m) => <option key={m} value={m} className="capitalize">{m[0].toUpperCase() + m.slice(1)}</option>)}</Select>
         </Field>
         <Field label="In time"><Input type="time" value={f.inTime} onChange={set('inTime')} /></Field>
-        <Field label="Out time" hint={open ? 'Leave empty to keep the shift open.' : 'Earlier than the in time = next day.'}>
+        <Field label="Out time" hint={open ? 'Leave empty if they are still working.' : 'Earlier than the in time = next day.'}>
           <Input type="time" value={f.outTime} onChange={set('outTime')} />
         </Field>
       </div>
