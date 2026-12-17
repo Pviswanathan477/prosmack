@@ -1,6 +1,7 @@
 import { db } from '../lib/db.js';
 import { HttpError, monthStr, oneOf, sendFile, uuid, type Router } from '../lib/http.js';
 import { requireFeature, type SessionUser } from '../lib/auth.js';
+import { canEditAttendance, isTeamLead } from '../../shared/types.js';
 import { autoCloseShifts, cutoffLabel, getShiftSettings, isHHMM, maybeAutoCloseShifts, pastCutoff, saveShiftSettings, type ShiftSettings } from '../lib/shifts.js';
 import { notify } from '../lib/notify.js';
 import { audit } from '../lib/audit.js';
@@ -13,8 +14,9 @@ export async function attendanceForMonth(month: string, userId: string | null) {
   const sql = db();
   const { start, end } = monthRange(month);
   return sql`select a.id, a.user_id, u.name as user_name, a.work_date, a.mode, a.login_at, a.logoff_at, a.closed_by,
-      coalesce(a.duration_minutes, case when a.logoff_at is null then floor(extract(epoch from (now() - a.login_at)) / 60)::int end) as duration_minutes
-    from attendance a join users u on u.id = a.user_id
+      coalesce(a.duration_minutes, case when a.logoff_at is null then floor(extract(epoch from (now() - a.login_at)) / 60)::int end) as duration_minutes,
+      e.name as edited_by_name, a.edited_at
+    from attendance a join users u on u.id = a.user_id left join users e on e.id = a.edited_by
     where a.work_date between ${start} and ${end} ${userId ? sql`and a.user_id = ${userId}` : sql``}
     order by a.work_date, u.name, a.login_at`;
 }
@@ -29,6 +31,55 @@ async function loginBlock(u: SessionUser, s?: ShiftSettings): Promise<string | n
 }
 
 const ADMIN_ONLY = { admin: 'attendance' } as const;
+const ATTENDANCE = { employee: 'attendance', admin: 'attendance' } as const;
+
+/** Admins, Developers and Team Leads/Managers may correct attendance records. */
+async function requireAttendanceEditor(ctx: Parameters<typeof requireFeature>[0]) {
+  const u = await requireFeature(ctx, ATTENDANCE);
+  if (!canEditAttendance(u)) throw new HttpError(403, 'Only Admins and Team Leads can edit attendance', 'FORBIDDEN');
+  return u;
+}
+
+/** Team Leads may only edit regular employees' records, and never their own. */
+async function editableTarget(u: SessionUser, userId: string) {
+  const [t] = await db()`select id, name, role, timezone, status from users where id = ${userId}`;
+  if (!t) throw new HttpError(404, 'Employee not found');
+  if (isTeamLead(u)) {
+    if (t.id === u.id) throw new HttpError(403, 'Team Leads cannot edit their own attendance. Ask an Admin.', 'FORBIDDEN');
+    if (t.role !== 'employee') throw new HttpError(403, 'Team Leads can only edit employee attendance', 'FORBIDDEN');
+  }
+  return t as { id: string; name: string; role: string; timezone: string; status: string };
+}
+
+function isoTime(v: unknown, field: string): Date {
+  const d = typeof v === 'string' ? new Date(v) : null;
+  if (!d || Number.isNaN(d.getTime())) throw new HttpError(400, `${field} must be a valid date and time`);
+  return d;
+}
+
+/** Validate in/out times for a manual edit. logoffAt null = shift still open. */
+function checkTimes(loginAt: Date, logoffAt: Date | null) {
+  const now = Date.now() + 60_000;
+  if (loginAt.getTime() > now) throw new HttpError(400, 'In time cannot be in the future');
+  if (logoffAt) {
+    if (logoffAt.getTime() > now) throw new HttpError(400, 'Out time cannot be in the future');
+    if (logoffAt <= loginAt) throw new HttpError(400, 'Out time must be after the in time');
+    if (logoffAt.getTime() - loginAt.getTime() > 24 * 3600_000) throw new HttpError(400, 'A shift cannot be longer than 24 hours');
+  }
+}
+
+async function assertNoOverlap(userId: string, loginAt: Date, logoffAt: Date | null, exceptId: string | null) {
+  const end = logoffAt ?? new Date();
+  const [clash] = await db()`select id from attendance where user_id = ${userId}
+      ${exceptId ? db()`and id <> ${exceptId}` : db()``}
+      and login_at < ${end} and coalesce(logoff_at, now()) > ${loginAt} limit 1`;
+  if (clash) throw new HttpError(409, 'These times overlap another shift for this employee');
+}
+
+function fmtLocal(d: Date | null, tz: string) {
+  if (!d) return 'on shift';
+  return new Intl.DateTimeFormat('en-IN', { timeZone: tz, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(d);
+}
 async function requireShiftAdmin(ctx: Parameters<typeof requireFeature>[0]) {
   const u = await requireFeature(ctx, ADMIN_ONLY);
   if (u.role === 'employee') throw new HttpError(403, 'Admins only');
@@ -82,7 +133,7 @@ export function attendanceRoutes(r: Router) {
     const u = await requireFeature(ctx, { employee: 'attendance', admin: 'attendance' });
     const month = monthStr(ctx.query.get('month'), currentMonth(u.timezone));
     const q = ctx.query.get('userId');
-    const userId = u.role === 'employee' ? u.id : q ? uuid(q, 'userId') : null;
+    const userId = !canEditAttendance(u) ? u.id : q ? uuid(q, 'userId') : null;
     await maybeAutoCloseShifts();
     return { month, records: await attendanceForMonth(month, userId) };
   });
@@ -97,6 +148,72 @@ export function attendanceRoutes(r: Router) {
       rows.map((r: any) => [r.workDate, r.userName, r.mode, r.loginAt, r.logoffAt ?? '', r.durationMinutes ?? '', r.durationMinutes ? (r.durationMinutes / 60).toFixed(2) : '']));
     await audit(ctx, 'export.attendance_csv', month);
     sendFile(ctx, `prosmack-attendance-${month}.csv`, 'text/csv; charset=utf-8', csv);
+  });
+
+  // ── Corrections by Admins and Team Leads ─────────────────────────────────
+  // People whose attendance this user can view and edit (Team Leads see employees, not Admins).
+  r.get('/attendance/people', async (ctx) => {
+    const u = await requireAttendanceEditor(ctx);
+    const rows = await db()`select id, name from users where role = 'employee' and status = 'active' order by name`;
+    return { users: isTeamLead(u) ? rows.filter((r: any) => r.id !== u.id) : rows };
+  });
+
+  // Add a missed shift for an employee.
+  r.post('/attendance/records', async (ctx) => {
+    const u = await requireAttendanceEditor(ctx);
+    const b = ctx.body ?? {};
+    const target = await editableTarget(u, uuid(b.userId, 'userId'));
+    const mode = oneOf(b.mode, 'mode', MODES);
+    const loginAt = isoTime(b.loginAt, 'In time');
+    const logoffAt = b.logoffAt == null || b.logoffAt === '' ? null : isoTime(b.logoffAt, 'Out time');
+    if (!logoffAt) throw new HttpError(400, 'Out time is required when adding a shift');
+    checkTimes(loginAt, logoffAt);
+    await assertNoOverlap(target.id, loginAt, logoffAt, null);
+    const sql = db();
+    const [row] = await sql`insert into attendance (user_id, work_date, mode, login_at, logoff_at, duration_minutes, edited_by, edited_at)
+      values (${target.id}, ${dateIn(target.timezone, loginAt)}, ${mode}, ${loginAt}, ${logoffAt},
+        ${Math.floor((logoffAt.getTime() - loginAt.getTime()) / 60_000)}, ${u.id}, now())
+      returning id, work_date, duration_minutes`;
+    if (target.id !== u.id) {
+      await notify([target.id], { title: 'Attendance added for you', kind: 'info', link: '/attendance',
+        body: `${u.name} added a ${mode} shift: ${fmtLocal(loginAt, target.timezone)} → ${fmtLocal(logoffAt, target.timezone)}.` }).catch(() => 0);
+    }
+    await audit(ctx, 'attendance.add', row.id, { userId: target.id, mode, loginAt, logoffAt });
+    return { id: row.id, workDate: row.workDate, durationMinutes: row.durationMinutes };
+  });
+
+  // Correct the mode and in/out times of an existing shift.
+  r.patch('/attendance/records/:id', async (ctx) => {
+    const u = await requireAttendanceEditor(ctx);
+    const id = uuid(ctx.params.id, 'id');
+    const sql = db();
+    const [cur] = await sql`select id, user_id, mode, login_at, logoff_at from attendance where id = ${id}`;
+    if (!cur) throw new HttpError(404, 'Attendance record not found');
+    const target = await editableTarget(u, cur.userId);
+    const b = ctx.body ?? {};
+    const mode = b.mode === undefined ? cur.mode : oneOf(b.mode, 'mode', MODES);
+    const loginAt = b.loginAt === undefined ? new Date(cur.loginAt) : isoTime(b.loginAt, 'In time');
+    const logoffAt = b.logoffAt === undefined ? (cur.logoffAt ? new Date(cur.logoffAt) : null)
+      : b.logoffAt === null || b.logoffAt === '' ? null : isoTime(b.logoffAt, 'Out time');
+    // Only a shift that is still open may stay open; a closed shift needs an out time.
+    if (!logoffAt && cur.logoffAt) throw new HttpError(400, 'Out time is required for a finished shift');
+    checkTimes(loginAt, logoffAt);
+    await assertNoOverlap(target.id, loginAt, logoffAt, id);
+    const minutes = logoffAt ? Math.floor((logoffAt.getTime() - loginAt.getTime()) / 60_000) : null;
+    const [row] = await sql`update attendance set mode = ${mode}, login_at = ${loginAt}, logoff_at = ${logoffAt},
+        work_date = ${dateIn(target.timezone, loginAt)}, duration_minutes = ${minutes},
+        edited_by = ${u.id}, edited_at = now()
+      where id = ${id} returning id, work_date, duration_minutes`;
+    if (target.id !== u.id) {
+      await notify([target.id], { title: 'Your attendance was updated', kind: 'info', link: '/attendance',
+        body: `${u.name} changed your shift to ${fmtLocal(loginAt, target.timezone)} → ${fmtLocal(logoffAt, target.timezone)} (${mode}).` }).catch(() => 0);
+    }
+    await audit(ctx, 'attendance.edit', id, {
+      userId: target.id,
+      before: { mode: cur.mode, loginAt: cur.loginAt, logoffAt: cur.logoffAt },
+      after: { mode, loginAt, logoffAt },
+    });
+    return { id: row.id, workDate: row.workDate, durationMinutes: row.durationMinutes };
   });
 
   // ── Admin shift controls ────────────────────────────────────────────────

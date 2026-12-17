@@ -112,6 +112,9 @@ create index if not exists attendance_user_date_idx on attendance (user_id, work
 create unique index if not exists attendance_one_open_shift on attendance (user_id) where logoff_at is null;
 -- How a shift ended: null = employee logged off, 'auto' = daily cut-off, 'admin' = ended by an Admin.
 alter table attendance add column if not exists closed_by text;
+-- Last manual correction by an Admin / Team Lead (null = never edited).
+alter table attendance add column if not exists edited_by uuid references users(id) on delete set null;
+alter table attendance add column if not exists edited_at timestamptz;
 
 create table if not exists reports (
   id uuid primary key default gen_random_uuid(),
