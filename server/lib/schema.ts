@@ -260,6 +260,41 @@ create table if not exists work_report_files (
 );
 create index if not exists work_report_files_item_idx on work_report_files (item_id);
 
+-- Upcoming projects: drafts with only a name and a company, no employee. Nothing goes to
+-- Google Drive until the project is confirmed (assigned), which turns it into a task.
+create table if not exists upcoming_projects (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  company text not null,
+  notes text not null default '',
+  status text not null default 'draft' check (status in ('draft','confirmed')),
+  task_id uuid references tasks(id) on delete set null,
+  created_by uuid references users(id) on delete set null,
+  confirmed_by uuid references users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  confirmed_at timestamptz
+);
+create index if not exists upcoming_projects_status_idx on upcoming_projects (status, created_at desc);
+
+-- Files for a draft wait here (bytea) and are moved to Google Drive only on confirmation.
+create table if not exists upcoming_project_files (
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid not null references upcoming_projects(id) on delete cascade,
+  user_id uuid references users(id) on delete set null,
+  name text not null,
+  mime_type text not null default 'application/octet-stream',
+  size integer not null,
+  data bytea,
+  status text not null default 'staged' check (status in ('staged','in_drive')),
+  drive_file_id text,
+  drive_link text,
+  drive_path text,
+  created_at timestamptz not null default now(),
+  moved_at timestamptz
+);
+create index if not exists upcoming_project_files_project_idx on upcoming_project_files (project_id);
+
 -- Web Push: one row per browser/device that turned on notifications.
 create table if not exists push_subscriptions (
   id uuid primary key default gen_random_uuid(),

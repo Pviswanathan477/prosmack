@@ -32,7 +32,7 @@ async function event(sql: Sql, taskId: string, actorId: string, action: string, 
   await sql`insert into task_events (task_id, actor_id, action, note) values (${taskId}, ${actorId}, ${action}, ${note})`;
 }
 
-interface NewTask { title: string; description: string; project: string; priority: string; dueDate: string | null; assigneeId: string; }
+export interface NewTask { title: string; description: string; project: string; priority: string; dueDate: string | null; assigneeId: string; }
 
 function parseTask(b: any, assigneeRequired = true): Omit<NewTask, 'assigneeId'> & { assigneeId?: string } {
   return {
@@ -46,7 +46,7 @@ function parseTask(b: any, assigneeRequired = true): Omit<NewTask, 'assigneeId'>
 }
 
 /** Insert tasks enforcing the 3-active-projects cap. Returns created + skipped. */
-async function createTasks(ctx: Ctx, items: NewTask[], source: string) {
+export async function createTasks(ctx: Ctx, items: NewTask[], source: string) {
   const sql = db();
   const batchId = items.length > 1 ? randomUUID() : null;
   const created: any[] = [];

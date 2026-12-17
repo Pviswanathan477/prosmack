@@ -3,7 +3,7 @@ import { UpdateBanner } from './UpdateBanner';
 import { PushPrompt } from './PushPrompt';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Bell, Briefcase, CalendarDays, FileCheck2, ChevronsLeft, ChevronsRight, ClipboardList, Clock, FolderOpen, LayoutDashboard, LogOut,
+  Bell, Briefcase, CalendarDays, FileCheck2, ChevronsLeft, ChevronsRight, ClipboardList, Clock, FolderOpen, LayoutDashboard, Lightbulb, LogOut,
   Menu, Newspaper, PieChart, Settings2, ShieldCheck, Sparkles, UserCircle2, Users, X,
 } from 'lucide-react';
 import { useAuth, useUser } from '../lib/auth';
@@ -71,6 +71,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const crm: NavItem[] = [
     { to: '/crm', label: 'Dashboard', icon: LayoutDashboard, show: true, end: true },
     { to: '/crm/tasks', label: mgr ? 'Tasks & Review' : 'My Tasks', icon: ClipboardList, show: f('tasks', 'tasks') },
+    { to: '/crm/upcoming', label: 'Upcoming Projects', icon: Lightbulb, show: mgr && f('tasks') },
     { to: '/crm/schedule', label: 'Weekly Schedule', icon: CalendarDays, show: f('schedules', 'schedule') },
     { to: '/crm/attendance', label: 'Attendance', icon: Clock, show: f('attendance', 'attendance') },
     { to: '/crm/reports', label: '12 PM Reports', icon: Briefcase, show: f('reports', 'reports') },

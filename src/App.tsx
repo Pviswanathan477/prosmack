@@ -20,6 +20,7 @@ const Newsroom = lazy(() => import('./pages/Newsroom'));
 const DevConsole = lazy(() => import('./pages/DevConsole'));
 const Account = lazy(() => import('./pages/Account'));
 const WorkReport = lazy(() => import('./pages/WorkReport'));
+const UpcomingProjects = lazy(() => import('./pages/UpcomingProjects'));
 
 function ForcePasswordChange() {
   const { user } = useAuth();
@@ -57,6 +58,7 @@ function Shell() {
           <Route path="/" element={<Navigate to={home} replace />} />
           <Route path="/crm" element={<Dashboard />} />
           <Route path="/crm/tasks" element={<Tasks />} />
+          <Route path="/crm/upcoming" element={user.role !== 'employee' ? <UpcomingProjects /> : <Navigate to={home} replace />} />
           <Route path="/crm/schedule" element={<Schedule />} />
           <Route path="/crm/attendance" element={<Attendance />} />
           <Route path="/crm/reports" element={<Reports />} />
