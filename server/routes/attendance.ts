@@ -7,6 +7,8 @@ import { notify } from '../lib/notify.js';
 import { audit } from '../lib/audit.js';
 import { currentMonth, dateIn, monthRange } from '../lib/time.js';
 import { toCsv } from '../lib/csv.js';
+import { aiJson, aiProvider } from '../lib/ai.js';
+import { readSpreadsheet, zonedToUtc } from '../lib/sheetImport.js';
 
 const MODES = ['office', 'remote', 'field'] as const;
 
@@ -58,11 +60,13 @@ function isoTime(v: unknown, field: string): Date {
 }
 
 /** Validate in/out times for a manual edit. logoffAt null = shift still open. */
-function checkTimes(loginAt: Date, logoffAt: Date | null) {
+function checkTimes(loginAt: Date, logoffAt: Date | null, tz = 'Asia/Kolkata') {
   const now = Date.now() + 60_000;
-  if (loginAt.getTime() > now) throw new HttpError(400, 'In time cannot be in the future');
+  if (loginAt.getTime() > now) throw new HttpError(400, `In time ${fmtLocal(loginAt, tz)} hasn't happened yet`);
   if (logoffAt) {
-    if (logoffAt.getTime() > now) throw new HttpError(400, 'Out time cannot be in the future');
+    if (logoffAt.getTime() > now) {
+      throw new HttpError(400, `Out time ${fmtLocal(logoffAt, tz)} hasn't happened yet. Leave Out time empty to keep the shift open; it closes when they log off or at the daily cut-off.`);
+    }
     if (logoffAt <= loginAt) throw new HttpError(400, 'Out time must be after the in time');
     if (logoffAt.getTime() - loginAt.getTime() > 24 * 3600_000) throw new HttpError(400, 'A shift cannot be longer than 24 hours');
   }
@@ -76,6 +80,19 @@ async function assertNoOverlap(userId: string, loginAt: Date, logoffAt: Date | n
   if (clash) throw new HttpError(409, 'These times overlap another shift for this employee');
 }
 
+async function insertShift(editorId: string, target: { id: string; timezone: string }, mode: string, loginAt: Date, logoffAt: Date | null) {
+  try {
+    const [row] = await db()`insert into attendance (user_id, work_date, mode, login_at, logoff_at, duration_minutes, edited_by, edited_at)
+      values (${target.id}, ${dateIn(target.timezone, loginAt)}, ${mode}, ${loginAt}, ${logoffAt},
+        ${logoffAt ? Math.floor((logoffAt.getTime() - loginAt.getTime()) / 60_000) : null}, ${editorId}, now())
+      returning id, work_date, duration_minutes`;
+    return row;
+  } catch (e: any) {
+    if (e?.code === '23505') throw new HttpError(409, 'This employee already has an open shift. Give this one an out time.');
+    throw e;
+  }
+}
+
 function fmtLocal(d: Date | null, tz: string) {
   if (!d) return 'on shift';
   return new Intl.DateTimeFormat('en-IN', { timeZone: tz, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(d);
@@ -84,6 +101,86 @@ async function requireShiftAdmin(ctx: Parameters<typeof requireFeature>[0]) {
   const u = await requireFeature(ctx, ADMIN_ONLY);
   if (u.role === 'employee') throw new HttpError(403, 'Admins only');
   return u;
+}
+
+// ── AI import from a spreadsheet ─────────────────────────────────────────
+interface ImportRow {
+  row: number; employeeText: string; userId: string | null; userName: string | null;
+  date: string | null; inTime: string | null; outTime: string | null; mode: string;
+  loginAt: string | null; logoffAt: string | null; durationMinutes: number | null;
+  status: 'ok' | 'error'; issue: string | null;
+}
+const HHMM_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
+const normTime = (t: unknown) => { const m = typeof t === 'string' ? t.trim().match(HHMM_RE) : null; return m ? `${m[1].padStart(2, '0')}:${m[2]}` : null; };
+
+/** Ask the AI to turn raw sheet rows into attendance entries (any layout, any time format). */
+async function aiReadSheet(rows: string[][], people: { id: string; name: string; loginId: string }[], today: string) {
+  const header = rows[0];
+  const body = rows.slice(1).map((r, i) => ({ n: i + 2, r }));
+  const chunks: typeof body[] = [];
+  for (let i = 0; i < body.length; i += 80) chunks.push(body.slice(i, i + 80));
+  const roster = people.map((p, i) => `${i}: ${p.name} (${p.loginId})`).join('\n');
+  const results = await Promise.all(chunks.map((chunk) => aiJson<{ entries: any[] }>(
+    'You read office attendance spreadsheets and convert them to structured shift records. Be exact: never invent times, dates or people.',
+    `Today is ${today}. Times in the sheet are local office time.
+
+Employees (index: name (login id)):
+${roster}
+
+Sheet header (row 1): ${JSON.stringify(header)}
+Rows (n = sheet row number):
+${chunk.map((c) => `${c.n}: ${JSON.stringify(c.r)}`).join('\n')}
+
+For each shift found, output one entry. A row may hold several days (e.g. dates as columns); output one entry per day worked.
+Skip rows that are blank, totals, holidays, leave or absent.
+- employee: index from the list for the person in that row (match by name, nickname, initials or login id), or null if nobody matches.
+- employeeText: the name exactly as written in the sheet.
+- date: YYYY-MM-DD. Work out day/month order from the whole sheet (Indian sheets usually use DD/MM/YYYY). If only a day number is given, use the month from the header or title.
+- in / out: 24-hour HH:MM ("9.30 am" → "09:30", "6 PM" → "18:00"). out is null if missing.
+- mode: office, remote or field (WFH/home = remote, site/client visit = field). Default office.
+- note: short reason if something is unclear, else "".
+Return {"entries":[{"row":2,"employee":0,"employeeText":"","date":"","in":"","out":null,"mode":"office","note":""}]}`,
+    { maxTokens: 8000, effort: 'low' },
+  )));
+  if (results.every((r) => !r)) throw new HttpError(502, 'AI could not read this sheet. Try again, or check the sheet has names, dates and in/out times.');
+  return results.flatMap((r) => r?.entries ?? []);
+}
+
+/** Validate AI entries against the roster, the clock and existing shifts. */
+async function validateImport(u: SessionUser, entries: any[], people: { id: string; name: string; timezone: string }[]) {
+  const sql = db();
+  const out: ImportRow[] = [];
+  const taken: { userId: string; from: number; to: number }[] = [];
+  for (const e of entries.slice(0, 2000)) {
+    const p = Number.isInteger(e?.employee) ? people[e.employee] : undefined;
+    const mode = (MODES as readonly string[]).includes(e?.mode) ? e.mode : 'office';
+    const date = typeof e?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? e.date : null;
+    const inTime = normTime(e?.in), outTime = normTime(e?.out);
+    const row: ImportRow = { row: Number(e?.row) || 0, employeeText: String(e?.employeeText ?? '').slice(0, 80), userId: p?.id ?? null, userName: p?.name ?? null,
+      date, inTime, outTime, mode, loginAt: null, logoffAt: null, durationMinutes: null, status: 'error', issue: null };
+    out.push(row);
+    if (!p) { row.issue = `No employee matches "${row.employeeText || '?'}"`; continue; }
+    if (isTeamLead(u) && p.id === u.id) { row.issue = 'You cannot import your own attendance'; continue; }
+    if (!date || !inTime) { row.issue = 'Missing date or in time'; continue; }
+    if (!outTime) { row.issue = 'Missing out time'; continue; }
+    const loginAt = zonedToUtc(date, inTime, p.timezone);
+    const logoffAt = zonedToUtc(date, outTime, p.timezone);
+    if (logoffAt <= loginAt) logoffAt.setUTCDate(logoffAt.getUTCDate() + 1); // overnight
+    row.loginAt = loginAt.toISOString(); row.logoffAt = logoffAt.toISOString();
+    row.durationMinutes = Math.floor((logoffAt.getTime() - loginAt.getTime()) / 60_000);
+    try { checkTimes(loginAt, logoffAt, p.timezone); } catch (err) { row.issue = (err as Error).message.split('.')[0]; continue; }
+    if (taken.some((t) => t.userId === p.id && t.from < logoffAt.getTime() && t.to > loginAt.getTime())) { row.issue = 'Duplicate of another row in this sheet'; continue; }
+    const [clash] = await sql`select id from attendance where user_id = ${p.id} and login_at < ${logoffAt} and coalesce(logoff_at, now()) > ${loginAt} limit 1`;
+    if (clash) { row.issue = 'Already recorded (overlaps an existing shift)'; continue; }
+    taken.push({ userId: p.id, from: loginAt.getTime(), to: logoffAt.getTime() });
+    row.status = 'ok';
+  }
+  return out.sort((a, b) => a.row - b.row || (a.date ?? '').localeCompare(b.date ?? ''));
+}
+
+async function importPeople(u: SessionUser) {
+  const rows = await db()`select id, name, login_id, timezone from users where role = 'employee' and status = 'active' order by name`;
+  return (rows as any[]).filter((r) => !(isTeamLead(u) && r.id === u.id)) as { id: string; name: string; loginId: string; timezone: string }[];
 }
 
 export function attendanceRoutes(r: Router) {
@@ -165,15 +262,11 @@ export function attendanceRoutes(r: Router) {
     const target = await editableTarget(u, uuid(b.userId, 'userId'));
     const mode = oneOf(b.mode, 'mode', MODES);
     const loginAt = isoTime(b.loginAt, 'In time');
+    // No out time = the shift is still running (closes on logoff or at the daily cut-off).
     const logoffAt = b.logoffAt == null || b.logoffAt === '' ? null : isoTime(b.logoffAt, 'Out time');
-    if (!logoffAt) throw new HttpError(400, 'Out time is required when adding a shift');
-    checkTimes(loginAt, logoffAt);
+    checkTimes(loginAt, logoffAt, target.timezone);
     await assertNoOverlap(target.id, loginAt, logoffAt, null);
-    const sql = db();
-    const [row] = await sql`insert into attendance (user_id, work_date, mode, login_at, logoff_at, duration_minutes, edited_by, edited_at)
-      values (${target.id}, ${dateIn(target.timezone, loginAt)}, ${mode}, ${loginAt}, ${logoffAt},
-        ${Math.floor((logoffAt.getTime() - loginAt.getTime()) / 60_000)}, ${u.id}, now())
-      returning id, work_date, duration_minutes`;
+    const row = await insertShift(u.id, target, mode, loginAt, logoffAt);
     if (target.id !== u.id) {
       await notify([target.id], { title: 'Attendance added for you', kind: 'info', link: '/attendance',
         body: `${u.name} added a ${mode} shift: ${fmtLocal(loginAt, target.timezone)} → ${fmtLocal(logoffAt, target.timezone)}.` }).catch(() => 0);
@@ -197,7 +290,7 @@ export function attendanceRoutes(r: Router) {
       : b.logoffAt === null || b.logoffAt === '' ? null : isoTime(b.logoffAt, 'Out time');
     // Only a shift that is still open may stay open; a closed shift needs an out time.
     if (!logoffAt && cur.logoffAt) throw new HttpError(400, 'Out time is required for a finished shift');
-    checkTimes(loginAt, logoffAt);
+    checkTimes(loginAt, logoffAt, target.timezone);
     await assertNoOverlap(target.id, loginAt, logoffAt, id);
     const minutes = logoffAt ? Math.floor((logoffAt.getTime() - loginAt.getTime()) / 60_000) : null;
     const [row] = await sql`update attendance set mode = ${mode}, login_at = ${loginAt}, logoff_at = ${logoffAt},
@@ -214,6 +307,46 @@ export function attendanceRoutes(r: Router) {
       after: { mode, loginAt, logoffAt },
     });
     return { id: row.id, workDate: row.workDate, durationMinutes: row.durationMinutes };
+  });
+
+  // Read a Google Sheets link or uploaded .xlsx/.csv with AI and return a preview. Nothing is saved.
+  r.post('/attendance/import/preview', async (ctx) => {
+    const u = await requireAttendanceEditor(ctx);
+    if (!aiProvider()) throw new HttpError(503, 'AI is not configured on the server', 'AI_UNAVAILABLE');
+    const sheet = await readSpreadsheet(ctx.body ?? {});
+    const people = await importPeople(u);
+    const entries = await aiReadSheet(sheet, people, dateIn(u.timezone));
+    const rows = await validateImport(u, entries, people);
+    return { sheetRows: sheet.length - 1, rows };
+  });
+
+  // Save the previewed rows the user kept. Every row is validated again.
+  r.post('/attendance/import', async (ctx) => {
+    const u = await requireAttendanceEditor(ctx);
+    const list = Array.isArray(ctx.body?.rows) ? ctx.body.rows.slice(0, 2000) : [];
+    if (!list.length) throw new HttpError(400, 'Nothing to import');
+    const people = await importPeople(u);
+    const index = new Map(people.map((p, i) => [p.id, i]));
+    const entries = list.map((r: any, i: number) => ({ row: Number(r?.row) || i + 1, employee: index.get(r?.userId) ?? null, employeeText: r?.employeeText ?? '',
+      date: r?.date, in: r?.inTime, out: r?.outTime, mode: r?.mode }));
+    const checked = await validateImport(u, entries, people);
+    const perUser = new Map<string, number>();
+    let added = 0;
+    for (const row of checked) {
+      if (row.status !== 'ok') continue;
+      const p = people[index.get(row.userId!)!];
+      try {
+        await insertShift(u.id, p, row.mode, new Date(row.loginAt!), new Date(row.logoffAt!));
+        added++; perUser.set(p.id, (perUser.get(p.id) ?? 0) + 1);
+      } catch (e) { row.status = 'error'; row.issue = (e as Error).message; }
+    }
+    for (const [id, n] of perUser) {
+      if (id === u.id) continue;
+      await notify([id], { title: 'Attendance imported for you', kind: 'info', link: '/attendance',
+        body: `${u.name} imported ${n} shift${n === 1 ? '' : 's'} from a spreadsheet.` }).catch(() => 0);
+    }
+    await audit(ctx, 'attendance.import', 'sheet', { added, skipped: checked.length - added, employees: perUser.size });
+    return { added, skipped: checked.filter((r) => r.status !== 'ok') };
   });
 
   // ── Admin shift controls ────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Pencil, Plus, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, FileSpreadsheet, Pencil, Plus, Sparkles } from 'lucide-react';
 import { api, download } from '../lib/api';
 import { useAuth, useUser } from '../lib/auth';
 import { useAsync } from '../lib/useAsync';
@@ -10,6 +10,7 @@ import { Badge, Button, Card, CardHeader, Modal, PageHeader, Select, Spinner } f
 import { ShiftCard } from '../components/ShiftCard';
 import { ShiftControls } from '../components/ShiftControls';
 import { AttendanceEditModal } from '../components/AttendanceEditModal';
+import { AttendanceImportModal } from '../components/AttendanceImportModal';
 import { canEditAttendance, isTeamLead, type AttendanceRecord } from '../../shared/types';
 
 const MODE_TONE = { office: 'dark', remote: 'blue', field: 'amber' } as const;
@@ -31,6 +32,7 @@ export default function Attendance() {
   const teamLead = isTeamLead(user);
   const canEditRecord = (r: AttendanceRecord) => editor && !(teamLead && r.userId === user.id);
   const [editing, setEditing] = useState<AttendanceRecord | 'new' | null>(null);
+  const [importing, setImporting] = useState(false);
   const [month, setMonth] = useState(ymd().slice(0, 7));
   const [userId, setUserId] = useState('');
   const [day, setDay] = useState<string | null>(null);
@@ -63,6 +65,7 @@ export default function Attendance() {
     <>
       <PageHeader eyebrow="Office CRM" title="Attendance & Shifts" subtitle="Shift login / logoff with Office, Remote and Field modes."
         actions={<>
+          {editor && <Button variant="outline" icon={<FileSpreadsheet className="h-4 w-4" />} onClick={() => setImporting(true)}>Import sheet</Button>}
           <Button variant="dark" loading={busy} icon={<Sparkles className="h-4 w-4 text-crimson" />} onClick={runInsights}>AI insights</Button>
           {(!mgr || can({ admin: 'exports' })) && <Button variant="outline" icon={<Download className="h-4 w-4" />} onClick={() => download(`/attendance/export?month=${month}${userId ? `&userId=${userId}` : ''}`).catch((e) => toast.fromError(e))}>Export CSV</Button>}
         </>} />
@@ -158,6 +161,7 @@ export default function Attendance() {
         </ul>
       </Modal>
 
+      {importing && <AttendanceImportModal people={dir.data?.users ?? []} onClose={() => setImporting(false)} onSaved={data.reload} />}
       {editing && day && (
         <AttendanceEditModal record={editing === 'new' ? null : editing} day={day} people={dir.data?.users ?? []}
           defaultUserId={userId || undefined} onClose={() => setEditing(null)} onSaved={data.reload} />
