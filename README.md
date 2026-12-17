@@ -50,7 +50,7 @@ Every file, from every employee, is saved in **one company folder**, whatever Go
 5. Set `VITE_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in Vercel and redeploy. The company folder defaults to `1t2G_Tz5AV2nOzlz0T8MiED6SVwndhOMj`; override with `DRIVE_ROOT_FOLDER_ID`.
 6. Sign in as Admin → **Project Files → Connect company Drive** and choose the Google account that owns the folder (or has Editor access).
 
-**Upcoming Projects** (Admin → *Upcoming Projects*) holds draft projects with only a name and a company. Files added to a draft are kept in Postgres and are **not** sent to Drive. *Confirm project* assigns it to an employee (it becomes a normal task) and only then moves its files into `<Company folder> / <Employee> / <DD-MM-YYYY> / <Project>`.
+**Upcoming Projects** (Admin → *Upcoming Projects*) holds draft projects with only a name and a company. Files added to a draft are kept in Postgres and are **not** sent to Drive. *Confirm project* allocates the work: add one or more works (work name + an employee, or *All employees*), or describe the work and use *AI allocate by role*. Each work becomes a normal task, gets Start / Progress check / Deliver milestones on the employee's weekly schedule, and only then are the draft's files moved into `<Company folder> / <Employee> / <DD-MM-YYYY> / <Project>` (first work's employee).
 
 Uploads are organised as `<Company folder> / <Employee> / <DD-MM-YYYY> / <Project> / <file>`. The refresh token is stored AES-256-GCM encrypted (key derived from `SESSION_SECRET`) and the access token never reaches a browser. The browser gets a one-file upload link and sends the bytes straight to Google, falling back to < 4 MB chunks through the API. Approved 5 PM work-report files are moved into Drive by the server.
 

@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, CheckCircle2, CloudOff, CloudUpload, Eye, FilePlus2, Lightbulb, Paperclip, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Building2, CheckCircle2, CloudOff, CloudUpload, Eye, FilePlus2, Lightbulb, Paperclip, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
+import { useAuth } from '../lib/auth';
 import { useAsync } from '../lib/useAsync';
 import { bytes, fmtDate } from '../lib/format';
 import { Badge, Button, Card, Empty, ErrorNote, Field, Input, Modal, PageHeader, Select, Spinner, Tabs, Textarea } from '../components/ui';
@@ -11,7 +12,7 @@ import { fetchDraftBlob, uploadDraftFile, type DriveMove, type UpcomingProject, 
 import { MAX_ACTIVE_PROJECTS } from '../../shared/types';
 
 type View = 'draft' | 'confirmed';
-interface DirUser { id: string; name: string; department: string; activeTasks: number }
+interface DirUser { id: string; name: string; department: string; designation: string; activeTasks: number }
 interface ListResp { projects: UpcomingProject[]; drafts: number; limits: { maxFileBytes: number; maxFiles: number } }
 
 export default function UpcomingProjects() {
@@ -99,7 +100,13 @@ export default function UpcomingProjects() {
                     </div>
                   ) : (
                     <div className="space-y-2 text-xs text-obsidian/55">
-                      <p>Assigned to <b className="text-obsidian">{p.assigneeName ?? '(task deleted)'}</b> on {fmtDate(p.confirmedAt)}{p.confirmedByName ? ` by ${p.confirmedByName}` : ''}</p>
+                      <p>Confirmed {fmtDate(p.confirmedAt)}{p.confirmedByName ? ` by ${p.confirmedByName}` : ''}</p>
+                      {p.works.length > 0 ? (
+                        <ul className="space-y-0.5">
+                          {p.works.slice(0, 6).map((w) => <li key={w.taskId} className="truncate"><span className="text-obsidian">{w.title}</span> → {w.assigneeName}</li>)}
+                          {p.works.length > 6 && <li>+{p.works.length - 6} more</li>}
+                        </ul>
+                      ) : <p>Assigned to <b className="text-obsidian">{p.assigneeName ?? '(task deleted)'}</b></p>}
                       <div className="flex flex-wrap gap-2">
                         {p.taskId && <Link to="/crm/tasks" className="font-semibold text-crimson hover:underline">Open in Tasks</Link>}
                         {held > 0 && <button className="font-semibold text-crimson hover:underline" onClick={() => retryDrive(p)}>Move {held} held file{held > 1 ? 's' : ''} to Drive</button>}
@@ -206,41 +213,81 @@ function DraftModal({ project, limits, onClose, onSaved, onOpenFile }: {
   );
 }
 
+interface WorkRow { title: string; description: string; priority: string; assigneeId: string; rationale?: string }
+const blankWork = (): WorkRow => ({ title: '', description: '', priority: 'medium', assigneeId: '' });
+
 function ConfirmModal({ project, dir, onClose, onDone }: { project: UpcomingProject; dir: DirUser[]; onClose: () => void; onDone: () => void }) {
   const toast = useToast();
-  const [f, setF] = useState({
-    assigneeId: '', title: project.name, priority: 'medium', dueDate: '',
-    description: [`Company: ${project.company}`, project.notes].filter(Boolean).join('\n\n'),
-  });
-  const [busy, setBusy] = useState(false);
+  const { can } = useAuth();
+  const [details, setDetails] = useState(project.notes);
+  const [dueDate, setDueDate] = useState('');
+  const [works, setWorks] = useState<WorkRow[]>([{ ...blankWork(), title: project.name }]);
+  const [busy, setBusy] = useState('');
   const held = project.files.filter((x) => x.status === 'staged').length;
-  const submit = async () => {
-    setBusy(true);
+  const setWork = (i: number, patch: Partial<WorkRow>) => setWorks(works.map((w, j) => (j === i ? { ...w, ...patch } : w)));
+  const ready = works.length > 0 && works.every((w) => w.title.trim().length >= 2 && w.assigneeId);
+  const people = (w: WorkRow) => (w.assigneeId === 'all' ? dir.length : w.assigneeId ? 1 : 0);
+  const taskCount = works.reduce((n, w) => n + people(w), 0);
+
+  const allocate = async () => {
+    setBusy('ai');
     try {
-      const r = await api<{ drive: DriveMove }>(`/upcoming-projects/${project.id}/confirm`, { body: { ...f, dueDate: f.dueDate || undefined } });
-      toast.success('Project confirmed', `${project.name} is now a task for ${dir.find((u) => u.id === f.assigneeId)?.name ?? 'the employee'}.`);
+      const r = await api<{ tasks: { title: string; description: string; priority: string; assigneeId: string | null; rationale: string }[]; ai: boolean }>(
+        '/ai/project-split', { body: { project: `${project.name} (${project.company})`.slice(0, 120), brief: details } });
+      setWorks(r.tasks.map((t) => ({ title: t.title, description: t.description, priority: t.priority, assigneeId: t.assigneeId ?? '', rationale: t.rationale })));
+      toast.success(`${r.tasks.length} works allocated`, r.ai ? 'Matched to employees by role. Review before confirming.' : 'AI is not configured, so this used role and workload rules.');
+    } catch (e) { toast.fromError(e, 'Could not allocate work'); } finally { setBusy(''); }
+  };
+  const submit = async () => {
+    setBusy('confirm');
+    try {
+      const r = await api<{ taskIds: string[]; skipped: { name: string; reason: string }[]; scheduled: number; drive: DriveMove }>(`/upcoming-projects/${project.id}/confirm`, {
+        body: { dueDate: dueDate || undefined, works: works.map(({ rationale: _r, ...w }) => w) },
+      });
+      toast.success('Project confirmed', `${r.taskIds.length} task${r.taskIds.length === 1 ? '' : 's'} assigned, ${r.scheduled} schedule milestone${r.scheduled === 1 ? '' : 's'} added.`);
+      if (r.skipped.length) toast.error(`${r.skipped.length} skipped`, r.skipped.map((s) => `${s.name}: ${s.reason}`).join('; '));
       driveToast(toast, r.drive);
       onDone(); onClose();
-    } catch (e) { toast.fromError(e, 'Could not confirm project'); } finally { setBusy(false); }
+    } catch (e) { toast.fromError(e, 'Could not confirm project'); } finally { setBusy(''); }
   };
+
   return (
-    <Modal open onClose={onClose} title={<span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-crimson" /> Confirm {project.name}</span>}
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button loading={busy} disabled={!f.assigneeId || f.title.trim().length < 2} onClick={submit}>Confirm & assign</Button></>}>
+    <Modal open wide onClose={onClose} title={<span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-crimson" /> Confirm {project.name}</span>}
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button>
+        <Button loading={busy === 'confirm'} disabled={!ready || !!busy} onClick={submit}>Confirm & assign{taskCount ? ` ${taskCount} task${taskCount === 1 ? '' : 's'}` : ''}</Button></>}>
       <div className="space-y-4">
         <p className="text-sm text-obsidian/60">
-          Confirming assigns this project to an employee as a task{held ? `, and saves its ${held} held file${held > 1 ? 's' : ''} to Google Drive under that employee's folder` : ''}.
+          Each work becomes a task for its employee and is added to their weekly schedule{held ? `. The ${held} held file${held > 1 ? 's go' : ' goes'} to Google Drive under the first work's employee` : ''}.
         </p>
-        <Field label="Assign to">
-          <Select value={f.assigneeId} onChange={(e) => setF({ ...f, assigneeId: e.target.value })}>
-            <option value="">Select…</option>
-            {dir.map((u) => <option key={u.id} value={u.id} disabled={u.activeTasks >= MAX_ACTIVE_PROJECTS}>{u.name} — {u.activeTasks}/{MAX_ACTIVE_PROJECTS}{u.activeTasks >= MAX_ACTIVE_PROJECTS ? ' (full)' : ''}</option>)}
-          </Select>
+        <Field label="Work details" hint={can({ admin: 'aiProjectSplit' }) ? 'Describe the work. AI splits it into works and allocates each one to an employee by role.' : undefined}>
+          <Textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={3} placeholder="e.g. New brand logo, social media creatives for launch, landing page in React, SEO copy…" />
         </Field>
-        <Field label="Task title"><Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
-        <Field label="Description"><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} rows={3} /></Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Priority"><Select value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}>{['low', 'medium', 'high', 'urgent'].map((p) => <option key={p} value={p}>{p}</option>)}</Select></Field>
-          <Field label="Due date"><Input type="date" value={f.dueDate} onChange={(e) => setF({ ...f, dueDate: e.target.value })} /></Field>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          {can({ admin: 'aiProjectSplit' }) && (
+            <Button variant="dark" size="sm" loading={busy === 'ai'} disabled={details.trim().length < 15 || !!busy} icon={<Sparkles className="h-4 w-4 text-crimson" />} onClick={allocate}>AI allocate by role</Button>
+          )}
+          <Field label="Due date (all works)" className="sm:w-56"><Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} /></Field>
+        </div>
+
+        <div className="space-y-2">
+          {works.map((w, i) => (
+            <Card key={i} className="p-3">
+              <div className="grid gap-2 sm:grid-cols-[1fr_15rem_7rem_auto] sm:items-start">
+                <Input value={w.title} onChange={(e) => setWork(i, { title: e.target.value })} placeholder="Work name, e.g. Logo design" />
+                <Select value={w.assigneeId} onChange={(e) => setWork(i, { assigneeId: e.target.value })}>
+                  <option value="">Assign to…</option>
+                  <option value="all">★ All employees</option>
+                  {dir.map((u) => <option key={u.id} value={u.id} disabled={u.activeTasks >= MAX_ACTIVE_PROJECTS}>{u.name}{u.designation ? ` · ${u.designation}` : ''} — {u.activeTasks}/{MAX_ACTIVE_PROJECTS}{u.activeTasks >= MAX_ACTIVE_PROJECTS ? ' (full)' : ''}</option>)}
+                </Select>
+                <Select value={w.priority} onChange={(e) => setWork(i, { priority: e.target.value })}>{['low', 'medium', 'high', 'urgent'].map((p) => <option key={p} value={p}>{p}</option>)}</Select>
+                <button className="flex h-11 w-11 items-center justify-center rounded-xl text-obsidian/40 hover:bg-crimson-50 hover:text-crimson disabled:opacity-30" disabled={works.length === 1}
+                  onClick={() => setWorks(works.filter((_, j) => j !== i))} aria-label="Remove work"><X className="h-4 w-4" /></button>
+              </div>
+              <Textarea className="mt-2" rows={2} value={w.description} onChange={(e) => setWork(i, { description: e.target.value })} placeholder="What needs doing (optional)" />
+              {w.rationale && <p className="mt-1 text-xs italic text-obsidian/40">Why: {w.rationale}</p>}
+            </Card>
+          ))}
+          <Button variant="ghost" size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => setWorks([...works, blankWork()])}>Add another work</Button>
         </div>
       </div>
     </Modal>
