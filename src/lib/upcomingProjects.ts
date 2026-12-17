@@ -9,6 +9,7 @@ export interface UpcomingProject {
   id: string; name: string; company: string; notes: string; status: 'draft' | 'confirmed';
   taskId: string | null; assigneeName: string | null; createdByName: string | null; confirmedByName: string | null;
   createdAt: string; updatedAt: string; confirmedAt: string | null; files: UPFile[];
+  works: { taskId: string; title: string; assigneeName: string }[];
 }
 export interface DriveMove { moved: number; staged: number; error?: string }
 

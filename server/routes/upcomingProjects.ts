@@ -2,9 +2,10 @@ import { db } from '../lib/db.js';
 import { HttpError, MAX_UPLOAD, dateStr, oneOf, sendFile, str, uuid, type Router } from '../lib/http.js';
 import { requireFeature } from '../lib/auth.js';
 import { audit } from '../lib/audit.js';
-import { dateIn, ddmmyyyy } from '../lib/time.js';
+import { addDays, dateIn, dayOfWeek, ddmmyyyy, weekStartOf } from '../lib/time.js';
+import { notify } from '../lib/notify.js';
 import { driveStatus, projectFolder, uploadBuffer } from '../lib/googleDrive.js';
-import { createTasks } from './tasks.js';
+import { createTasks, type NewTask } from './tasks.js';
 import type { TaskFile } from '../../shared/types.js';
 
 /**
@@ -29,7 +30,9 @@ async function hydrate(rows: any[]) {
 }
 
 const SELECT = (where: string) => `select p.id, p.name, p.company, p.notes, p.status, p.task_id, p.created_at, p.updated_at, p.confirmed_at,
-    c.name as created_by_name, cb.name as confirmed_by_name, a.name as assignee_name
+    c.name as created_by_name, cb.name as confirmed_by_name, a.name as assignee_name,
+    coalesce((select json_agg(json_build_object('taskId', t2.id, 'title', t2.title, 'assigneeName', u2.name) order by t2.created_at)
+      from tasks t2 join users u2 on u2.id = t2.assignee_id where t2.id = any(p.task_ids)), '[]'::json) as works
   from upcoming_projects p
   left join users c on c.id = p.created_by
   left join users cb on cb.id = p.confirmed_by
@@ -89,6 +92,45 @@ async function moveFilesToDrive(projectId: string, actorName: string): Promise<{
   } catch (e) {
     return { moved, staged: staged.length, error: (e as Error).message };
   }
+}
+
+/** Next Mon–Sat date on or after ymd (Sunday moves to Monday). */
+const workday = (ymd: string) => (dayOfWeek(ymd) === 0 ? addDays(ymd, 1) : ymd);
+const MAX_SCHEDULE_DAYS = 56; // don't place a milestone more than 8 weeks out
+
+/**
+ * Put each confirmed work item on its employee's weekly schedule: a start milestone on the
+ * first working day, a progress check halfway when the work spans 4+ days, and a delivery
+ * milestone on the due date. Returns how many milestones were added.
+ */
+async function scheduleConfirmedWork(tasks: any[], project: string, actorId: string): Promise<number> {
+  if (!tasks.length) return 0;
+  const sql = db();
+  const users = await sql`select id, timezone from users where id in ${sql([...new Set(tasks.map((t) => t.assigneeId as string))])}`;
+  const tzOf = new Map(users.map((x: any) => [x.id, x.timezone || 'Asia/Kolkata']));
+  const perUser = new Map<string, number>();
+  let added = 0;
+  await sql.begin(async (tx) => {
+    for (const t of tasks) {
+      const start = workday(dateIn(tzOf.get(t.assigneeId) ?? 'Asia/Kolkata'));
+      const due = t.dueDate ? workday(String(t.dueDate).slice(0, 10)) : null;
+      const span = due ? Math.round((Date.parse(due) - Date.parse(start)) / 86_400_000) : 0;
+      const marks: { date: string; title: string; notes: string }[] = [{ date: start, title: `Start: ${t.title}`, notes: `${project}${due ? ` · due ${due}` : ''}` }];
+      if (due && span >= 4 && span <= MAX_SCHEDULE_DAYS) marks.push({ date: workday(addDays(start, Math.floor(span / 2))), title: `Progress check: ${t.title}`, notes: project });
+      if (due && span > 0 && span <= MAX_SCHEDULE_DAYS) marks.push({ date: due, title: `Deliver: ${t.title}`, notes: project });
+      for (const m of marks) {
+        const title = m.title.length > 200 ? m.title.slice(0, 199) + '…' : m.title;
+        await tx`insert into schedules (user_id, week_start, day, title, notes, source, created_by)
+          values (${t.assigneeId}, ${weekStartOf(m.date)}, ${(dayOfWeek(m.date) + 6) % 7}, ${title}, ${m.notes}, 'upcoming', ${actorId})`;
+        added++;
+        perUser.set(t.assigneeId, (perUser.get(t.assigneeId) ?? 0) + 1);
+      }
+    }
+  });
+  for (const [uid, n] of perUser) {
+    await notify([uid], { title: 'Weekly schedule updated', body: `${n} milestone${n > 1 ? 's' : ''} added for ${project}`, kind: 'schedule', link: '/crm/schedule' });
+  }
+  return added;
 }
 
 export function upcomingProjectRoutes(r: Router) {
@@ -167,7 +209,8 @@ export function upcomingProjectRoutes(r: Router) {
     return { ok: true };
   });
 
-  // Confirm: assign to an employee (creates the task), then move held files into Google Drive.
+  // Confirm: allocate the work (one or more work items, each to an employee or to all employees),
+  // create the tasks, add them to the employees' weekly schedules, then move held files into Google Drive.
   r.post('/upcoming-projects/:id/confirm', async (ctx) => {
     const u = await requireFeature(ctx, { admin: 'tasks' });
     const id = uuid(ctx.params.id, 'id');
@@ -181,28 +224,44 @@ export function upcomingProjectRoutes(r: Router) {
       throw new HttpError(409, 'This project is already confirmed');
     }
     const release = () => sql`update upcoming_projects set status = 'draft', confirmed_by = null, confirmed_at = null where id = ${p.id}`;
-    let taskId: string;
+    let out: Awaited<ReturnType<typeof createTasks>>;
     try {
-      const defaultDescription = [`Company: ${p.company}`, p.notes].filter(Boolean).join('\n\n');
-      const item = {
-        title: str(b.title || p.name, 'Title', { min: 2, max: 200 }),
-        description: str(b.description ?? defaultDescription, 'Description', { optional: true, max: 5000 }),
-        project: p.name as string,
-        priority: oneOf(b.priority, 'priority', PRIORITIES, 'medium'),
-        dueDate: dateStr(b.dueDate, 'Due date', true),
-        assigneeId: uuid(b.assigneeId, 'Employee'),
-      };
-      const out = await createTasks(ctx, [item], 'upcoming');
+      const dueDate = dateStr(b.dueDate, 'Due date', true);
+      const company = `Company: ${p.company}`;
+      // Older clients send one assignee; newer ones send a list of work items.
+      const raw: any[] = Array.isArray(b.works) ? b.works : [{ title: b.title, description: b.description, priority: b.priority, assigneeId: b.assigneeId }];
+      if (!raw.length) throw new HttpError(400, 'Add at least one work item');
+      if (raw.length > 40) throw new HttpError(400, 'At most 40 work items');
+      let everyone: string[] | null = null;
+      const items: NewTask[] = [];
+      for (const [i, w] of raw.entries()) {
+        const row = raw.length > 1 ? ` (work ${i + 1})` : '';
+        const title = str(w.title || (raw.length === 1 ? p.name : ''), `Work name${row}`, { min: 2, max: 200 });
+        const desc = str(w.description, `Work details${row}`, { optional: true, max: 4000 });
+        const base = {
+          title, project: p.name as string, dueDate,
+          description: desc.includes(company) ? desc : [company, desc || (raw.length === 1 ? p.notes : '')].filter(Boolean).join('\n\n'),
+          priority: oneOf(w.priority, 'priority', PRIORITIES, 'medium'),
+        };
+        if (w.assigneeId === 'all') {
+          everyone ??= (await sql`select id from users where role = 'employee' and status = 'active'`).map((e: any) => e.id as string);
+          if (!everyone.length) throw new HttpError(400, 'There are no active employees');
+          for (const eid of everyone) items.push({ ...base, assigneeId: eid });
+        } else items.push({ ...base, assigneeId: uuid(w.assigneeId, `Employee${row}`) });
+      }
+      if (items.length > 200) throw new HttpError(400, 'Too many tasks at once');
+      out = await createTasks(ctx, items, 'upcoming');
       if (!out.tasks.length) throw new HttpError(409, out.skipped[0]?.reason ?? 'No task created');
-      taskId = out.tasks[0].id as string;
     } catch (e) {
       await release();
       throw e;
     }
-    await sql`update upcoming_projects set task_id = ${taskId} where id = ${p.id}`;
-    await audit(ctx, 'upcoming_project.confirm', `${p.name} · ${p.company}`);
+    const taskIds = out.tasks.map((t: any) => t.id as string);
+    await sql`update upcoming_projects set task_id = ${taskIds[0]}, task_ids = ${taskIds}::uuid[] where id = ${p.id}`;
+    await audit(ctx, 'upcoming_project.confirm', `${p.name} · ${p.company}`, { tasks: taskIds.length, skipped: out.skipped.length });
+    const scheduled = await scheduleConfirmedWork(out.tasks as any[], p.name, u.id);
     const drive = await moveFilesToDrive(p.id, u.name);
-    return { project: await loadProject(p.id), taskId, drive };
+    return { project: await loadProject(p.id), taskId: taskIds[0], taskIds, skipped: out.skipped, scheduled, drive };
   });
 
   // Retry moving a confirmed project's held files into the company Drive.

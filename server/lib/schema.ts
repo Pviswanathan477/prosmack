@@ -276,6 +276,8 @@ create table if not exists upcoming_projects (
   confirmed_at timestamptz
 );
 create index if not exists upcoming_projects_status_idx on upcoming_projects (status, created_at desc);
+-- Every task made when the draft was confirmed (one per work item and employee). task_id is the first.
+alter table upcoming_projects add column if not exists task_ids uuid[] not null default '{}';
 
 -- Files for a draft wait here (bytea) and are moved to Google Drive only on confirmation.
 create table if not exists upcoming_project_files (
