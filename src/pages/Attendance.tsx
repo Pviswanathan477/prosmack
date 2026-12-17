@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Pencil, Plus, Sparkles } from 'lucide-react';
 import { api, download } from '../lib/api';
 import { useAuth, useUser } from '../lib/auth';
 import { useAsync } from '../lib/useAsync';
@@ -9,7 +9,8 @@ import { cx, fmtTime, minutesToHM, ymd } from '../lib/format';
 import { Badge, Button, Card, CardHeader, Modal, PageHeader, Select, Spinner } from '../components/ui';
 import { ShiftCard } from '../components/ShiftCard';
 import { ShiftControls } from '../components/ShiftControls';
-import type { AttendanceRecord } from '../../shared/types';
+import { AttendanceEditModal } from '../components/AttendanceEditModal';
+import { canEditAttendance, isTeamLead, type AttendanceRecord } from '../../shared/types';
 
 const MODE_TONE = { office: 'dark', remote: 'blue', field: 'amber' } as const;
 const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -25,12 +26,17 @@ export default function Attendance() {
   const { can } = useAuth();
   const toast = useToast();
   const mgr = user.role !== 'employee';
+  // Admins and Team Leads see the whole team and can correct in/out times.
+  const editor = canEditAttendance(user);
+  const teamLead = isTeamLead(user);
+  const canEditRecord = (r: AttendanceRecord) => editor && !(teamLead && r.userId === user.id);
+  const [editing, setEditing] = useState<AttendanceRecord | 'new' | null>(null);
   const [month, setMonth] = useState(ymd().slice(0, 7));
   const [userId, setUserId] = useState('');
   const [day, setDay] = useState<string | null>(null);
   const [insights, setInsights] = useState<{ insights: string; stats: any[] } | null>(null);
   const [busy, setBusy] = useState(false);
-  const dir = useAsync(() => (mgr ? api<{ users: { id: string; name: string }[] }>('/directory') : Promise.resolve({ users: [] })), [mgr]);
+  const dir = useAsync(() => (editor ? api<{ users: { id: string; name: string }[] }>('/attendance/people') : Promise.resolve({ users: [] })), [editor]);
   const data = useAsync(() => api<{ records: AttendanceRecord[] }>(`/attendance?month=${month}${userId ? `&userId=${userId}` : ''}`), [month, userId]);
 
   const byDay = useMemo(() => {
@@ -70,7 +76,7 @@ export default function Attendance() {
               <button onClick={() => setMonth(shiftMonth(month, 1))} className="flex h-11 w-11 items-center justify-center rounded-xl ring-1 ring-black/10 hover:bg-gallery" aria-label="Next month"><ChevronRight className="h-4 w-4" /></button>
             </div>
             <div className="flex items-center gap-3">
-              {mgr && (
+              {editor && (
                 <Select value={userId} onChange={(e) => setUserId(e.target.value)} className="sm:w-56">
                   <option value="">Whole team</option>
                   {dir.data?.users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
@@ -90,14 +96,14 @@ export default function Attendance() {
                   const people = new Set(recs.map((r) => r.userId)).size;
                   const sunday = new Date(c + 'T00:00:00').getDay() === 0;
                   return (
-                    <button key={c} onClick={() => recs.length && setDay(c)}
+                    <button key={c} onClick={() => (recs.length || (editor && c <= today)) && setDay(c)}
                       className={cx('flex min-h-[64px] flex-col rounded-xl p-1.5 text-left transition sm:min-h-[92px] sm:p-2',
                         recs.length ? 'bg-emerald-50 hover:bg-emerald-100' : sunday ? 'bg-black/[.02]' : 'bg-gallery/70',
                         c === today && 'ring-2 ring-crimson')}>
                       <span className={cx('text-xs font-bold', c === today && 'text-crimson')}>{Number(c.slice(8))}</span>
                       {recs.length > 0 && (
                         <div className="mt-auto space-y-1">
-                          {userId || !mgr ? (
+                          {userId || !editor ? (
                             <span className={cx('hidden rounded px-1 text-[10px] font-semibold capitalize sm:inline-block', recs[0].mode === 'office' ? 'bg-obsidian text-white' : recs[0].mode === 'remote' ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-700')}>{recs[0].mode}</span>
                           ) : <span className="block text-[10px] font-semibold text-emerald-700">{people} present</span>}
                           <span className="block text-[10px] text-obsidian/60 sm:text-[11px]">{(mins / 60).toFixed(1)}h</span>
@@ -131,20 +137,31 @@ export default function Attendance() {
         </div>
       </div>
 
-      <Modal open={!!day} onClose={() => setDay(null)} title={day ? new Date(day + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) : ''}>
+      <Modal open={!!day && !editing} onClose={() => setDay(null)} title={day ? new Date(day + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) : ''}
+        footer={editor && day ? <Button variant="outline" icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add shift</Button> : undefined}>
+        {day && !(byDay.get(day) ?? []).length && <p className="py-3 text-sm text-obsidian/55">No shifts recorded on this day.</p>}
         <ul className="divide-y divide-black/[.05]">
           {(day ? byDay.get(day) ?? [] : []).map((r) => (
             <li key={r.id} className="flex items-center gap-3 py-3">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">{r.userName}</p>
-                <p className="text-xs text-obsidian/55">{fmtTime(r.loginAt)} → {r.logoffAt ? fmtTime(r.logoffAt) : 'on shift'}{r.closedBy === 'auto' ? ' · auto-ended' : r.closedBy === 'admin' ? ' · ended by Admin' : ''}</p>
+                <p className="text-xs text-obsidian/55">{fmtTime(r.loginAt)} → {r.logoffAt ? fmtTime(r.logoffAt) : 'on shift'}{r.closedBy === 'auto' ? ' · auto-ended' : r.closedBy === 'admin' ? ' · ended by Admin' : ''}{r.editedAt ? ` · edited${r.editedByName ? ` by ${r.editedByName}` : ''}` : ''}</p>
               </div>
               <Badge tone={MODE_TONE[r.mode]}>{r.mode}</Badge>
               <span className="w-16 text-right text-sm font-semibold">{minutesToHM(r.durationMinutes)}</span>
+              {canEditRecord(r) && (
+                <button onClick={() => setEditing(r)} aria-label={`Edit ${r.userName ?? 'shift'}`}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-obsidian/60 ring-1 ring-black/10 hover:bg-gallery hover:text-obsidian"><Pencil className="h-4 w-4" /></button>
+              )}
             </li>
           ))}
         </ul>
       </Modal>
+
+      {editing && day && (
+        <AttendanceEditModal record={editing === 'new' ? null : editing} day={day} people={dir.data?.users ?? []}
+          defaultUserId={userId || undefined} onClose={() => setEditing(null)} onSaved={data.reload} />
+      )}
     </>
   );
 }

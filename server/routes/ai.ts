@@ -6,7 +6,7 @@ import { audit } from '../lib/audit.js';
 import { currentMonth, dateIn, weekStartOf, APP_TZ } from '../lib/time.js';
 import { attendanceForMonth } from './attendance.js';
 import { listNews } from '../lib/news.js';
-import { ACTIVE_TASK_STATUSES, MAX_ACTIVE_PROJECTS, DESK_LABELS, type NewsDesk } from '../../shared/types.js';
+import { ACTIVE_TASK_STATUSES, canEditAttendance, MAX_ACTIVE_PROJECTS, DESK_LABELS, type NewsDesk } from '../../shared/types.js';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -212,7 +212,7 @@ Return {"updatedStatus":"one line","progress":${avg},"description":"3–5 senten
   r.post('/ai/attendance-insights', async (ctx) => {
     const u = await requireFeature(ctx, { admin: 'attendance', employee: 'attendance' });
     const month = monthStr(ctx.body.month, currentMonth(u.timezone ?? APP_TZ));
-    const userId = u.role === 'employee' ? u.id : ctx.body.userId ? uuid(ctx.body.userId, 'userId') : null;
+    const userId = !canEditAttendance(u) ? u.id : ctx.body.userId ? uuid(ctx.body.userId, 'userId') : null;
     const recs = (await attendanceForMonth(month, userId)) as any[];
     const per = new Map<string, { name: string; days: Set<string>; minutes: number; modes: Record<string, number>; late: number }>();
     for (const r of recs) {

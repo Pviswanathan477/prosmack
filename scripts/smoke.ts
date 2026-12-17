@@ -86,6 +86,39 @@ check('admin attendance calendar', cal.status === 200 && cal.data.records.length
 const csv = await fetch(BASE + '/attendance/export', { headers: { Cookie: jars.admin } });
 check('attendance CSV export', csv.status === 200 && (csv.headers.get('content-type') || '').includes('text/csv'));
 
+// Attendance corrections: Admins and Team Leads can edit in/out times; regular employees cannot.
+await call('lead', 'POST', '/auth/login', { loginId: `emp2.${stamp}`, password: 'secret12' });
+const recId = cal.data.records.find((r: any) => r.userId === E1)?.id;
+const T0 = Date.now() - 60_000;
+const hAgo = (h: number) => new Date(T0 - h * 3600_000).toISOString();
+const empEdit = await call('emp', 'PATCH', `/attendance/records/${recId}`, { loginAt: hAgo(9), logoffAt: hAgo(1) });
+check('employee cannot edit attendance → 403', empEdit.status === 403, empEdit);
+const empPeople = await call('emp', 'GET', '/attendance/people');
+check('employee cannot list attendance people → 403', empPeople.status === 403, empPeople);
+const leadTeam = await call('lead', 'GET', '/attendance');
+check('team lead sees whole team attendance', leadTeam.status === 200 && leadTeam.data.records.some((r: any) => r.userId === E1), leadTeam.data);
+const leadEdit = await call('lead', 'PATCH', `/attendance/records/${recId}`, { loginAt: hAgo(9), logoffAt: hAgo(1), mode: 'office' });
+check('team lead edits in/out time', leadEdit.status === 200 && leadEdit.data.durationMinutes === 480, leadEdit);
+const edited = (await call('admin', 'GET', `/attendance?userId=${E1}`)).data.records.find((r: any) => r.id === recId);
+check('edit recorded with editor name', edited?.mode === 'office' && edited?.editedByName === 'Ravi Shankar', edited);
+const badEdit = await call('lead', 'PATCH', `/attendance/records/${recId}`, { loginAt: hAgo(2), logoffAt: hAgo(3) });
+check('out before in → 400', badEdit.status === 400, badEdit);
+const futureEdit = await call('admin', 'PATCH', `/attendance/records/${recId}`, { logoffAt: new Date(Date.now() + 3 * 3600_000).toISOString() });
+check('future out time → 400', futureEdit.status === 400, futureEdit);
+const added = await call('admin', 'POST', '/attendance/records', { userId: E1, mode: 'field', loginAt: hAgo(30), logoffAt: hAgo(26) });
+check('admin adds missed shift', added.status === 200 && added.data.durationMinutes === 240, added);
+const overlap = await call('admin', 'POST', '/attendance/records', { userId: E1, mode: 'field', loginAt: hAgo(29), logoffAt: hAgo(27) });
+check('overlapping shift → 409', overlap.status === 409, overlap);
+const adminEdit = await call('admin', 'PATCH', `/attendance/records/${added.data.id}`, { loginAt: hAgo(31) });
+check('admin edits in time', adminEdit.status === 200 && adminEdit.data.durationMinutes === 300, adminEdit);
+await call('lead', 'POST', '/attendance/login', { mode: 'office' });
+const leadOwn = (await call('lead', 'GET', `/attendance?userId=${E2}`)).data.records[0];
+const leadSelf = await call('lead', 'PATCH', `/attendance/records/${leadOwn?.id}`, { loginAt: hAgo(8) });
+check('team lead cannot edit own attendance → 403', leadSelf.status === 403, leadSelf);
+const adminOnLead = await call('admin', 'PATCH', `/attendance/records/${leadOwn?.id}`, { loginAt: hAgo(2) });
+check('admin edits open shift, keeps it open', adminOnLead.status === 200 && adminOnLead.data.durationMinutes === null, adminOnLead);
+await call('lead', 'POST', '/attendance/logoff', {});
+
 const draft = await call('emp', 'POST', '/ai/report-draft', {});
 check('AI report draft', draft.status === 200 && typeof draft.data.description === 'string', draft.data);
 const rep = await call('emp', 'PUT', '/reports/today', { updatedStatus: '=HYPERLINK("x")', progress: 55, description: 'Worked on the landing page mockups.', notes: '', taskIds: [] });

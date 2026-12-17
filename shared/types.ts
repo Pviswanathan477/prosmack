@@ -3,6 +3,16 @@ export type Role = 'developer' | 'admin' | 'employee';
 export type TeamRole = 'member' | 'team_lead' | 'team_manager';
 export type UserStatus = 'active' | 'suspended';
 
+/** Employees whose team role is Team Lead or Team Manager. */
+export function isTeamLead(u: { role: Role; teamRole: TeamRole }): boolean {
+  return u.role === 'employee' && (u.teamRole === 'team_lead' || u.teamRole === 'team_manager');
+}
+
+/** Who can view the whole team's attendance and correct shift records: Admins, Developers, Team Leads/Managers. */
+export function canEditAttendance(u: { role: Role; teamRole: TeamRole }): boolean {
+  return u.role !== 'employee' || isTeamLead(u);
+}
+
 export interface PublicUser {
   id: string;
   loginId: string;
@@ -118,6 +128,9 @@ export interface AttendanceRecord {
   durationMinutes: number | null;
   /** null = employee logged off; 'auto' = daily cut-off; 'admin' = ended by an Admin. */
   closedBy?: 'auto' | 'admin' | null;
+  /** Set when an Admin or Team Lead corrected this record. */
+  editedByName?: string | null;
+  editedAt?: string | null;
 }
 
 export interface ShiftControls {
