@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlarmClock, Bell, CheckCheck, ClipboardCheck, Newspaper, Trash2, UserCheck } from 'lucide-react';
+import { AlarmClock, Bell, CheckCheck, ClipboardCheck, Clapperboard, Newspaper, Trash2, UserCheck } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { cx, timeAgo } from '../lib/format';
 import { Button, Drawer, Empty, Spinner } from './ui';
 import type { AppNotification } from '../../shared/types';
 
-const ICONS: Record<string, typeof Bell> = { reminder: AlarmClock, available: UserCheck, review: ClipboardCheck, task: ClipboardCheck, news: Newspaper };
+const ICONS: Record<string, typeof Bell> = { reminder: AlarmClock, available: UserCheck, review: ClipboardCheck, task: ClipboardCheck, news: Newspaper, fun: Clapperboard };
 
 export function NotificationDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { setUnread } = useAuth();
@@ -44,7 +44,7 @@ export function NotificationDrawer({ open, onClose }: { open: boolean; onClose: 
             return (
               <li key={n.id}>
                 <button onClick={() => openItem(n)} className={cx('flex w-full gap-3 px-4 py-3.5 text-left transition hover:bg-gallery', !n.readAt && 'bg-crimson-50/40')}>
-                  <div className={cx('mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', n.kind === 'reminder' ? 'bg-amber-50 text-amber-600' : n.kind === 'available' ? 'bg-emerald-50 text-emerald-600' : 'bg-gallery text-obsidian')}>
+                  <div className={cx('mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', n.kind === 'reminder' ? 'bg-amber-50 text-amber-600' : n.kind === 'available' ? 'bg-emerald-50 text-emerald-600' : n.kind === 'fun' ? 'bg-violet-50 text-violet-600' : 'bg-gallery text-obsidian')}>
                     <I className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">

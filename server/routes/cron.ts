@@ -5,6 +5,7 @@ import { getBriefing, refreshNews } from '../lib/news.js';
 import { runNoonReminders } from './reports.js';
 import { runKeywordAlerts } from '../lib/alerts.js';
 import { autoCloseShifts } from '../lib/shifts.js';
+import { FUN_SLOTS, runFunDialogue } from '../lib/funDialogues.js';
 
 function assertCron(ctx: Ctx) {
   const secret = process.env.CRON_SECRET;
@@ -45,5 +46,12 @@ export function cronRoutes(r: Router) {
   r.get('/cron/shift-auto-off', async (ctx) => {
     assertCron(ctx);
     return { closed: await autoCloseShifts() };
+  });
+
+  // Comedy dialogue breaks at 10 AM, 12 PM, 3 PM and 6 PM IST (slot = 24h hour).
+  r.get('/cron/fun-dialogue', async (ctx) => {
+    assertCron(ctx);
+    const slot = oneOf(ctx.query.get('slot'), 'slot', FUN_SLOTS);
+    return await runFunDialogue(slot);
   });
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BellRing, BriefcaseBusiness, FileClock, Newspaper, Send, Smartphone } from 'lucide-react';
+import { BellRing, BriefcaseBusiness, Clapperboard, FileClock, Newspaper, Send, Smartphone } from 'lucide-react';
 import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
 import { cx } from '../lib/format';
@@ -10,6 +10,7 @@ const CATS: { key: keyof PushPrefs; label: string; hint: string; icon: typeof Be
   { key: 'work', label: 'Work', hint: 'Tasks assigned, reviews, corrections, schedules, team availability', icon: BriefcaseBusiness },
   { key: 'reports', label: '12 PM reports', hint: 'Report reminders and report submissions', icon: FileClock },
   { key: 'news', label: 'News keyword alerts', hint: 'Breaking headlines for keywords you follow (checked every 15 min)', icon: Newspaper },
+  { key: 'fun', label: 'Comedy breaks', hint: 'A movie or meme dialogue at 10 AM, 12 PM, 3 PM and 6 PM (also in the bell)', icon: Clapperboard },
 ];
 
 /** Turn device notifications on/off and pick categories. `compact` hides the category list. */

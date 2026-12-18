@@ -5,11 +5,12 @@ import { db, type Sql } from './db.js';
  * Web Push (VAPID). Delivers notifications to installed PWAs / browsers on PC and phone,
  * even when the app is closed. Keys come only from server env vars.
  */
-export type PushCategory = 'work' | 'reports' | 'news';
-export const PUSH_CATEGORIES: PushCategory[] = ['work', 'reports', 'news'];
+export type PushCategory = 'work' | 'reports' | 'news' | 'fun';
+export const PUSH_CATEGORIES: PushCategory[] = ['work', 'reports', 'news', 'fun'];
 
 export function categoryOf(kind: string | undefined): PushCategory {
   if (kind === 'news') return 'news';
+  if (kind === 'fun') return 'fun';
   if (kind === 'reminder' || kind === 'report') return 'reports';
   return 'work';
 }
@@ -58,7 +59,7 @@ export async function sendPush(userIds: string[], p: PushPayload, opts: { ignore
     left join notification_prefs np on np.user_id = s.user_id
     where s.user_id in ${sql(ids)}
       and (${!!opts.ignorePrefs} or coalesce(
-        case ${cat} when 'work' then np.work when 'reports' then np.reports else np.news end, true))`;
+        case ${cat} when 'work' then np.work when 'reports' then np.reports when 'fun' then np.fun else np.news end, true))`;
   if (!subs.length) return 0;
   const payload = JSON.stringify({ title: p.title, body: p.body ?? '', url: p.url || '/', tag: p.tag, kind: p.kind ?? 'info' });
   let sent = 0;
@@ -67,7 +68,7 @@ export async function sendPush(userIds: string[], p: PushPayload, opts: { ignore
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
         payload,
-        { TTL: 12 * 60 * 60, urgency: cat === 'news' ? 'normal' : 'high', timeout: 8000 },
+        { TTL: 12 * 60 * 60, urgency: cat === 'news' || cat === 'fun' ? 'normal' : 'high', timeout: 8000 },
       );
       sent++;
       await sql`update push_subscriptions set last_success_at = now() where id = ${s.id}`;

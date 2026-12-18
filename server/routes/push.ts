@@ -6,8 +6,8 @@ import { isAllowedPushEndpoint, pushConfigured, sendPush, vapidPublicKey } from 
 const MAX_DEVICES = 10;
 
 async function prefsFor(userId: string) {
-  const [p] = await db()`select work, reports, news from notification_prefs where user_id = ${userId}`;
-  return { work: p?.work ?? true, reports: p?.reports ?? true, news: p?.news ?? true };
+  const [p] = await db()`select work, reports, news, fun from notification_prefs where user_id = ${userId}`;
+  return { work: p?.work ?? true, reports: p?.reports ?? true, news: p?.news ?? true, fun: p?.fun ?? true };
 }
 
 export function pushRoutes(r: Router) {
@@ -52,9 +52,10 @@ export function pushRoutes(r: Router) {
       work: typeof b.work === 'boolean' ? b.work : cur.work,
       reports: typeof b.reports === 'boolean' ? b.reports : cur.reports,
       news: typeof b.news === 'boolean' ? b.news : cur.news,
+      fun: typeof b.fun === 'boolean' ? b.fun : cur.fun,
     };
-    await db()`insert into notification_prefs (user_id, work, reports, news) values (${u.id}, ${next.work}, ${next.reports}, ${next.news})
-      on conflict (user_id) do update set work = excluded.work, reports = excluded.reports, news = excluded.news, updated_at = now()`;
+    await db()`insert into notification_prefs (user_id, work, reports, news, fun) values (${u.id}, ${next.work}, ${next.reports}, ${next.news}, ${next.fun})
+      on conflict (user_id) do update set work = excluded.work, reports = excluded.reports, news = excluded.news, fun = excluded.fun, updated_at = now()`;
     return { prefs: next };
   });
 
