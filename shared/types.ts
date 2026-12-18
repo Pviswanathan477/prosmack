@@ -216,6 +216,8 @@ export interface CalendarMark {
 export interface CalendarDay { date: string; holidays: CalendarHoliday[]; birthdays: CalendarBirthday[]; marks: CalendarMark[] }
 export interface CalendarMonth {
   month: string; holidays: CalendarHoliday[]; birthdays: CalendarBirthday[]; marks: CalendarMark[];
-  today: CalendarDay; feed: { ok: boolean; fetchedAt: string | null };
+  today: CalendarDay;
+  /** false when the Tamil Nadu holiday list for this month's year hasn't been added yet. */
+  tamilNaduListed: boolean;
 }
 export const MARK_LABEL: Record<MarkKind, string> = { meeting: 'Meeting', project_alert: 'Project alert', reminder: 'Reminder', holiday: 'Company holiday' };
