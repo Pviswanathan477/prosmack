@@ -1,5 +1,7 @@
-import { useMemo, useState } from 'react';
-import { Gift, PartyPopper, Snowflake, Sparkles, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { PartyPopper, Snowflake, Sparkles, X } from 'lucide-react';
+import { celebrateShow } from './FestiveBurst';
+import { FestiveScene, Sleigh } from './FestiveScenes';
 import { cx } from '../lib/format';
 import { festiveMessage, LOOKS, useEffectsOn, type FestivalLook } from '../lib/festive';
 import type { FestivalWindow } from '../../shared/festivals';
@@ -77,30 +79,43 @@ export function FestiveEffects({ festival }: { festival: FestivalWindow }) {
   return on ? <Particles look={LOOKS[festival.style]} /> : null;
 }
 
-/** Greeting card at the top of the dashboard. Can be hidden for the day. */
+/** Greeting card at the top of the dashboard, with an animated scene. Can be hidden for the day. */
 export function FestiveBanner({ festival, name }: { festival: FestivalWindow; name: string }) {
-  const key = `psk_fest_banner_${festival.style}_${new Date().toDateString()}`;
+  const day = new Date().toDateString();
+  const key = `psk_fest_banner_${festival.style}_${day}`;
   const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(key) === '1'; } catch { return false; } });
+  const [fx] = useEffectsOn();
+  // A celebration show the first time someone opens the dashboard each festival day.
+  useEffect(() => {
+    if (hidden || !fx) return;
+    const showKey = `psk_fest_show_${festival.style}_${day}`;
+    try { if (localStorage.getItem(showKey)) return; localStorage.setItem(showKey, '1'); } catch { return; }
+    const t = setTimeout(celebrateShow, 600);
+    return () => clearTimeout(t);
+  }, [hidden, fx, festival.style, day]);
   if (hidden) return null;
   const look = LOOKS[festival.style];
   const { title, sub } = festiveMessage(festival);
   const first = name.split(' ')[0];
   return (
-    <div className={cx('relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br p-5 text-white shadow-card sm:p-6', look.banner)}>
+    <div className={cx('relative mb-6 min-h-[168px] overflow-hidden rounded-3xl bg-gradient-to-br p-5 text-white shadow-card sm:p-6', look.banner)}>
       <Lights look={look} className="absolute inset-x-4 top-0" count={22} />
       <Particles look={look} count={14} contained />
-      <div aria-hidden className="pointer-events-none absolute -bottom-6 right-4 select-none text-[120px] leading-none opacity-20">{look.emoji}</div>
-      <div className="relative flex items-start gap-4 pt-2">
-        <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 sm:flex"><Gift className={cx('h-6 w-6', look.accent)} /></span>
+      {festival.style === 'christmas' && <Sleigh />}
+      <FestiveScene style={festival.style} className="absolute bottom-0 right-2 h-[120px] w-[150px] opacity-60 sm:right-10 sm:h-[160px] sm:w-[200px] sm:opacity-100" />
+      <div className="relative flex items-start gap-4 pt-2 sm:pr-56">
         <div className="min-w-0 flex-1">
-          <p className={cx('text-[11px] font-bold uppercase tracking-[.25em]', look.accent)}>
+          <p className={cx('psk-pop text-[11px] font-bold uppercase tracking-[.25em]', look.accent)}>
             {festival.name}{festival.tamil ? ` · ${festival.tamil}` : ''} · {first} {look.emoji}
           </p>
-          <h2 className="mt-1 font-serif text-2xl font-bold sm:text-3xl">{title}</h2>
-          <p className="mt-1 max-w-2xl text-sm text-white/80">{sub}</p>
+          <h2 className="psk-pop mt-1 font-serif text-2xl font-bold sm:text-3xl" style={{ animationDelay: '.1s' }}>{title}</h2>
+          <p className="psk-pop mt-1 max-w-xl text-sm text-white/80" style={{ animationDelay: '.2s' }}>{sub}</p>
+          <button onClick={celebrateShow} className="psk-pop mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white/15 px-4 text-sm font-semibold ring-1 ring-white/25 backdrop-blur transition hover:scale-105 hover:bg-white/25 active:scale-95" style={{ animationDelay: '.3s' }}>
+            <PartyPopper className="h-4 w-4" /> Celebrate
+          </button>
         </div>
         <button onClick={() => { try { localStorage.setItem(key, '1'); } catch { /* ignore */ } setHidden(true); }}
-          aria-label="Hide for today" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white/60 hover:bg-white/10 hover:text-white">
+          aria-label="Hide for today" className="absolute right-0 top-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white/60 hover:bg-white/10 hover:text-white">
           <X className="h-4 w-4" />
         </button>
       </div>

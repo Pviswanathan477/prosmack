@@ -3,6 +3,8 @@ import { UpdateBanner } from './UpdateBanner';
 import { PushPrompt } from './PushPrompt';
 import { EffectsToggle, FestiveBanner, FestiveEffects, Lights, SantaHat } from './Festive';
 import { currentFestival, LOOKS } from '../lib/festive';
+import { FestiveBurst } from './FestiveBurst';
+import { Hangers } from './FestiveScenes';
 import { BirthdayPrompt } from './BirthdayPrompt';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -196,12 +198,13 @@ export function Layout({ children }: { children: ReactNode }) {
               )}
             </div>
           </div>
-          {look && <div aria-hidden className="h-[3px] w-full" style={{ background: look.ribbon }} />}
+          {fest && look && <div aria-hidden className="relative h-[3px] w-full" style={{ background: look.ribbon }}><Hangers style={fest.style} /></div>}
         </header>
         <main className="mx-auto max-w-[1400px] px-4 py-6 pb-24 sm:px-6 sm:py-8"><UpdateBanner /><PushPrompt />{user.role !== 'developer' && !user.mustChangePassword && <BirthdayPrompt />}{fest && loc.pathname === '/crm' && <FestiveBanner festival={fest} name={user.name} />}{children}</main>
       </div>
 
       {fest && <FestiveEffects festival={fest} />}
+      {fest && <FestiveBurst festival={fest} />}
       <NotificationDrawer open={bellOpen} onClose={() => setBellOpen(false)} />
       {f('copilot', 'copilot') && <CopilotDrawer open={copilotOpen} onClose={() => setCopilotOpen(false)} workspace={isNews ? 'newsroom' : 'crm'} />}
     </div>

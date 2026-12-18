@@ -6,6 +6,8 @@ import { useAuth } from '../lib/auth';
 import { Logo } from '../components/Layout';
 import { Button } from '../components/ui';
 import { FestiveEffects, Lights } from '../components/Festive';
+import { FestiveBurst } from '../components/FestiveBurst';
+import { FestiveScene } from '../components/FestiveScenes';
 import { currentFestival, festivalHello, LOOKS } from '../lib/festive';
 import type { FeatureFlags, PublicUser } from '../../shared/types';
 
@@ -32,12 +34,14 @@ export default function Login() {
     <div className="grid min-h-screen bg-white lg:grid-cols-[1.1fr_1fr]">
       {/* Editorial panel */}
       {fest && <FestiveEffects festival={fest} />}
+      {fest && <FestiveBurst festival={fest} />}
       <section className={cx('relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col', look ? cx('bg-gradient-to-br', look.panel) : 'bg-obsidian')}>
         {look && <Lights look={look} className="absolute inset-x-6 top-0" count={26} />}
         <div className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-crimson/25 blur-[120px]" />
         {look && <div className={cx('pointer-events-none absolute -bottom-40 -left-40 h-[460px] w-[460px] rounded-full blur-[120px]', look.glow)} />}
         <div className="pointer-events-none absolute inset-0 opacity-[.06]" style={{ backgroundImage: 'linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)', backgroundSize: '48px 48px' }} />
         <Logo light className="relative h-14" />
+        {fest && <FestiveScene style={fest.style} className="absolute right-10 top-20 h-[220px] w-[275px]" />}
         <div className="relative mt-auto max-w-xl">
           <p className={cx('mb-4 text-[11px] font-bold uppercase tracking-[.3em]', look ? look.accent : 'text-crimson')}>{fest && look ? `${look.emoji} ${fest.name} greetings · Office CRM` : 'Office CRM · Intelligence Newsroom'}</p>
           <h1 className="font-serif text-5xl font-bold leading-[1.05]">{look ? <>{look.headline[0]}<br />{look.headline[1]}</> : <>Run the office.<br />Read the room.</>}</h1>
