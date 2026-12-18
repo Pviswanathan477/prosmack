@@ -5,8 +5,8 @@ import { cx } from '../lib/format';
 import { useAuth } from '../lib/auth';
 import { Logo } from '../components/Layout';
 import { Button } from '../components/ui';
-import { Lights, SeasonalSnow } from '../components/Christmas';
-import { isChristmasSeason } from '../lib/festive';
+import { FestiveEffects, Lights } from '../components/Festive';
+import { currentFestival, festivalHello, LOOKS } from '../lib/festive';
 import type { FeatureFlags, PublicUser } from '../../shared/types';
 
 export default function Login() {
@@ -16,7 +16,8 @@ export default function Login() {
   const [show, setShow] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const xmas = isChristmasSeason();
+  const fest = currentFestival();
+  const look = fest ? LOOKS[fest.style] : null;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,16 +31,16 @@ export default function Login() {
   return (
     <div className="grid min-h-screen bg-white lg:grid-cols-[1.1fr_1fr]">
       {/* Editorial panel */}
-      {xmas && <SeasonalSnow />}
-      <section className={cx('relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col', xmas ? 'bg-gradient-to-br from-obsidian via-obsidian to-[#0B2A1A]' : 'bg-obsidian')}>
-        {xmas && <Lights className="absolute inset-x-6 top-0" count={26} />}
+      {fest && <FestiveEffects festival={fest} />}
+      <section className={cx('relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col', look ? cx('bg-gradient-to-br', look.panel) : 'bg-obsidian')}>
+        {look && <Lights look={look} className="absolute inset-x-6 top-0" count={26} />}
         <div className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-crimson/25 blur-[120px]" />
-        {xmas && <div className="pointer-events-none absolute -bottom-40 -left-40 h-[460px] w-[460px] rounded-full bg-pine/50 blur-[120px]" />}
+        {look && <div className={cx('pointer-events-none absolute -bottom-40 -left-40 h-[460px] w-[460px] rounded-full blur-[120px]', look.glow)} />}
         <div className="pointer-events-none absolute inset-0 opacity-[.06]" style={{ backgroundImage: 'linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)', backgroundSize: '48px 48px' }} />
         <Logo light className="relative h-14" />
         <div className="relative mt-auto max-w-xl">
-          <p className={cx('mb-4 text-[11px] font-bold uppercase tracking-[.3em]', xmas ? 'text-gold' : 'text-crimson')}>{xmas ? '🎄 Season’s greetings · Office CRM' : 'Office CRM · Intelligence Newsroom'}</p>
-          <h1 className="font-serif text-5xl font-bold leading-[1.05]">{xmas ? <>Run the office.<br />Ring the bells.</> : <>Run the office.<br />Read the room.</>}</h1>
+          <p className={cx('mb-4 text-[11px] font-bold uppercase tracking-[.3em]', look ? look.accent : 'text-crimson')}>{fest && look ? `${look.emoji} ${fest.name} greetings · Office CRM` : 'Office CRM · Intelligence Newsroom'}</p>
+          <h1 className="font-serif text-5xl font-bold leading-[1.05]">{look ? <>{look.headline[0]}<br />{look.headline[1]}</> : <>Run the office.<br />Read the room.</>}</h1>
           <p className="mt-5 text-lg leading-relaxed text-white/60">Tasks, shifts, schedules and 12 PM reports alongside a bilingual newsroom that tells you why the news matters to your business.</p>
           <div className="mt-10 grid grid-cols-3 gap-4">
             {[{ i: ShieldCheck, t: 'Role-based access' }, { i: Newspaper, t: '6 live news desks' }, { i: Sparkles, t: 'AI Copilot' }].map(({ i: I, t }) => (
@@ -56,7 +57,7 @@ export default function Login() {
       <section className="flex flex-col justify-center px-6 py-10 sm:px-12">
         <div className="mx-auto w-full max-w-sm">
           <div className="mb-10 lg:hidden"><Logo className="h-12" /></div>
-          <p className="text-[11px] font-bold uppercase tracking-[.25em] text-crimson">{xmas ? 'Merry Christmas & welcome back 🎅' : 'Welcome back'}</p>
+          <p className="text-[11px] font-bold uppercase tracking-[.25em] text-crimson">{fest && look ? `${festivalHello(fest)} & welcome back ${look.emoji}` : 'Welcome back'}</p>
           <h2 className="mt-2 font-serif text-3xl font-bold text-obsidian">Sign in to Prosmack</h2>
           <p className="mt-2 text-sm text-obsidian/55">One sign-in for Developers, Admins and Employees — you'll be routed to your workspace automatically.</p>
           <form onSubmit={submit} className="mt-8 space-y-4">

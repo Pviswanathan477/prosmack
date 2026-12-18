@@ -23,11 +23,19 @@
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-/* ---------- Christmas season ---------- */
+/* ---------- Festival themes ---------- */
 .psk-flake {
-  position: absolute; top: -12px; border-radius: 9999px; background: #fff;
-  box-shadow: 0 0 6px rgba(255,255,255,.9), 0 0 1px rgba(13,14,18,.25);
+  position: absolute; top: -12px; border-radius: 9999px;
   animation-name: psk-snowfall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+.psk-flake.psk-snow { box-shadow: 0 0 6px rgba(255,255,255,.9), 0 0 1px rgba(13,14,18,.25); }
+.psk-flake.psk-confetti { border-radius: 2px; animation-name: psk-tumble; }
+.psk-flake.psk-petals { border-radius: 70% 0 70% 0; animation-name: psk-tumble; }
+.psk-flake.psk-sparks { box-shadow: 0 0 8px 2px currentColor; }
+@keyframes psk-tumble {
+  0% { transform: translate3d(0, -10px, 0) rotate(0deg); }
+  50% { transform: translate3d(var(--drift), 50vh, 0) rotate(260deg); }
+  100% { transform: translate3d(0, 105vh, 0) rotate(520deg); }
 }
 @keyframes psk-snowfall {
   0% { transform: translate3d(0, -10px, 0); }
@@ -41,4 +49,4 @@
 }
 @keyframes psk-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .psk-candy { background: repeating-linear-gradient(180deg, #E10613 0 5px, #fff 5px 9px); }
-@media (prefers-reduced-motion: reduce) { .psk-snow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .psk-fx { display: none; } }

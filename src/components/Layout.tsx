@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { UpdateBanner } from './UpdateBanner';
 import { PushPrompt } from './PushPrompt';
-import { ChristmasBanner, Lights, SantaHat, SeasonalSnow, SnowToggle } from './Christmas';
-import { isChristmasSeason } from '../lib/festive';
+import { EffectsToggle, FestiveBanner, FestiveEffects, Lights, SantaHat } from './Festive';
+import { currentFestival, LOOKS } from '../lib/festive';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell, Briefcase, CalendarDays, FileCheck2, ChevronsLeft, ChevronsRight, ClipboardList, Clock, FolderOpen, LayoutDashboard, Lightbulb, LogOut,
@@ -19,7 +19,7 @@ import type { AdminFeature, EmployeeFeature } from '../../shared/types';
 interface NavItem { to: string; label: string; icon: typeof Bell; show: boolean; end?: boolean }
 
 export function Logo({ light, compact, className }: { light?: boolean; compact?: boolean; className?: string }) {
-  const xmas = isChristmasSeason();
+  const xmas = currentFestival()?.style === 'christmas';
   if (compact) {
     return (
       <div className={cx('relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-[0_6px_20px_-8px_rgba(225,6,19,.6)]', className)}>
@@ -54,7 +54,10 @@ export function Layout({ children }: { children: ReactNode }) {
   const isNews = loc.pathname.startsWith('/newsroom');
   const f = (admin?: AdminFeature, employee?: EmployeeFeature) => can({ admin, employee });
   const mgr = user.role !== 'employee';
-  const xmas = isChristmasSeason();
+  // Festival look only during a festival window (shared/festivals.ts); normal theme otherwise.
+  const fest = currentFestival();
+  const look = fest ? LOOKS[fest.style] : null;
+  const xmas = fest?.style === 'christmas';
 
   useEffect(() => { setMobileOpen(false); setMenuOpen(false); }, [loc.pathname]);
   useEffect(() => { try { localStorage.setItem('psk_sidebar', collapsed ? '1' : '0'); } catch { /* ignore */ } }, [collapsed]);
@@ -107,8 +110,8 @@ export function Layout({ children }: { children: ReactNode }) {
   ));
 
   const sidebar = (compact: boolean) => (
-    <div className={cx('relative flex h-full flex-col', xmas ? 'bg-gradient-to-b from-obsidian via-obsidian to-[#0B2A1A]' : 'bg-obsidian')}>
-      {xmas && <Lights className="absolute inset-x-2 top-0" count={compact ? 5 : 14} />}
+    <div className={cx('relative flex h-full flex-col', look ? cx('bg-gradient-to-b', look.panel) : 'bg-obsidian')}>
+      {look && <Lights look={look} className="absolute inset-x-2 top-0" count={compact ? 5 : 14} />}
       <div className={cx('flex h-16 items-center px-4', compact ? 'justify-center' : 'justify-between')}>
         <Logo light compact={compact} className={compact ? undefined : "h-8"} />
         <IconButton label="Close menu" className="text-white/60 hover:bg-white/10 hover:text-white lg:hidden" onClick={() => setMobileOpen(false)}><X className="h-5 w-5" /></IconButton>
@@ -124,7 +127,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </nav>
       <div className="border-t border-white/[.08] p-3">
-        {xmas && !compact && <p className="mb-1 px-2 text-[11px] font-semibold text-gold/80">🎄 Season’s greetings from Prosmack</p>}
+        {fest && look && !compact && <p className={cx('mb-1 truncate px-2 text-[11px] font-semibold', look.accent)}>{look.emoji} {fest.name} greetings from Prosmack</p>}
         <div className={cx('flex items-center gap-3 rounded-xl p-2', compact && 'justify-center')}>
           <Avatar name={user.name} size={34} dark />
           {!compact && (
@@ -163,7 +166,7 @@ export function Layout({ children }: { children: ReactNode }) {
               )}
             </div>
             <div className="flex-1" />
-            {xmas && <SnowToggle />}
+            {fest && <EffectsToggle festival={fest} />}
             {f('copilot', 'copilot') && (
               <button onClick={() => setCopilotOpen(true)} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-obsidian px-3 text-sm font-semibold text-white hover:bg-obsidian-700 sm:px-4">
                 <Sparkles className="h-4 w-4 text-crimson" /><span className="hidden sm:inline">Copilot</span>
@@ -192,12 +195,12 @@ export function Layout({ children }: { children: ReactNode }) {
               )}
             </div>
           </div>
-          {xmas && <div aria-hidden className="h-[3px] w-full bg-[repeating-linear-gradient(90deg,#E10613_0_14px,#fff_14px_20px,#166534_20px_34px,#fff_34px_40px)]" />}
+          {look && <div aria-hidden className="h-[3px] w-full" style={{ background: look.ribbon }} />}
         </header>
-        <main className="mx-auto max-w-[1400px] px-4 py-6 pb-24 sm:px-6 sm:py-8"><UpdateBanner /><PushPrompt />{xmas && loc.pathname === '/crm' && <ChristmasBanner name={user.name} />}{children}</main>
+        <main className="mx-auto max-w-[1400px] px-4 py-6 pb-24 sm:px-6 sm:py-8"><UpdateBanner /><PushPrompt />{fest && loc.pathname === '/crm' && <FestiveBanner festival={fest} name={user.name} />}{children}</main>
       </div>
 
-      {xmas && <SeasonalSnow />}
+      {fest && <FestiveEffects festival={fest} />}
       <NotificationDrawer open={bellOpen} onClose={() => setBellOpen(false)} />
       {f('copilot', 'copilot') && <CopilotDrawer open={copilotOpen} onClose={() => setCopilotOpen(false)} workspace={isNews ? 'newsroom' : 'crm'} />}
     </div>
