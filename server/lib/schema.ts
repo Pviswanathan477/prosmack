@@ -313,6 +313,21 @@ create table if not exists push_subscriptions (
 );
 create index if not exists push_subscriptions_user_idx on push_subscriptions (user_id);
 
+-- Calendar: employee birthdays (set by the Developer) and dates anyone can mark.
+alter table users add column if not exists birth_date date;
+create table if not exists calendar_marks (
+  id uuid primary key default gen_random_uuid(),
+  mark_date date not null,
+  title text not null,
+  kind text not null default 'meeting' check (kind in ('meeting','project_alert','reminder','holiday')),
+  mark_time text,
+  notes text not null default '',
+  visibility text not null default 'everyone' check (visibility in ('everyone','me')),
+  created_by uuid not null references users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index if not exists calendar_marks_date_idx on calendar_marks (mark_date);
+
 -- Which notification categories a user wants pushed to their devices (in-app bell always gets everything).
 create table if not exists notification_prefs (
   user_id uuid primary key references users(id) on delete cascade,

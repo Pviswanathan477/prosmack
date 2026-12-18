@@ -309,6 +309,22 @@ export function attendanceRoutes(r: Router) {
     return { id: row.id, workDate: row.workDate, durationMinutes: row.durationMinutes };
   });
 
+  // Admins and Developers can delete an attendance record.
+  r.delete('/attendance/records/:id', async (ctx) => {
+    const u = await requireFeature(ctx, ATTENDANCE);
+    if (u.role !== 'admin' && u.role !== 'developer') throw new HttpError(403, 'Only Admins and Developers can delete attendance', 'FORBIDDEN');
+    const id = uuid(ctx.params.id, 'id');
+    const [row] = await db()`delete from attendance a using users t where a.id = ${id} and t.id = a.user_id
+      returning a.user_id, a.work_date, a.mode, a.login_at, a.logoff_at, t.timezone`;
+    if (!row) throw new HttpError(404, 'Attendance record not found');
+    if (row.userId !== u.id) {
+      await notify([row.userId], { title: 'A shift was removed from your attendance', kind: 'info', link: '/attendance',
+        body: `${u.name} deleted your shift ${fmtLocal(row.loginAt, row.timezone)} → ${fmtLocal(row.logoffAt, row.timezone)}.` }).catch(() => 0);
+    }
+    await audit(ctx, 'attendance.delete', id, { userId: row.userId, workDate: row.workDate, mode: row.mode, loginAt: row.loginAt, logoffAt: row.logoffAt });
+    return { ok: true };
+  });
+
   // Read a Google Sheets link or uploaded .xlsx/.csv with AI and return a preview. Nothing is saved.
   r.post('/attendance/import/preview', async (ctx) => {
     const u = await requireAttendanceEditor(ctx);

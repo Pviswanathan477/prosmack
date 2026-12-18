@@ -203,3 +203,19 @@ export interface Briefing {
   content: string;
   createdAt: string;
 }
+
+// ── Calendar (holidays, birthdays, marked dates) ──────────────────────────
+export type HolidayKind = 'weekend' | 'govt' | 'festival' | 'company';
+export interface CalendarHoliday { date: string; name: string; kind: HolidayKind; source: string }
+export interface CalendarBirthday { userId: string; name: string; date: string }
+export type MarkKind = 'meeting' | 'project_alert' | 'reminder' | 'holiday';
+export interface CalendarMark {
+  id: string; date: string; title: string; kind: MarkKind; time: string | null; notes: string;
+  visibility: 'everyone' | 'me'; createdBy: string; createdByName: string; mine: boolean;
+}
+export interface CalendarDay { date: string; holidays: CalendarHoliday[]; birthdays: CalendarBirthday[]; marks: CalendarMark[] }
+export interface CalendarMonth {
+  month: string; holidays: CalendarHoliday[]; birthdays: CalendarBirthday[]; marks: CalendarMark[];
+  today: CalendarDay; feed: { ok: boolean; fetchedAt: string | null };
+}
+export const MARK_LABEL: Record<MarkKind, string> = { meeting: 'Meeting', project_alert: 'Project alert', reminder: 'Reminder', holiday: 'Company holiday' };
