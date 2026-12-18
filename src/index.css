@@ -50,3 +50,39 @@
 @keyframes psk-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .psk-candy { background: repeating-linear-gradient(180deg, #E10613 0 5px, #fff 5px 9px); }
 @media (prefers-reduced-motion: reduce) { .psk-fx { display: none; } }
+
+/* Festival scene animations */
+.psk-sway { animation: psk-sway 4s ease-in-out infinite; transform-box: view-box; }
+@keyframes psk-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+.psk-swing { animation: psk-swing 3s ease-in-out infinite; transform-box: view-box; }
+@keyframes psk-swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.psk-blink { animation: psk-twinkle 1.4s ease-in-out infinite; }
+.psk-glow { animation: psk-glow 2.4s ease-in-out infinite; transform-box: view-box; }
+@keyframes psk-glow { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px #FDE047); } 50% { transform: scale(1.12); filter: drop-shadow(0 0 10px #FDE047); } }
+.psk-pulse { animation: psk-pulse 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes psk-pulse { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
+.psk-march { animation: psk-march 1s linear infinite; }
+@keyframes psk-march { to { stroke-dashoffset: -14; } }
+.psk-flame { animation: psk-flame .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes psk-flame { from { transform: scale(1, 1) skewX(-4deg); } to { transform: scale(.88, 1.15) skewX(5deg); } }
+.psk-steam { animation: psk-steam 2.4s ease-out infinite; }
+@keyframes psk-steam { 0% { opacity: 0; transform: translateY(10px); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-14px); } }
+.psk-bubble { animation: psk-bubble 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center bottom; }
+@keyframes psk-bubble { from { transform: translateY(2px) scale(.8); } to { transform: translateY(-8px) scale(1.15); } }
+.psk-drip { animation: psk-drip 2.4s ease-in-out infinite; }
+@keyframes psk-drip { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+.psk-burst { animation: psk-burst 3s ease-out infinite; transform-box: fill-box; transform-origin: center; opacity: 0; }
+@keyframes psk-burst { 0%, 30% { opacity: 0; transform: scale(.1); } 38% { opacity: 1; } 70% { opacity: 0; transform: scale(1.15); } 100% { opacity: 0; } }
+.psk-rocket { animation: psk-rocket 3s ease-in infinite; stroke-dasharray: 12 200; stroke-dashoffset: 0; opacity: 0; }
+@keyframes psk-rocket { 0% { opacity: 1; stroke-dashoffset: 0; } 30% { opacity: 1; stroke-dashoffset: -130; } 31%, 100% { opacity: 0; stroke-dashoffset: -130; } }
+.psk-shimmer { background: linear-gradient(90deg, #F5B700 20%, #fff 40%, #F5B700 60%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: psk-shimmer 2.5s linear infinite; }
+@keyframes psk-shimmer { to { background-position: -200% 0; } }
+.psk-rise { animation: psk-rise 6s ease-in-out infinite; }
+@keyframes psk-rise { 0%, 100% { transform: translateY(4px); } 50% { transform: translateY(-12px); } }
+.psk-wave { animation: psk-wave 1.6s ease-in-out infinite; }
+@keyframes psk-wave { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(3px); } }
+.psk-fly { animation: psk-fly 14s linear infinite; }
+@keyframes psk-fly { 0% { transform: translate(-180px, 30px) rotate(-6deg); } 45% { transform: translate(110vw, -10px) rotate(-6deg); } 100% { transform: translate(110vw, -10px); } }
+.psk-gallop { animation: psk-wave .5s ease-in-out infinite; }
+.psk-pop { animation: psk-pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes psk-pop { from { opacity: 0; transform: scale(.6) translateY(8px); } to { opacity: 1; transform: none; } }
