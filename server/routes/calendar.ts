@@ -45,7 +45,7 @@ export function calendarRoutes(r: Router) {
     const month = monthStr(ctx.query.get('month'), currentMonth(u.timezone));
     const { start, end } = monthRange(month);
     const today = dateIn(u.timezone);
-    const [{ holidays, feed }, birthdays, marks] = await Promise.all([holidaysBetween(start, end), birthdaysBetween(start, end), marksBetween(u, start, end)]);
+    const [{ holidays, listed }, birthdays, marks] = await Promise.all([holidaysBetween(start, end), birthdaysBetween(start, end), marksBetween(u, start, end)]);
     const company: Holiday[] = (marks as any[]).filter((m) => m.kind === 'holiday').map((m) => ({ date: m.date, name: m.title, kind: 'company', source: 'Company' }));
     let todayInfo;
     if (today >= start && today <= end) {
@@ -56,7 +56,7 @@ export function calendarRoutes(r: Router) {
       todayInfo = { date: today, holidays: [...t.holidays, ...(m as any[]).filter((x) => x.kind === 'holiday').map((x) => ({ date: x.date, name: x.title, kind: 'company', source: 'Company' }))],
         birthdays: b, marks: (m as any[]).filter((x) => x.kind !== 'holiday') };
     }
-    return { month, holidays: [...holidays, ...company].sort((a, b) => a.date.localeCompare(b.date)), birthdays, marks, today: todayInfo, feed };
+    return { month, holidays: [...holidays, ...company].sort((a, b) => a.date.localeCompare(b.date)), birthdays, marks, today: todayInfo, tamilNaduListed: listed };
   });
 
   // Anyone can mark a date (meeting, project alert, reminder) for themselves or for everyone.

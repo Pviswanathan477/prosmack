@@ -9,9 +9,9 @@ import { MARK_LABEL, type CalendarDay, type CalendarHoliday, type CalendarMark, 
 
 export const HOLIDAY_STYLE: Record<CalendarHoliday['kind'], { label: string; chip: string; tone: 'red' | 'amber' | 'violet' | 'gray' }> = {
   weekend: { label: 'Weekend', chip: 'bg-crimson-50 text-crimson', tone: 'red' },
-  govt: { label: 'Govt holiday', chip: 'bg-crimson text-white', tone: 'red' },
+  govt: { label: 'Public holiday', chip: 'bg-crimson text-white', tone: 'red' },
   company: { label: 'Company holiday', chip: 'bg-violet-100 text-violet-700', tone: 'violet' },
-  festival: { label: 'Festival', chip: 'bg-amber-100 text-amber-800', tone: 'amber' },
+  festival: { label: 'Bank-only holiday', chip: 'bg-amber-100 text-amber-800', tone: 'amber' },
 };
 export const MARK_STYLE: Record<MarkKind, { chip: string; tone: 'blue' | 'red' | 'gray' | 'violet' }> = {
   meeting: { chip: 'bg-sky-100 text-sky-700', tone: 'blue' },

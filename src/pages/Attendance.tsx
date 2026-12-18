@@ -162,12 +162,12 @@ export default function Attendance() {
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-[11px] text-obsidian/60">
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-emerald-200" />Present</span>
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-crimson-50 ring-1 ring-crimson/30" />Sunday / Govt holiday (leave)</span>
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-amber-100" />Festival</span>
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-crimson-50 ring-1 ring-crimson/30" />Sunday / TN Govt holiday (leave)</span>
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-amber-100" />Bank-only holiday</span>
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-sky-100" />Meeting</span>
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-orange-100" />Project alert</span>
                 <span className="flex items-center gap-1.5"><Cake className="h-3 w-3 text-pink-600" />Birthday</span>
-                {cal.data && <span className="ml-auto">{leaveDays} holiday{leaveDays === 1 ? '' : 's'} this month{!cal.data.feed.ok && ' · online holiday calendar unavailable, using the DoPT list'}</span>}
+                {cal.data && <span className="ml-auto">{leaveDays} holiday{leaveDays === 1 ? '' : 's'} this month{!cal.data.tamilNaduListed && ` · Tamil Nadu holiday list for ${month.slice(0, 4)} not added yet`}</span>}
               </div>
             </div>
           )}
