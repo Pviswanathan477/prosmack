@@ -5,6 +5,7 @@ import { clearSessionCookie, getFeatures, requireUser, setSessionCookie, toPubli
 import { audit } from '../lib/audit.js';
 import { checkNoonReminderFor } from './reports.js';
 import { aiModelName, aiProvider } from '../lib/ai.js';
+import { runFestivalGreetings } from '../lib/festivals.js';
 
 export function authRoutes(r: Router) {
   r.post('/auth/login', async (ctx) => {
@@ -49,6 +50,7 @@ export function authRoutes(r: Router) {
     const u = requireUser(ctx);
     const sql = db();
     if (u.role === 'employee') await checkNoonReminderFor(u.id).catch(() => {});
+    await runFestivalGreetings({ throttle: true }).catch(() => 0);
     const [{ unread }] = await sql`select count(*)::int as unread from notifications where user_id = ${u.id} and read_at is null`;
     const { sessionVersion, ...pub } = u;
     void sessionVersion;
