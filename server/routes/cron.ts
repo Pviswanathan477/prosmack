@@ -5,6 +5,7 @@ import { getBriefing, refreshNews } from '../lib/news.js';
 import { runNoonReminders } from './reports.js';
 import { runKeywordAlerts } from '../lib/alerts.js';
 import { autoCloseShifts } from '../lib/shifts.js';
+import { runFestivalGreetings } from '../lib/festivals.js';
 
 function assertCron(ctx: Ctx) {
   const secret = process.env.CRON_SECRET;
@@ -24,7 +25,8 @@ export function cronRoutes(r: Router) {
       await refreshNews(lang, true).catch(() => {});
       out[lang] = !!(await getBriefing(slot, lang, { generate: true }).catch(() => null));
     }
-    return { slot, generated: out };
+    const festival = await runFestivalGreetings().catch(() => 0);
+    return { slot, generated: out, festival };
   });
 
   // Keyword news alerts → bell + device push. Call every ~15 minutes (see .github/workflows/alerts.yml).
@@ -33,12 +35,19 @@ export function cronRoutes(r: Router) {
     await Promise.all((['en', 'ta'] as const).map((l) => refreshNews(l).catch(() => null)));
     const alerts = await runKeywordAlerts();
     await db()`insert into news_meta (key, fetched_at) values ('alerts:last_run', now()) on conflict (key) do update set fetched_at = now()`;
-    return { alerts };
+    const festival = await runFestivalGreetings().catch(() => 0);
+    return { alerts, festival };
   });
 
   r.get('/cron/noon-reminders', async (ctx) => {
     assertCron(ctx);
-    return { sent: await runNoonReminders() };
+    return { sent: await runNoonReminders(), festival: await runFestivalGreetings().catch(() => 0) };
+  });
+
+  // Festival / holiday greetings to everyone (also runs from the other cron jobs and on app open).
+  r.get('/cron/festival-greetings', async (ctx) => {
+    assertCron(ctx);
+    return { sent: await runFestivalGreetings() };
   });
 
   // Daily shift auto-off (default 6 PM). Request paths also close due shifts lazily.

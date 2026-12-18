@@ -94,6 +94,25 @@ export function calendarRoutes(r: Router) {
     return { ok: true };
   });
 
+  // Everyone except Developers is asked for their own birthday until they give it.
+  // Once saved, only a Developer can change it.
+  r.get('/calendar/my-birthday', async (ctx) => {
+    const u = requireUser(ctx);
+    const [row] = await db()`select birth_date from users where id = ${u.id}`;
+    return { birthDate: row?.birthDate ?? null, ask: u.role !== 'developer' && !row?.birthDate };
+  });
+
+  r.put('/calendar/my-birthday', async (ctx) => {
+    const u = requireUser(ctx);
+    const birth = dateStr(ctx.body.birthDate, 'birthDate')!;
+    if (birth > dateIn(u.timezone)) throw new HttpError(400, 'Birthday cannot be in the future');
+    if (birth < '1930-01-01') throw new HttpError(400, 'Please check the year');
+    const [row] = await db()`update users set birth_date = ${birth}, updated_at = now() where id = ${u.id} and birth_date is null returning id`;
+    if (!row) throw new HttpError(409, 'Your birthday is already saved. Ask the Developer to change it.');
+    await audit(ctx, 'user.birthday.self', u.id);
+    return { ok: true };
+  });
+
   // Developer: set employees' birthdays.
   r.get('/calendar/birthdays', async (ctx) => {
     requireRole(ctx, 'developer');
