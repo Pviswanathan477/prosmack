@@ -1,7 +1,9 @@
-import { forwardRef, useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useEffect, useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { cx, initials } from '../lib/format';
 import type { TaskStatus } from '../../shared/types';
+import { currentFestival, LOOKS } from '../lib/festive';
+import { Character, pickIndex } from './FestiveCharacters';
 
 type Variant = 'primary' | 'dark' | 'ghost' | 'outline' | 'danger';
 export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; loading?: boolean; size?: 'sm' | 'md'; icon?: ReactNode }>(
@@ -35,8 +37,21 @@ export function IconButton({ label, className, children, ...rest }: ButtonHTMLAt
   );
 }
 
-export function Card({ className, children, ...rest }: { className?: string; children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx('rounded-2xl border border-black/[.06] bg-white shadow-card', className)} {...rest}>{children}</div>;
+export function Card({ className, children, festive = true, style, ...rest }: { className?: string; children: ReactNode; festive?: boolean } & React.HTMLAttributes<HTMLDivElement>) {
+  const id = useId();
+  // During a festival: a ribbon along the top edge, a swinging character on the corner and a festive hover glow.
+  const fest = festive ? currentFestival() : null;
+  if (!fest) return <div className={cx('rounded-2xl border border-black/[.06] bg-white shadow-card', className)} style={style} {...rest}>{children}</div>;
+  const look = LOOKS[fest.style];
+  return (
+    <div className={cx('psk-card-fest relative rounded-2xl border border-black/[.06] bg-white shadow-card', className)}
+      style={{ ...style, ['--fest-glow' as string]: `${look.colours[0]}66` }} {...rest}>
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[3px] rounded-t-2xl opacity-80" style={{ background: look.ribbon }} />
+      <Character style={fest.style} index={pickIndex(id)} bob={false}
+        className="psk-swing psk-corner absolute -left-3 -top-4 z-[1] h-9 w-9 drop-shadow-sm" />
+      {children}
+    </div>
+  );
 }
 
 export function CardHeader({ title, subtitle, action, icon }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode; icon?: ReactNode }) {
@@ -55,11 +70,15 @@ export function CardHeader({ title, subtitle, action, icon }: { title: ReactNode
 }
 
 export function PageHeader({ eyebrow, title, subtitle, actions }: { eyebrow?: string; title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+  const fest = currentFestival();
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow && <p className="mb-1 text-[11px] font-bold uppercase tracking-[.18em] text-crimson">{eyebrow}</p>}
-        <h1 className="font-serif text-[28px] font-bold leading-tight text-obsidian sm:text-[32px]">{title}</h1>
+        <h1 className="font-serif text-[28px] font-bold leading-tight text-obsidian sm:text-[32px]">
+          {title}
+          {fest && <Character style={fest.style} index={pickIndex(title) + 1} className="ml-2 h-9 w-9 align-[-6px] sm:h-11 sm:w-11" />}
+        </h1>
         {subtitle && <p className="mt-1 text-sm text-obsidian/55">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -146,9 +165,10 @@ export function Spinner({ label }: { label?: string }) {
 }
 
 export function Empty({ icon, title, message, action }: { icon?: ReactNode; title: string; message?: string; action?: ReactNode }) {
+  const fest = currentFestival();
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
-      {icon && <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gallery text-obsidian/50">{icon}</div>}
+      {fest ? <Character style={fest.style} index={pickIndex(title)} className="mb-3 h-16 w-16" /> : icon && <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gallery text-obsidian/50">{icon}</div>}
       <p className="font-semibold text-obsidian">{title}</p>
       {message && <p className="mt-1 max-w-sm text-sm text-obsidian/50">{message}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -224,8 +244,13 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
 }
 
 export function Stat({ label, value, hint, icon, accent }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; accent?: boolean }) {
+  const fest = currentFestival();
   return (
-    <Card className={cx('p-4 sm:p-5', accent && '!border-obsidian !bg-obsidian text-white')}>
+    <Card className={cx('overflow-hidden p-4 sm:p-5', fest && 'psk-card-fest relative', accent && '!border-obsidian !bg-obsidian text-white')} festive={false}>
+      {fest && (<>
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[3px]" style={{ background: LOOKS[fest.style].ribbon }} />
+        <Character style={fest.style} index={pickIndex(label)} className="absolute -bottom-1 right-1 h-9 w-9 opacity-75 sm:right-2 sm:h-12 sm:w-12 sm:opacity-90" />
+      </>)}
       <div className="flex items-start justify-between gap-2">
         <p className={cx('text-[11px] font-bold uppercase tracking-wider', accent ? 'text-white/60' : 'text-obsidian/50')}>{label}</p>
         {icon && <span className={accent ? 'text-crimson' : 'text-obsidian/30'}>{icon}</span>}

@@ -86,3 +86,25 @@
 .psk-gallop { animation: psk-wave .5s ease-in-out infinite; }
 .psk-pop { animation: psk-pop .5s cubic-bezier(.3,1.6,.5,1) both; }
 @keyframes psk-pop { from { opacity: 0; transform: scale(.6) translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Festival characters */
+.psk-bob { animation: psk-bob 2.8s ease-in-out infinite; }
+@keyframes psk-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-4px) rotate(3deg); } }
+.psk-bob svg, .psk-char svg { width: 100%; height: 100%; overflow: visible; }
+.psk-wink { animation: psk-wink 4s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes psk-wink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
+.psk-wave-arm { animation: psk-arm 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 100%; }
+@keyframes psk-arm { from { transform: rotate(-8deg); } to { transform: rotate(14deg); } }
+.psk-spin { animation: psk-spin 10s linear infinite; }
+.psk-spin-slow { animation: psk-spin 18s linear infinite; }
+@keyframes psk-spin { to { transform: rotate(360deg); } }
+.psk-tick { animation: psk-spin 4s steps(12) infinite; }
+.psk-launch { animation: psk-launch 1.6s ease-in-out infinite alternate; }
+@keyframes psk-launch { from { transform: translateY(2px); } to { transform: translateY(-4px); } }
+.psk-flutter { animation: psk-flutter 1.2s ease-in-out infinite alternate; transform-box: view-box; }
+@keyframes psk-flutter { from { transform: skewY(-4deg) scaleX(.96); } to { transform: skewY(4deg) scaleX(1); } }
+.psk-draw { stroke-dasharray: 260; animation: psk-draw 5s ease-in-out infinite; }
+@keyframes psk-draw { 0% { stroke-dashoffset: 260; } 50%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -260; } }
+.psk-card-fest { transition: transform .25s ease, box-shadow .25s ease; }
+.psk-card-fest:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -12px var(--fest-glow, rgba(225,6,19,.35)); }
+.psk-card-fest:hover .psk-corner { animation-duration: .8s; }
