@@ -3,6 +3,7 @@ import { UpdateBanner } from './UpdateBanner';
 import { PushPrompt } from './PushPrompt';
 import { EffectsToggle, FestiveBanner, FestiveEffects, Lights, SantaHat } from './Festive';
 import { currentFestival, LOOKS } from '../lib/festive';
+import { BirthdayPrompt } from './BirthdayPrompt';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell, Briefcase, CalendarDays, FileCheck2, ChevronsLeft, ChevronsRight, ClipboardList, Clock, FolderOpen, LayoutDashboard, Lightbulb, LogOut,
@@ -197,7 +198,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
           {look && <div aria-hidden className="h-[3px] w-full" style={{ background: look.ribbon }} />}
         </header>
-        <main className="mx-auto max-w-[1400px] px-4 py-6 pb-24 sm:px-6 sm:py-8"><UpdateBanner /><PushPrompt />{fest && loc.pathname === '/crm' && <FestiveBanner festival={fest} name={user.name} />}{children}</main>
+        <main className="mx-auto max-w-[1400px] px-4 py-6 pb-24 sm:px-6 sm:py-8"><UpdateBanner /><PushPrompt />{user.role !== 'developer' && !user.mustChangePassword && <BirthdayPrompt />}{fest && loc.pathname === '/crm' && <FestiveBanner festival={fest} name={user.name} />}{children}</main>
       </div>
 
       {fest && <FestiveEffects festival={fest} />}

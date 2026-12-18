@@ -21,7 +21,8 @@
     { "path": "/api/cron/fun-dialogue?slot=10", "schedule": "30 4 * * *" },
     { "path": "/api/cron/fun-dialogue?slot=12", "schedule": "30 6 * * *" },
     { "path": "/api/cron/fun-dialogue?slot=15", "schedule": "30 9 * * *" },
-    { "path": "/api/cron/fun-dialogue?slot=18", "schedule": "30 12 * * *" }
+    { "path": "/api/cron/fun-dialogue?slot=18", "schedule": "30 12 * * *" },
+    { "path": "/api/cron/festival-greetings", "schedule": "35 1 * * *" }
   ],
   "headers": [
     {
