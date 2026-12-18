@@ -336,6 +336,7 @@ create table if not exists notification_prefs (
   news boolean not null default true,
   updated_at timestamptz not null default now()
 );
+alter table notification_prefs add column if not exists fun boolean not null default true;
 `;
 
 export function defaultFeatures(): FeatureFlags {

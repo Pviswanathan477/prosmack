@@ -1,6 +1,6 @@
 import { api } from './api';
 
-export type PushPrefs = { work: boolean; reports: boolean; news: boolean };
+export type PushPrefs = { work: boolean; reports: boolean; news: boolean; fun: boolean };
 export type PushConfig = { enabled: boolean; publicKey: string | null; devices: number; prefs: PushPrefs };
 export type PushSupport = 'ok' | 'unsupported' | 'ios-install';
 

@@ -6,6 +6,8 @@ export default {
       colors: {
         gallery: '#F5F5F7',
         obsidian: { DEFAULT: '#0D0E12', 800: '#1A1B21', 700: '#26272F', 600: '#3A3B45' },
+        pine: { DEFAULT: '#14532D', 600: '#166534', 50: '#F0FDF4' },
+        gold: '#F5B700',
         crimson: { DEFAULT: '#E10613', 600: '#C40511', 700: '#9E040E', 50: '#FEF2F2', 100: '#FDE3E4' },
       },
       fontFamily: {
